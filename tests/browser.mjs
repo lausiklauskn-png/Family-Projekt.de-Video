@@ -1941,6 +1941,18 @@ try {
       ok("RAHMEN: im Rahmen meldet die Seite der Gastseite „bereit“ — { quelle: \"fp-video\", art: \"bereit\" }, genau einmal", frDa && post1.join(" ") === "bereit@" + herkunft, JSON.stringify(post1));
       ok("RAHMEN: im Rahmen 400 × 320 steht das Video ganz oben, Regler und ▶ ohne Rollen darunter; ohne start=1 kein Selbststart", !!fb && fb.oben === 0 && fb.breit === 400 && fb.quer <= 0 && fb.paused &&
         await fr.evaluate(() => document.getElementById("ab-spielen").getBoundingClientRect().bottom <= innerHeight), JSON.stringify(fb));
+      /* Klaus 2027-01-01 zum kleinen Fenster: „Die Knöpfe sind riesig … in der Höhe zu fett.“ Gemessen wird die Zeile bei drei Breiten. */
+      const zeileMass = (seite) => seite.evaluate(() => { const m = (s) => { const e = document.querySelector(s), r = e.getBoundingClientRect(), st = getComputedStyle(e); return { l: r.left, r: r.right, o: r.top, u: r.bottom, h: r.height, schatten: st.boxShadow, grund: st.backgroundImage, text: e.textContent, name: e.title }; };
+        const z = ["#ab-spielen", "#ab-uhr", "#ab-zeit", "#ab-ton", "#ab-voll"].map(m), mitten = z.map((x) => (x.o + x.u) / 2), k = [z[0], z[3], z[4]], ab = [...document.querySelectorAll(".abschnitt-knopf")].filter((e) => e.getClientRects().length);
+        return { eineZeile: Math.max(...mitten) - Math.min(...mitten) <= 2, folge: z.every((x, i) => !i || x.l >= z[i - 1].r - 0.5), hoch: k.map((x) => Math.round(x.h)), flach: k.every((x) => x.schatten === "none" && x.grund === "none"), namen: k.every((x) => x.name && x.text.trim()),
+          regler: Math.round(z[2].r - z[2].l), griff: getComputedStyle(document.getElementById("ab-zeitbalken")).getPropertyValue("--daumen").trim(), unten: Math.round(Math.max(...ab.map((e) => e.getBoundingClientRect().bottom))), fenster: innerHeight,
+          passt: ab.every((e) => e.scrollWidth <= e.clientWidth + 1) && z[4].r <= innerWidth && document.documentElement.scrollWidth <= innerWidth,
+          tipp: (() => { const r = z[0]; const e = document.elementFromPoint(r.r + 5, (r.o + r.u) / 2); return !!e && e.id === "ab-spielen"; })() }; });
+      const gut = (m) => m.eineZeile && m.folge && m.hoch.every((h) => h === 28) && m.flach && m.namen && m.regler >= 50 && m.griff === "14px" && m.unten <= m.fenster && m.passt && m.tipp;
+      const masse = {};
+      for (const [b, h] of [[280, 300], [348, 272], [400, 320], [720, 500]]) { await gr.evaluate(([b, h]) => { const f = document.getElementById("rahmen"); f.width = b; f.height = h; }, [b, h]); await gr.waitForTimeout(150); masse[b] = await zeileMass(fr); }
+      await gr.evaluate(() => { const f = document.getElementById("rahmen"); f.width = 400; f.height = 320; });
+      ok("RAHMEN: ▶, Uhr, Regler, Ton und Vollbild stehen in EINER schmalen Zeile — flache Knöpfe, 28 px hoch, mit Namen; die drei Knöpfe des Abschnitts ragen nicht hinaus (280 bis 720 px)", Object.values(masse).every(gut), JSON.stringify(masse));
       if (frDa) { await fr.evaluate(() => window.__abspielen.springe(16.6 - 0.8)); await fr.click("#ab-spielen").catch(() => {}); }
       const endeDa = await gr.waitForFunction(() => window.__post.some((x) => x.indexOf("ende@") === 0), null, { timeout: 20000 }).then(() => true, () => false);
       const post2 = await gr.evaluate(() => window.__post.slice()), daten = await gr.evaluate(() => (window.__daten || []).slice());

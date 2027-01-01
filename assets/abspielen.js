@@ -69,6 +69,18 @@
   const RAHMEN = new URLSearchParams(location.search).get("rahmen") === "1";
   const IM_RAHMEN = window.top !== window.self;
   if (RAHMEN) document.documentElement.setAttribute("data-rahmen", "");
+  /* Im Rahmen steht die ganze Bedienung in EINER schmalen Zeile unter dem Bild (Klaus 2027-01-01 zum kleinen Fenster in
+     den Apps: „Die Knöpfe sind riesig, die Bedienknöpfe. Normal in der Höhe zu fett.“): ▶, Uhr, Regler, Ton, Vollbild —
+     in der Seite selbst, damit Tastatur und Auge dieselbe Reihenfolge haben. Die Knöpfe zeigen nur ihr Zeichen
+     (data-zeichen, gezeichnet in stil.css); ihr Text bleibt stehen und ist der Name für Vorleser. */
+  if (RAHMEN && balken) {
+    const zeile = document.createElement("div");
+    zeile.className = "rahmen-zeile";
+    [spielen, ton, voll].forEach((b) => { b.className = "rahmen-knopf"; });
+    voll.dataset.zeichen = "voll"; voll.title = "Vollbild";
+    balken.parentNode.insertBefore(zeile, balken);
+    zeile.append(spielen, uhr, balken, ton, voll);
+  }
   const gesagt = {};
   function sage(art) {
     if (!IM_RAHMEN || (art !== "ende" && gesagt[art])) return;
@@ -391,7 +403,7 @@
     if (abLeiste) { abLeiste.hidden = true; abLeiste.removeAttribute("data-ende"); }
     /* die Leiste aller Kapitel steht wieder unter dem Zeitbalken, vor der Bedienung */
     const bedienung = spielen.parentNode;
-    if (kapRahmen && bedienung && bedienung.parentNode === kapRahmen.parentNode) bedienung.parentNode.insertBefore(kapRahmen, bedienung);
+    if (!RAHMEN && kapRahmen && bedienung && bedienung.parentNode === kapRahmen.parentNode) bedienung.parentNode.insertBefore(kapRahmen, bedienung);
     vid.volume = 1;
     abschnittTitel(true);
     markenSetzen();
@@ -440,6 +452,12 @@
     spielen.textContent = vid.paused ? (ende ? "↺ Nochmal" : abschnitt < 0 && t > 0 && !vid.ended ? "▶ Weiter" : "▶ Abspielen") : "⏸ Pause";
     spielen.setAttribute("aria-pressed", vid.paused ? "false" : "true");
     ton.textContent = vid.muted ? "🔇 Ton aus" : "🔊 Ton an";
+    if (RAHMEN) {
+      spielen.dataset.zeichen = vid.paused ? (ende ? "nochmal" : "spielen") : "pause";
+      spielen.title = vid.paused ? (ende ? "Nochmal" : "Abspielen") : "Pause";
+      ton.dataset.zeichen = vid.muted ? "stumm" : "ton";
+      ton.title = vid.muted ? "Ton ist aus" : "Ton ist an";
+    }
     if (abLeiste && abschnitt >= 0) {
       if (ende) abLeiste.setAttribute("data-ende", ""); else abLeiste.removeAttribute("data-ende");
       const haupt = kapitel[abschnitt + 1] ? abWeiter : abNochmal;
