@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=1">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="assets/stil.css?v=5">
+<link rel="stylesheet" href="assets/stil.css?v=6">
 </head>
 <body>
 <header class="kopf">
@@ -56,6 +56,10 @@
       <button type="button" class="zweit" id="ab-ton">🔊 Ton an</button>
       <button type="button" class="zweit" id="ab-voll">⛶ Vollbild</button>
     </div>
+    <section class="fassungen" id="ab-fassungen" aria-labelledby="ab-fassungen-kopf" hidden>
+      <h2 class="kapitel-kopf" id="ab-fassungen-kopf">Qualität</h2>
+      <div class="fassung-wahl" id="ab-fassung-wahl" role="group" aria-labelledby="ab-fassungen-kopf"></div>
+    </section>
     <div class="knoepfe">
       <a class="knopf-link" id="ab-laden" href="./">⬇ Herunterladen (ganze Datei, geprüft)</a>
     </div>
@@ -63,9 +67,10 @@
 
   <footer class="kleingedruckt">
     <p><b>So funktioniert es.</b> Das Video liegt in Teilen. Beim Abspielen holt die Seite nur den Teil, der gerade gebraucht wird, und den nächsten dazu. Jeder Teil wird vor dem Zeigen mit seiner SHA-256-Prüfsumme verglichen. Gespeichert wird dabei nichts.</p>
-    <p><b>Herunterladen.</b> Wer das Video behalten will, tippt auf „Herunterladen“. Dann setzt die Seite alle Teile zusammen und speichert eine Videodatei.</p>
+    <p><b>Qualität.</b> Gibt es das Video in mehreren Stufen, steht über „Herunterladen“ die Wahl, mit der Dateigröße. Ein Wechsel bleibt an derselben Stelle. Die kleinere Stufe lädt schneller, die größere ist schärfer.</p>
+    <p><b>Herunterladen.</b> Wer das Video behalten will, tippt auf „Herunterladen“. Dann setzt die Seite alle Teile zusammen und speichert eine Videodatei. Mit mehreren Stufen ist es die gewählte.</p>
   </footer>
 </main>
-<script src="assets/abspielen.js?v=6"></script>
+<script src="assets/abspielen.js?v=7"></script>
 </body>
 </html>

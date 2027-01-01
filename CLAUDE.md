@@ -18,7 +18,7 @@ Adresse: https://lausiklauskn-png.github.io/Family-Projekt.de-Video/
 | `assets/laden.js` | Liste zeichnen, Teile holen und prüfen, Speichern, Installieren, ⟳, Neigung |
 | `assets/stil.css` | Farben aus family-projekt.de (Minze) und Sende-Prüfer (Petrol), Knöpfe nach family-project, flacher |
 | `sw.js` | Offline-Schale: nur die Schale im Vorrat, **nie** `videos/` oder `videos.json` |
-| `tools/video-aufnehmen.mjs` | aufnehmen · `--ersetzen` · `--entfernen` · `--liste` · `--kapitel` · `--kapitel-nachtragen` · `--umleitung` |
+| `tools/video-aufnehmen.mjs` | aufnehmen · `--ersetzen` · `--entfernen` · `--liste` · `--kapitel` · `--kapitel-nachtragen` · `--umleitung` · `--fassung-von` · `--fassung-nachtragen` · `--fassung-loesen` |
 
 **Ein Video aufnehmen:**
 
@@ -29,6 +29,8 @@ node tools/video-aufnehmen.mjs <datei-720p.mp4> --id <kennung>-720p --titel "…
 node tools/video-aufnehmen.mjs <datei.mp4> --id <kennung> --titel "…" --kapitel <kapitel.json>           # mit Kapiteln (siehe unten)
 node tools/video-aufnehmen.mjs --kapitel-nachtragen <kennung> <kapitel.json>                            # Kapitel für ein vorhandenes Video
 node tools/video-aufnehmen.mjs --umleitung <alte-kennung> <neue-kennung>                                # alte Links führen zur neuen Fassung
+node tools/video-aufnehmen.mjs <datei-480p.mp4> --id <kennung>-480p --titel "…" --ohne-film --anlauf --fassung-von <kennung>   # weitere Fassung desselben Videos
+node tools/video-aufnehmen.mjs --fassung-nachtragen <kennung>-480p <kennung>                            # einen vorhandenen Eintrag als Fassung eintragen
 ```
 
 Messwerte (Bild, Länge, fps, Ton) kommen aus `ffprobe`. Fehlt es, steht `null`
@@ -427,6 +429,7 @@ liegen alle in demselben 13 px hohen Streifen am unteren Rand des Meldungskasten
 `::-moz-range-*` stehen da, gelaufen sind sie nie), echte github.io-Auslieferung. Im Vollbild ist die Leiste nicht zu sehen.
 ⚠ **Nicht gebaut:** Kapitel im Rahmen-Spieler (`abspielen-rahmen.js` ist byte-gleich nach family-project kopiert und gepinnt —
 nicht angefasst), eine Wahl der Auflösung auf `abspielen.html` (jede Fassung ist ein eigener Eintrag; die Seite zeigt genau den aus `?id=`).
+→ Die Wahl der Auflösung ist seit dem Abschnitt „Fassungen“ unten gebaut; der Rahmen-Spieler bleibt unangetastet.
 Neu an der Gegenprobe: `NUR_TEIL=k/n` fährt jeden n-ten Fall. Drei Läufe nebeneinander (1/3, 2/3, 3/3) brauchten hier für
 86 Fälle 60 Minuten; nacheinander wären es bei rund 2 Minuten je Browser-Lauf etwa zwei Stunden (gerechnet, nicht gemessen).
 
@@ -446,6 +449,8 @@ HS-VIDEO: *„damit alte Links aus Apps und verschickten Seiten nicht ins Leere 
 `workfloh-pdf-erklaervideo-quer` → dasselbe Ziel · `private-brain-pro-film` und `private-brain-pro-handbuch` →
 `private-brain-pro-handbuch-entwurf` (alle drei **ruhen**, bis das alte Video mit `--entfernen` von der Seite geht).
 Die Ziele tragen noch „-entwurf“; bei der Freigabe werden sie mit `--umleitung` auf die endgültigen Kennungen gerichtet.
+Nachtrag (PR #37, selber Tag): `private-brain-pro-film` und `workfloh-pdf-erklaervideo-quer` sind entfernt — ihre Umleitungen
+**greifen** jetzt. `private-brain-pro-handbuch` steht noch in der Liste, seine Umleitung ruht weiter.
 
 - **Kein Cache-Bump für eine neue Umleitung:** die Zuordnung steht in `videos.json`, und die holt jede Seite frisch. Gebumpt wurde für den Code: `fp-videos-v15`, `laden.js?v=10`, `abspielen.js?v=6`.
 - **`--entfernen` sagt, was mit alten Links geschieht:** greift jetzt eine Umleitung, fehlt eine, oder laufen Umleitungen ins Leere, weil ihr Ziel ging.
@@ -459,6 +464,56 @@ Gegenprobe `UMLEITUNG:` **13 gefangen · 0 blind · 0 aus falschem Grund · 0 to
 geändert haben (`KAPITEL: die Warnung …`, `VERSION:`), beide gefangen (diese zwei einen Stand früher gefahren, vor den Daten-PRs
 #33 und #34). Die übrigen 86 Fälle liefen nicht noch einmal; ihre Anker stehen (110 Anker in 101 Fällen, 0 tot).
 ⚠ **Nicht gemessen:** am Tablet, github.io, und ob die App-Links, die heute unterwegs sind, genau diese alten Kennungen tragen.
+
+## 🎚 Fassungen: eine Karte je Video, Wahl der Qualität (HS-VIDEO 2027-01-01)
+
+HS-VIDEO: *„auf abspielen.html eine Auswahl 1080p · 720p · 480p mit Dateigröße, Wechsel an derselben Stelle, und „Herunterladen“
+für die gewählte Fassung. Auf der Listenseite je Video EINE Karte mit den Fassungen darin statt drei Karten.“*
+
+| | |
+|---|---|
+| Daten | jede Fassung bleibt ein **eigener Eintrag mit eigener Kennung**. Zwei Felder verbinden sie: `stufe` („720p“) an jeder Fassung, `fassungVon` (die Kennung der **Hauptfassung**) an jeder weiteren. Nur das Werkzeug schreibt sie |
+| Stufe | wird **gerechnet, nie genannt**: die kurze Seite des gemessenen Bildes (1920 × 1080 → „1080p“, auch hochkant). Ohne gemessenes Bild keine Stufe |
+| Werkzeug | `--fassung-von <haupt>` beim Aufnehmen · `--fassung-nachtragen <kennung> <haupt>` für einen vorhandenen Eintrag · `--fassung-loesen <kennung>`. `--liste` nennt Hauptfassung und Fassungen und mit ⚠ jedes Problem |
+| geprüft **vor** dem Schreiben | die Hauptfassung steht in der Liste · keine Kette, in keiner Richtung · das Bild beider ist gemessen · jede Stufe nur einmal · gleiche Länge ± 1 s (derselbe Schnitt) · höchstens 6 Fassungen |
+| Listenseite | je Familie **eine** Karte, dort wo ihre erste Fassung in der Liste steht; vorgewählt ist die Hauptfassung. Die Wahl: ein Knopf je Stufe mit Dateigröße, der gewählte gedrückt (`aria-pressed`, Gruppe „Qualität“). Ein Tipp baut die Karte für diese Datei neu: Titel, Daten, Teile, Prüfsumme |
+| Abspieler | die Wahl steht über „Herunterladen“. Der Wechsel bleibt **an derselben Stelle**: lief das Video, läuft es dort weiter; stand es, steht es dort. Adresse, Titel und „Herunterladen“ nennen danach die gewählte Fassung |
+| dieselbe Regel zweimal | `fassungenVon()` steht **wortgleich** in `laden.js` und `abspielen.js`, `smoke` vergleicht den Text. **Ganz oder gar nicht:** stimmt etwas nicht (Hauptfassung fehlt, Kette, Stufe fehlt, doppelt oder ungültig, mehr als 6), steht jeder Eintrag für sich — wie ohne die Felder |
+
+**Eingetragen** (mit `--fassung-nachtragen`; geändert sind nur die zwei Felder an 17 Einträgen, keine Videodatei):
+`private-akte-erklaervideo-entwurf` (720p) + `-1080p` + `-480p` · `werbevideo-2027-fassung2` (1080p) + `-720p` + `-480p` ·
+`private-brain-pro-handbuch-entwurf` (720p) + `-1080p` + `-480p` · `workflow-pdf-pro-kurz-entwurf` (720p) + `-480p` ·
+`workflow-pdf-pro-erklaervideo-entwurf` (720p) + `-1080p` + `-480p` · `werbevideo-67s` (1080p) + `-720p` + `-480p`.
+Die Hauptfassung ist jeweils die Kennung ohne Zusatz. Die Listenseite zeigt damit **8 Karten statt 19** (Stand `main` 4ba7a30).
+
+### Was hier leicht kaputtgeht
+
+- **Die Kennungen bleiben.** `?id=<fassung>`, `?laden=<fassung>` und `#video-<fassung>` gelten weiter; die zwei letzten wählen die
+  Fassung in ihrer Karte. Die Sprungadressen der Kapitel sind unverändert. Eine Umleitung darf auf eine Fassung zeigen.
+- **Ein neuer Schnitt kommt Fassung für Fassung.** `--ersetzen` behält die Zugehörigkeit (die Stufe wird neu gerechnet) und
+  **warnt**, solange die Längen auseinanderliegen; `smoke` meldet es bis dahin als ROT. Mit `--fassung-von` ist eine andere Länge ein Fehler.
+- **Eine Hauptfassung mit Fassungen lässt sich nicht entfernen** — erst die Fassungen entfernen oder lösen. Geht die letzte
+  Fassung, verliert die Hauptfassung ihre Stufe und steht wieder da wie ein einzelnes Video.
+- **Ein älteres Werkzeug kennt die Felder nicht.** Wer mit einem Stand vor diesem Abschnitt `--ersetzen` fährt, wirft `stufe` und
+  `fassungVon` des Eintrags weg. Die Seiten zeigen die Familie dann einzeln, `smoke` meldet es. Also: frisch von `origin/main`.
+- **Wechsel auf der Listenseite = Neubau der Karte** (ein neues Element, `data-gewechselt`, ohne Einblenden). Was von der alten
+  Fassung geladen war, wird freigegeben, und die Karte sagt es. Während eines Ladens sind die Knöpfe der Wahl aus.
+- **Der Regler beim Wechsel.** Bis der Spieler die neue Datei kennt, steht der Regler an der gemerkten Stelle, mit der Länge aus
+  der Liste (`laengeJetzt`, `stelleJetzt`) — sonst spränge er kurz auf null. Das gilt jetzt auch für Sprungadressen vor dem ersten Bild.
+- **Die Kapitelleiste bleibt stehen**, wenn die neue Fassung dieselben Kapitel trägt; sonst wird sie neu gebaut. Ihre Zuhörer
+  hängen nur einmal (`kapHorcht`) — doppelt sprängen die Pfeiltasten zwei Kapitel weit.
+- **Die Meldung „Qualität 720p (30,5 MB) — weiter bei 1:23.“** bleibt stehen, solange das Video nur bereitsteht (wie der Satz der Umleitung).
+- **`setze src` hält den Spieler an.** Der Wechsel merkt sich vorher, ob das Video lief, und ruft danach wieder `play()`.
+- **Im Abspieler kommen nur ganze Einträge in die Wahl** (Teile und Größe da) — die Listenseite zeigt unvollständige gar nicht.
+- Cache `fp-videos-v16`, `stil.css?v=6`, `laden.js?v=11`, `abspielen.js?v=7`.
+
+### Gemessen und nicht gemessen
+
+FASSUNG_ZAHLEN
+⚠ **Nicht gemessen:** am Tablet (Treffen der Knöpfe, Wechsel über Funk: bis der erste Teil der neuen Fassung geprüft da ist, stehen
+die Punkte — mit `--anlauf` sind das 2 MB, sonst bis 14 MB), Firefox und Safari, echte github.io-Auslieferung.
+⚠ **Nicht gebaut:** die Wahl im Rahmen-Spieler (nicht angefasst; er bekommt seine Fassungen weiter als Marke von der Gastseite).
+Die Seiten prüfen die Länge der Fassungen nicht — das tut das Werkzeug beim Eintragen und `smoke` an der echten Liste.
 
 ## 🛡 Workfloh-PDF-Videos zum Herunterladen (Klaus 2026-10-07)
 

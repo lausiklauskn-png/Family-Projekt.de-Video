@@ -15,6 +15,9 @@ außer GitHub Pages.
 Bricht die Leitung ab, heißt der Knopf **Weiter laden**. Die schon geprüften Teile
 werden dann nicht noch einmal geholt.
 
+**Qualität.** Manche Videos gibt es in mehreren Stufen, zum Beispiel 1080p, 720p und 480p. Sie stehen dann in **einer**
+Karte, mit einer Wahl und der Dateigröße je Stufe. Die kleinere Datei lädt schneller, die größere ist schärfer.
+
 ## Anschauen, ohne herunterzuladen
 
 Im Verzeichnis führt **▶ Abspielen** zu `abspielen.html`. Das Video lädt beim Abspielen Teil für Teil und wird geprüft. Stopp oder Zurück halten das Laden an, und was schon geladen ist, bleibt.
@@ -24,6 +27,9 @@ die Stelle und spielt dort weiter. Auf dem Zeitbalken zeigen kleine Marken, wo e
 
 **Direkt zu einem Kapitel.** `abspielen.html?id=<video>&kapitel=<kapitel>` öffnet das Video an diesem Kapitel,
 `abspielen.html?id=<video>&t=<sekunden>` an dieser Sekunde. Die Stelle ist dann vorgewählt; **▶** startet dort.
+
+**Qualität wechseln.** Gibt es das Video in mehreren Stufen, steht über „Herunterladen“ die Wahl mit der Dateigröße.
+Ein Wechsel bleibt an derselben Stelle: lief das Video, läuft es dort weiter. „Herunterladen“ gilt für die gewählte Stufe.
 
 ## Als App installieren
 
@@ -57,6 +63,9 @@ node tools/video-aufnehmen.mjs <datei.mp4> --id <kennung> --titel "<Titel>" \
 node tools/video-aufnehmen.mjs <datei.mp4> --id <kennung> --titel "…" --ersetzen
 node tools/video-aufnehmen.mjs --kapitel-nachtragen <kennung> <kapitel.json>
 node tools/video-aufnehmen.mjs --umleitung <alte-kennung> <neue-kennung>
+node tools/video-aufnehmen.mjs <datei-480p.mp4> --id <kennung>-480p --titel "…" --ohne-film --anlauf --fassung-von <kennung>
+node tools/video-aufnehmen.mjs --fassung-nachtragen <kennung>-480p <kennung>
+node tools/video-aufnehmen.mjs --fassung-loesen <kennung>-480p
 node tools/video-aufnehmen.mjs --entfernen <kennung>
 node tools/video-aufnehmen.mjs --liste
 ```
@@ -68,6 +77,11 @@ Das Werkzeug prüft die Liste, bevor es etwas schreibt.
 Mit `--umleitung` führen alte Links zur neuen Fassung, sobald das alte Video von der Seite geht:
 `abspielen.html?id=<alt>` und `index.html?laden=<alt>#video-<alt>` zeigen dann das neue Video und sagen
 „Dieses Video wurde durch eine neue Fassung ersetzt.“
+
+Mit `--fassung-von` wird ein Video eine weitere **Fassung** eines vorhandenen: dasselbe Video in einer anderen Stufe.
+Das Werkzeug rechnet die Stufe aus dem gemessenen Bild (die kurze Seite, zum Beispiel „480p“) und prüft vor dem
+Schreiben, dass es derselbe Schnitt ist (gleiche Länge) und jede Stufe nur einmal vorkommt. Die Seiten zeigen die
+Fassungen in einer Karte. Jede Fassung behält ihre Kennung; Links darauf gelten weiter.
 
 Das Werkzeug zerlegt, rechnet die Prüfsummen, misst Bild, Länge und Ton, legt ein
 Vorschaubild ab und trägt das Video in `videos.json` ein (das neueste oben).

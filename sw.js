@@ -14,14 +14,14 @@
  * in dem die Stelle liegt, prüft dessen SHA-256 und hält höchstens drei Teile im
  * Arbeitsspeicher — nie in der Cache Storage.
  * Wer eine Datei aus SCHALE ändert, erhöht CACHE_VERSION (und die ?v= in der Seite). */
-const CACHE_VERSION = "fp-videos-v15";
+const CACHE_VERSION = "fp-videos-v16";
 const SCHALE = [
   "./",
   "index.html",
-  "assets/stil.css?v=5",
-  "assets/laden.js?v=10",
+  "assets/stil.css?v=6",
+  "assets/laden.js?v=11",
   "abspielen.html",
-  "assets/abspielen.js?v=6",
+  "assets/abspielen.js?v=7",
   "assets/abspielen-kern.js?v=3",
   "manifest.webmanifest",
   "icons/icon-192.png?v=1",

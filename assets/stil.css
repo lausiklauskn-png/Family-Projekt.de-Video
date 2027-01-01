@@ -468,3 +468,28 @@ dl { margin: 0; }
   box-shadow: inset 0 -3px 0 var(--akzent);
 }
 .kapitel-knopf[aria-current="true"] .kapitel-zeit { color: var(--akzent); }
+
+/* ── Fassungen (HS-VIDEO 2027-01-01: „eine Auswahl 1080p · 720p · 480p mit Dateigröße“) ──
+   Dasselbe Video in mehreren Stufen: ein Knopf je Stufe, darunter klein die Dateigröße.
+   Der gewählte ist gedrückt (aria-pressed). Auf der Listenseite steht die Wahl in der
+   Karte, auf abspielen.html über „Herunterladen“. Ohne Fassungen bleibt der Block
+   verborgen, und beide Seiten sehen aus wie zuvor. */
+.fassungen { display: grid; gap: 4px; min-width: 0; }
+.fassung-wahl { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.fassung-knopf {
+  flex: none; display: grid; align-content: center; justify-items: start; gap: 1px;
+  min-height: 48px; min-width: 88px; padding: 6px 14px;
+  border-radius: 12px; border: 1px solid var(--linie); background: var(--karte); color: var(--text);
+  font: 600 15px/1.25 var(--f-text); text-align: left; cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+.fassung-groesse { font-family: var(--f-zahl); font-size: 12px; font-weight: 400; color: var(--leise); font-variant-numeric: tabular-nums; }
+.fassung-knopf:not(:disabled):hover, .fassung-knopf:not(:disabled):active { border-color: var(--akzent); }
+.fassung-knopf[aria-pressed="true"] {
+  border-color: var(--akzent); background: color-mix(in srgb, var(--akzent) 16%, var(--karte));
+  box-shadow: inset 0 -3px 0 var(--akzent);
+}
+.fassung-knopf[aria-pressed="true"] .fassung-groesse { color: var(--akzent); }
+.fassung-knopf:disabled { opacity: .42; cursor: default; }
+/* Eine Karte, die nur ihre Fassung gewechselt hat, taucht nicht noch einmal auf. */
+.video[data-gewechselt] { animation: none; }
