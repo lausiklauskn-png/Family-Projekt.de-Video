@@ -270,8 +270,8 @@
     },
     {
       "id": "werbevideo-2027-fassung2-480p",
-      "titel": "family-projekt.de · Werbevideo 2027 · Fassung 2 · 480p",
-      "beschreibung": "Dieselbe Fassung in 480p (3:07): klein, für langsames Netz. Entwurf, noch nicht freigegeben. Die Hinweise zu Mikrofon, Beispiel-Daten und Zahlen stehen bei der Full-HD-Fassung.",
+      "titel": "family-projekt.de · Werbevideo 2027 · 480p",
+      "beschreibung": "Dasselbe Video in 480p (3:07): klein, für langsames Netz. Die Hinweise zu Mikrofon, Beispiel-Daten und Zahlen stehen bei der Full-HD-Fassung.",
       "dateiname": "family-projekt-werbevideo-2027-fassung2-480p.mp4",
       "groesse": 23673181,
       "sha256": "0ecddd8b66acfe38b998e1ff9f50309e625d0250854421545f13fb0f44fa02fd",
@@ -310,8 +310,8 @@
     },
     {
       "id": "werbevideo-2027-fassung2-720p",
-      "titel": "family-projekt.de · Werbevideo 2027 · Fassung 2 · 720p",
-      "beschreibung": "Dieselbe Fassung in 720p (3:07): gut zum Streamen am Handy. Entwurf, noch nicht freigegeben. Die Hinweise zu Mikrofon, Beispiel-Daten und Zahlen stehen bei der Full-HD-Fassung.",
+      "titel": "family-projekt.de · Werbevideo 2027 · 720p",
+      "beschreibung": "Dasselbe Video in 720p (3:07): gut zum Streamen am Handy. Die Hinweise zu Mikrofon, Beispiel-Daten und Zahlen stehen bei der Full-HD-Fassung.",
       "dateiname": "family-projekt-werbevideo-2027-fassung2-720p.mp4",
       "groesse": 59033365,
       "sha256": "c2b703ffd97093a9d2a4ef9b6ca96e5794f6cd0acdc5137ee5679e22e01ce468",
@@ -362,8 +362,8 @@
     },
     {
       "id": "werbevideo-2027-fassung2",
-      "titel": "family-projekt.de · Werbevideo 2027 · Fassung 2",
-      "beschreibung": "Fassung 2 zum Ansehen (3:07, Full HD), Entwurf, noch nicht freigegeben: über 40 Apps, vier Haupt-Apps mit Stichworten und freiem Blick, das schwebende Mikrofon im Notizblock, Sequenzen aus Sage-Protokol. Hinweise: Das schwebende Mikrofon gibt es nur in der Android-App; die Leiste im Film ist nachgezeichnet. Der Laden Mustermarkt, sein Prospekt und alle Namen und Beträge sind erfunden (Beispiel-Daten). Zahlen vom 01.01.2027; Leistung 100: zwanzig Apps, Lighthouse am Handy, gemessen 23.12.2026 bis 01.01.2027. Musik: erzeugt mit Higgsfield.",
+      "titel": "family-projekt.de · Werbevideo 2027",
+      "beschreibung": "Das Werbevideo zum Ansehen (3:07, Full HD): über 40 Apps, vier Haupt-Apps mit Stichworten und freiem Blick, das schwebende Mikrofon im Notizblock, Sequenzen aus Sage-Protokol. Hinweise: Das schwebende Mikrofon gibt es nur in der Android-App; die Leiste im Film ist nachgezeichnet. Der Laden Mustermarkt, sein Prospekt und alle Namen und Beträge sind erfunden (Beispiel-Daten). Zahlen vom 01.01.2027; Leistung 100: zwanzig Apps, Lighthouse am Handy, gemessen 23.12.2026 bis 01.01.2027. Musik: erzeugt mit Higgsfield.",
       "dateiname": "family-projekt-werbevideo-2027-fassung2.mp4",
       "groesse": 129620306,
       "sha256": "588ccb600fdec0bdb7e45bdb268149c0e8c80e1f35cd5cae68598c3c5f7e5cce",
