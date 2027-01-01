@@ -2,6 +2,48 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "private-brain-pro-handbuch-entwurf-1080p",
+      "titel": "Private Brain Pro · Handbuchvideo (Entwurf 2027, 1080p)",
+      "beschreibung": "Große Fassung: die App im Stand 1.0.87, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "private-brain-pro-handbuch-entwurf-1080p.mp4",
+      "groesse": 35039321,
+      "sha256": "f04b556c49ae6747ffd3e9330a095bd6bc1937c103f110b82c2bcd29a529445d",
+      "vorschau": "videos/private-brain-pro-handbuch-entwurf-1080p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1920,
+      "hoehe": 1080,
+      "dauer": 244.867,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 975609,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T13:02:07.160Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "ebf6fec30e53b1374c0192b8fb4c9e4fcf0138623d912cf9393fe202f2a17c03"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "2e7ee373f9ccccd3941f1cf6c3de653e77b17c92769d5a06830fc3e66b4f6d66"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "ecc4ef6e9c8b81b08b990db49d805016dd7ce0dae0a7f79dc894f53284a22d8e"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "1c2cfb160087c87edd44e3fe1c30db95726270284d954440d8644b030f50b3c5"
+        },
+        {
+          "groesse": 7039321,
+          "sha256": "e6ca735854dbebe4acff76b47759334e6ec82c10cb31b069a64401243263e45e"
+        }
+      ]
+    },
+    {
       "id": "private-brain-pro-handbuch-entwurf-480p",
       "titel": "Private Brain Pro · Handbuchvideo (Entwurf 2027, 480p)",
       "beschreibung": "Kleine Fassung für langsames Netz: die App im Stand 1.0.87, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
