@@ -1887,7 +1887,7 @@ try {
       /* In einer Gastseite fremder Herkunft: 400 × 320, das Kapitel als Abschnitt. Die Gastseite schreibt mit, was der Rahmen meldet. */
       const fremdR = s2.url.replace("127.0.0.1", "localhost");
       const gast = (datei, such, erlaubt) => writeFileSync(join(kopie, datei), '<!doctype html><html lang="de"><meta charset="utf-8"><title>Gast</title><body style="margin:0">' +
-        '<script>window.__post = []; addEventListener("message", (e) => { if (e.data && e.data.quelle === "fp-video") window.__post.push(e.data.art + "@" + e.origin); });</script>' +
+        '<script>window.__post = []; addEventListener("message", (e) => { if (e.data && e.data.quelle === "fp-video") window.__post.push(e.data.art + "@" + e.origin); window.__daten = (window.__daten || []).concat([Object.keys(e.data).sort().join(",") + "|" + e.data.video + "|" + e.data.kapitel]); });</script>' +
         '<iframe id="rahmen" title="Video" width="400" height="320" style="border:0" allow="fullscreen' + (erlaubt ? "; autoplay" : "") + '" src="' + fremdR + "abspielen.html?" + such.replace(/&/g, "&amp;") + '"></iframe></body></html>\n');
       gast("gast-rahmen.html", "id=probe-kapitel&kapitel=scannen&abschnitt=1&rahmen=1", false);
       const gr = await c2.newPage();
@@ -1903,7 +1903,8 @@ try {
         await fr.evaluate(() => document.getElementById("ab-spielen").getBoundingClientRect().bottom <= innerHeight), JSON.stringify(fb));
       if (frDa) { await fr.evaluate(() => window.__abspielen.springe(17.1 - 0.8)); await fr.click("#ab-spielen").catch(() => {}); }
       const endeDa = await gr.waitForFunction(() => window.__post.some((x) => x.indexOf("ende@") === 0), null, { timeout: 20000 }).then(() => true, () => false);
-      const post2 = await gr.evaluate(() => window.__post.slice());
+      const post2 = await gr.evaluate(() => window.__post.slice()), daten = await gr.evaluate(() => (window.__daten || []).slice());
+      ok("RAHMEN: jede Meldung trägt nur Art, Quelle und die zwei Kennungen (Video, Kapitel) — sonst nichts", daten.length === 2 && daten.every((d) => d === "art,kapitel,quelle,video|probe-kapitel|scannen"), JSON.stringify(daten));
       ok("RAHMEN: am Ende des Kapitels meldet die Seite „ende“", endeDa && post2.join(" ") === "bereit@" + herkunft + " ende@" + herkunft && grFehler.length === 0, JSON.stringify({ post2, grFehler }));
       await gr.close();
 

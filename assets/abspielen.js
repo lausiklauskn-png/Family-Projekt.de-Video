@@ -65,7 +65,7 @@
      (kein Kopf, kein Titel, keine Beschreibung, kein Fußtext), mit und ohne kapitel/abschnitt. …&start=1 dazu
      verlangt einen Selbststart-Versuch — nur in einem Rahmen: dort ist der Tipp auf das Vorschaubild der Gastseite
      schon geschehen. Verweigert der Browser ihn, bleibt es still beim Knopf. Steht die Seite in einem Rahmen,
-     meldet sie der Gastseite { quelle: "fp-video", art: "bereit" | "fehler" | "ende" } (postMessage). */
+     meldet sie der Gastseite { quelle: "fp-video", art: "bereit" | "fehler" | "ende", video, kapitel } (postMessage). */
   const RAHMEN = new URLSearchParams(location.search).get("rahmen") === "1";
   const IM_RAHMEN = window.top !== window.self;
   if (RAHMEN) document.documentElement.setAttribute("data-rahmen", "");
@@ -73,7 +73,9 @@
   function sage(art) {
     if (!IM_RAHMEN || (art !== "ende" && gesagt[art])) return;
     gesagt[art] = true;
-    try { window.parent.postMessage({ quelle: "fp-video", art: art }, "*"); } catch (e) { /* die Gastseite hört nicht zu — die Seite läuft trotzdem */ }
+    /* Dazu nur die Kennung des Videos und die des Kapitels (im Abschnitt: seines, sonst das laufende) — keine weiteren Daten. */
+    const k = abschnitt >= 0 ? kapitel[abschnitt] : kapJetzt >= 0 ? kapitel[kapJetzt] : null;
+    try { window.parent.postMessage({ quelle: "fp-video", art: art, video: videoKennung || null, kapitel: k ? k.id : null }, "*"); } catch (e) { /* die Gastseite hört nicht zu — die Seite läuft trotzdem */ }
   }
   /* Und der Abschnitt-Modus: ohne seine drei Knöpfe in der Seite gibt es ihn nicht. */
   const abLeiste = $("ab-abschnitt"), abNochmal = $("ab-nochmal"), abWeiter = $("ab-weiter"), abWeiterTitel = $("ab-weiter-titel"), abGanz = $("ab-ganz"), abFilm = $("ab-film");

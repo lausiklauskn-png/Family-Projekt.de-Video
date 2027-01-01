@@ -727,7 +727,7 @@ abspielen.html?id=<video-kennung>&kapitel=<kapitel-kennung>&abschnitt=1&rahmen=1
 |---|---|
 | `rahmen=1` | genau dieser Wert. Kein Kopf, kein Titel, keine Beschreibung, kein Fußtext, kein „Herunterladen“. Das Video steht ganz oben und füllt die Breite; ist der Rahmen niedrig, wird das Bild kleiner, damit Regler und ▶ ohne Rollen sichtbar bleiben. Kapitel und Qualität stehen darunter. Hell und dunkel folgen dem Gerät |
 | `start=1` | gilt nur **zusammen mit `rahmen=1` und nur in einem Rahmen** (dort ist der Tipp auf das Vorschaubild der Gastseite schon geschehen). Verweigert der Browser den Selbststart, bleibt es **ohne Fehlermeldung** beim Knopf. Als eigene Seite geöffnet startet nichts von selbst |
-| Meldungen | steht die Seite in einem Rahmen (mit oder ohne `rahmen=1`), schickt sie der Gastseite `{ quelle: "fp-video", art: "bereit" | "fehler" | "ende" }` per `postMessage`. `bereit`: die Länge ist da (einmal). `fehler`: die Seite kann nicht abspielen (einmal). `ende`: das Video oder das Kapitel ist am Ende (jedes Mal). Sonst geht nichts aus der Seite mit |
+| Meldungen | steht die Seite in einem Rahmen (mit oder ohne `rahmen=1`), schickt sie der Gastseite `{ quelle: "fp-video", art: "bereit" | "fehler" | "ende", video: "<kennung>", kapitel: "<kapitel-kennung>" | null }` per `postMessage` (HS-VIDEO 2: nur diese drei Arten und die zwei Kennungen). `bereit`: die Länge ist da (einmal). `fehler`: die Seite kann nicht abspielen (einmal). `ende`: das Video oder das Kapitel ist am Ende (jedes Mal). Sonst geht nichts aus der Seite mit |
 
 - **Die Gastseite prüft `event.origin`** (die Seite schickt an `*`, weil sie ihre Gastseite nicht kennt) und behält eine Frist:
   lädt die Seite gar nicht, kommt auch keine Meldung.

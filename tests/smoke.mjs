@@ -394,8 +394,8 @@ kopf("D4d · Schlanke Ansicht für einen Rahmen (…&rahmen=1), Selbststart auf 
   ok("RAHMEN: der Selbststart wird nur versucht, wenn die Seite wirklich in einem Rahmen steht, rahmen=1 trägt und start=1 verlangt — eine Absage bleibt still",
     /if \(RAHMEN && IM_RAHMEN && such\.get\("start"\) === "1"\) \{\s*const p = vid\.play\(\);\s*if \(p && p\.catch\) p\.catch\(\(\) => \{ zeigeWarte\(false, true\); zeichne\(\); \}\);/.test(abQ) &&
     /const IM_RAHMEN = window\.top !== window\.self;/.test(abQ));
-  ok("RAHMEN: gemeldet wird nur in einem Rahmen und nur { quelle: \"fp-video\", art } — nichts aus der Seite geht mit",
-    /if \(!IM_RAHMEN \|\| \(art !== "ende" && gesagt\[art\]\)\) return;/.test(abQ) && /window\.parent\.postMessage\(\{ quelle: "fp-video", art: art \}, "\*"\);/.test(abQ) && (abQ.match(/postMessage\(/g) || []).length === 1);
+  ok("RAHMEN: gemeldet wird nur in einem Rahmen und nur { quelle, art, video, kapitel } — die zwei Kennungen, sonst nichts aus der Seite",
+    /if \(!IM_RAHMEN \|\| \(art !== "ende" && gesagt\[art\]\)\) return;/.test(abQ) && /window\.parent\.postMessage\(\{ quelle: "fp-video", art: art, video: videoKennung \|\| null, kapitel: k \? k\.id : null \}, "\*"\);/.test(abQ) && (abQ.match(/postMessage\(/g) || []).length === 1);
   ok("RAHMEN: „fehler“ wird an allen vier Stellen gemeldet, an denen die Seite nicht abspielen kann (kein Service-Worker, Liste fehlt, Helfer nicht bereit, Video-Fehler)", (abQ.match(/sage\("fehler"\);/g) || []).length === 4);
   ok("RAHMEN: jede Regel der Ansicht hängt an html[data-rahmen]", (stilR.match(/^[^{}\n]*\{/gm) || []).filter((z) => /data-rahmen/.test(z)).every((z) => z.split(",").every((t) => /html\[data-rahmen\]/.test(t))) &&
     /html\[data-rahmen\] \.kopf, html\[data-rahmen\] \.einstieg, html\[data-rahmen\] \.kleingedruckt, html\[data-rahmen\] #ab-laden/.test(stilR));
