@@ -2,6 +2,101 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "notizblock-erklaervideo-entwurf",
+      "titel": "Notizblock · Erklärvideo (Entwurf 2027, 720p)",
+      "beschreibung": "Entwurf zum Ansehen. Die App im Stand 1.0.4, Schritt für Schritt mit dem Finger: Notizen, Kalender, Einkauf, das Mikrofon über anderen Apps (nur Android, Leiste und fremde Apps nachgestellt), Notizblatt, Portemonnaie, Rechner, Tresor. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "notizblock-erklaervideo-entwurf-720p.mp4",
+      "groesse": 15746663,
+      "sha256": "5124151b1018d923c98305fe28a39a57146deb05642776cfb927c9347c80e2f8",
+      "vorschau": "videos/notizblock-erklaervideo-entwurf/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1280,
+      "hoehe": 720,
+      "dauer": 408.833,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 201343,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T17:22:16.594Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "2f322ee5f5a72ea4add9e6fb101d4a444a48f2c3b1a0c1e08b69466d3aaa4c22"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "aa4e713770bb8b541647c4be44b0cab61c5e9f57855acc30c20e807c5c9003e2"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "6a616d67d7a6a56cbfeb32e77bbb03658558b4cba0ec674455d01f507c6b8ecf"
+        },
+        {
+          "groesse": 1746663,
+          "sha256": "45d330239750835fef5466fd6cbbde82667faa6b3211f4f1ccdd30e617641b01"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.9,
+          "titel": "Überblick"
+        },
+        {
+          "id": "notizen",
+          "t": 23.533,
+          "titel": "Notizen"
+        },
+        {
+          "id": "kalender",
+          "t": 68.7,
+          "titel": "Kalender"
+        },
+        {
+          "id": "einkauf",
+          "t": 102.9,
+          "titel": "Einkauf"
+        },
+        {
+          "id": "mikrofon",
+          "t": 144.7,
+          "titel": "Mikrofon"
+        },
+        {
+          "id": "notizblatt",
+          "t": 275.6,
+          "titel": "Notizblatt"
+        },
+        {
+          "id": "portemonnaie",
+          "t": 321.7,
+          "titel": "Portemonnaie"
+        },
+        {
+          "id": "rechner",
+          "t": 352.233,
+          "titel": "Rechner"
+        },
+        {
+          "id": "tresor",
+          "t": 378.1,
+          "titel": "Tresor"
+        },
+        {
+          "id": "schluss",
+          "t": 402.333,
+          "titel": "Schluss"
+        }
+      ]
+    },
+    {
       "id": "workflow-pdf-pro-kurz-480p",
       "titel": "Workflow PDF Pro · Kurz erklärt · 480p",
       "beschreibung": "Workflow PDF Pro in anderthalb Minuten: die sieben Punkte und je ein Ausschnitt. Das ganze Handbuch dauert 9 Minuten. Nur erfundene Dokumente.",
