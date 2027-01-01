@@ -2,6 +2,40 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "private-akte-erklaervideo-entwurf-480p",
+      "titel": "Private Akte Pro · Erklärvideo (Entwurf 2027, 480p)",
+      "beschreibung": "Kleine Fassung für langsames Netz: die App im Stand 0.9.86, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "private-akte-erklaervideo-entwurf-480p.mp4",
+      "groesse": 9269138,
+      "sha256": "1d187df5c433d12c91e7926536642502e18e848e196b48d8eb3c417ae2971618",
+      "vorschau": "videos/private-akte-erklaervideo-entwurf-480p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 854,
+      "hoehe": 480,
+      "dauer": 319.433,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 143205,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T13:40:09.644Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "4cd8c72565cd82e4615b14afd3e21c58ddad33a04b9bc8b3697753576a654649"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "68b3e2cb530cc68d93a99420981475874a80da064827373065266b3ce6007cbd"
+        },
+        {
+          "groesse": 3269138,
+          "sha256": "f68946bffabd5e67023c8946dbe235969bfeb70903441ca2847bece088711916"
+        }
+      ]
+    },
+    {
       "id": "private-akte-erklaervideo-entwurf",
       "titel": "Private Akte Pro · Erklärvideo (Entwurf 2027, 720p)",
       "beschreibung": "Entwurf zum Ansehen: die App im Stand 0.9.86, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
