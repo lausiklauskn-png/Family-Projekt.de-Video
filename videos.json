@@ -1315,68 +1315,6 @@
       ]
     },
     {
-      "id": "private-brain-pro-film",
-      "titel": "Private Brain Pro · Werbefilm",
-      "beschreibung": "Private Brain Pro in 1:45 im neuen Design: alles an einem Ort, Suche nach Bedeutung, alle Postfächer in einer App, alles geprüft.",
-      "dateiname": "private-brain-pro-film.mp4",
-      "groesse": 92505016,
-      "sha256": "ab35a1a87a52f4f0786ee3110002c513c9e9df0be5005da0206a15e542def524",
-      "vorschau": "videos/private-brain-pro-film/vorschau.jpg",
-      "vorschauFilm": {
-        "pfad": "videos/private-brain-pro-film/vorschau.mp4",
-        "groesse": 11958941,
-        "sha256": "1a7e9fc3849421ee38938a52688d4a62705e0f35e3b7f125d83961c474dd2e3f"
-      },
-      "breite": 1920,
-      "hoehe": 1080,
-      "dauer": 105,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 6842959,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2026-10-25T13:19:51.787Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "c487317ada8f520e4af7942a5931bcff82ffb2191466a0f5f0535a7946f82678"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "41fa61a95ef4fbe4509910da1c7edd86325b433ce4bfc2f9420717b172907b34"
-        },
-        {
-          "groesse": 8000000,
-          "sha256": "473cb214a02d60b71f8f6fa61c7e26995ba2395a33e465e46057de8d2734d95e"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "d911000c8ae2e6b52c3395af59917dda81d00be37b859b0b19ae3c4da397d2cd"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "ae17cdb9d108d3bf0a3846a255f514617dbd00e8fd7f6afe30042f74768a7092"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "3b26f0601173deceb4898a420cb99d2a16601f6cab6c5f919e26c625c10111da"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "83934a164c91ce7687c354c31c6a8b89a24b8ff0067b2de14964ee9abc789f1a"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "f5feb342adeee2aff39f563848ebd4b822ac799c4c0347221d69a50cc1bde0c5"
-        },
-        {
-          "groesse": 8505016,
-          "sha256": "cff88b1b27356a1983cbc44f138122aade36f0a69aa1831bdfd7da1295b5490d"
-        }
-      ]
-    },
-    {
       "id": "workfloh-pdf-versteckte-befehle",
       "titel": "Workfloh PDF · Versteckte Befehle erkennen",
       "beschreibung": "Wie Betrüger eine KI mit versteckten Befehlen täuschen – und wie Workfloh PDF sie erkennt.",
@@ -1407,44 +1345,6 @@
         {
           "groesse": 7822146,
           "sha256": "1fcc16cd1989259802f50398519826ee90b0c5539eecd8abe47ffee9899a56e7"
-        }
-      ]
-    },
-    {
-      "id": "workfloh-pdf-erklaervideo-quer",
-      "titel": "Workfloh PDF · Erklärvideo (quer)",
-      "beschreibung": "So geht Workfloh PDF: scannen, Felder erkennen, ausfüllen, ausgeben, übersetzen, suchen und ordnen.",
-      "dateiname": "workfloh-pdf-erklaervideo-quer.mp4",
-      "groesse": 25839204,
-      "sha256": "fdbc905faf8d542f92485e621e71564b7a90b18f473732de61c610b2b4ded256",
-      "vorschau": "videos/workfloh-pdf-erklaervideo-quer/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 1920,
-      "hoehe": 1080,
-      "dauer": 219.202,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 758162,
-      "ton": "AAC",
-      "tonHz": 44100,
-      "tonKanaele": 1,
-      "aufgenommen": "2026-10-23T16:10:40.884Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "2c1d0fcf5c9cf5b0c2f66ca14db07059480d45d359819578c152e30fbcdf5614"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "1760653df5cdfb96b926a6ab8cbf4cac4592611f16edfbaccdfeb481bb5da146"
-        },
-        {
-          "groesse": 8000000,
-          "sha256": "f01ad1b859af792e32fd7889b2cc61c28719e5616d59f07ec4044c2ebd092488"
-        },
-        {
-          "groesse": 11839204,
-          "sha256": "0ab16612eec47a37c21ceb05b95573913527d4762661e12ec9492b9b4f908be9"
         }
       ]
     },
