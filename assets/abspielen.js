@@ -10,12 +10,27 @@
  * Stücken zusammen. Diese Seite wartet deshalb, bis der Worker die Seite steuert,
  * und sagt es, wenn er das nicht tut. Texte nur über textContent.
  *
- * Dieselbe Datei läuft auf family-projekt.de (byte-1:1 kopiert). Was dort anders
- * ist, steht als Marke am <html>, nie im Code:
+ * Was auf einer anderen Seite anders wäre, steht als Marke am <html>, nie im Code
+ * (nach family-project kopiert sind nur abspielen-kern.js und abspielen-rahmen.js,
+ * diese Datei nicht — gemessen 2027-01-01):
  *   data-video-quelle  wo videos.json und die Teile liegen (Vorgabe: hier)
  *   data-video-weg     die Abspiel-Adresse, {id} wird ersetzt
  *   data-video-sw      der Worker, der sie bedient (Vorgabe: sw.js)
- *   data-video-laden   wohin „Herunterladen" führt, {id} wird ersetzt */
+ *   data-video-laden   wohin „Herunterladen" führt, {id} wird ersetzt
+ *
+ * Kapitel (Klaus 2027-01-01: „Zum Beispiel Scan, ein Button, dann springt es zu
+ * dem Punkt im Video, wo es das nochmal erklärt … wie ein Handbuch als Video"):
+ * trägt der Eintrag in videos.json `kapitel` ([{ t, titel }], vom Werkzeug
+ * geprüft), steht unter dem Zeitbalken eine Leiste mit einem Knopf je Kapitel,
+ * und auf dem Zeitbalken sitzen Marken. Ohne Kapitel bleibt die Seite wie zuvor.
+ *
+ * Sprungadressen — eine ZUGESAGTE SCHNITTSTELLE (CLAUDE.md): Apps tragen sie fest
+ * in sich („Hilfe" → dieses Kapitel). Die Form wird nicht mehr geändert.
+ *   abspielen.html?id=<video>&kapitel=<kapitel-kennung>   das Kapitel ist vorgewählt
+ *   abspielen.html?id=<video>&t=<sekunden>                die Sekunde ist vorgewählt
+ * Stehen beide da, gilt das Kapitel; kennt die Seite es nicht, gilt t; sonst
+ * beginnt das Video von vorn — ohne Fehlermeldung. Vorgewählt heißt: die Stelle
+ * steht, der Knopf ist hervorgehoben, ▶ startet dort. Kein Selbststart. */
 (function () {
   "use strict";
   const KENNUNG = /^[a-z0-9][a-z0-9-]{1,59}$/;
@@ -24,6 +39,9 @@
   const zeit = $("ab-zeit"), uhr = $("ab-uhr"), vorrat = $("ab-vorrat"), warte = $("ab-warte");
   const spielen = $("ab-spielen"), stopp = $("ab-stopp"), zur = $("ab-zurueck"), vor = $("ab-vor");
   const ton = $("ab-ton"), voll = $("ab-voll"), laden = $("ab-laden");
+  /* Fehlt eines dieser vier (eine ältere abspielen.html, die der Browser noch hält),
+     läuft die Seite wie ohne Kapitel weiter. */
+  const kapRahmen = $("ab-kapitel"), kapLeiste = $("ab-kapitel-leiste"), balken = $("ab-zeitbalken"), marken = $("ab-marken");
 
   const M = document.documentElement.dataset;
   const QUELLE = M.videoQuelle || "";
@@ -46,6 +64,152 @@
     for (let i = 0; i < b.length; i++) if (b.start(i) <= t + 0.25 && t <= b.end(i)) return b.end(i);
     return t;
   }
+
+  /* ── Kapitel ──
+     Dieselben zwei Grenzen und dieselbe Kennungs-Regel stehen in
+     tools/video-aufnehmen.mjs; die Smoke-Probe vergleicht sie. Ganz oder gar nicht:
+     stimmt ein Eintrag nicht, gibt es keine Leiste. Unbekannte Felder überliest die
+     Seite (das Werkzeug lehnt sie ab) — eine Seite aus dem Vorrat soll eine neuere
+     Liste nicht verwerfen. */
+  const KAPITEL_MAX = 40, KAPITEL_TITEL_MAX = 32;
+  function kapitelAus(v) {
+    const roh = v && v.kapitel;
+    if (!Array.isArray(roh) || !roh.length || roh.length > KAPITEL_MAX) return [];
+    const ende = typeof v.dauer === "number" && isFinite(v.dauer) && v.dauer > 0 ? v.dauer : Infinity;
+    const aus = [], kennungen = new Set();
+    let davor = -1;
+    for (const k of roh) {
+      if (!k || typeof k !== "object" || typeof k.t !== "number" || !isFinite(k.t)) return [];
+      if (typeof k.id !== "string" || !KENNUNG.test(k.id) || kennungen.has(k.id)) return [];
+      kennungen.add(k.id);
+      if (k.t < 0 || k.t <= davor || k.t >= ende) return [];
+      if (typeof k.titel !== "string") return [];
+      const titel = k.titel.trim();
+      if (!titel || titel.length > KAPITEL_TITEL_MAX || /[\u0000-\u001f\u007f]/.test(titel)) return [];
+      aus.push({ id: k.id, t: k.t, titel: titel });
+      davor = k.t;
+    }
+    return aus;
+  }
+  /* Das laufende Kapitel: das letzte, das schon begonnen hat; davor keines (-1). */
+  function kapitelBei(liste, t) {
+    let i = -1;
+    for (let n = 0; n < liste.length; n++) { if (liste[n].t <= t + 0.15) i = n; else break; }
+    return i;
+  }
+
+  let kapitel = [], kapKnoepfe = [], kapJetzt = -2, listenDauer = 0, videoKennung = "";
+  /* Eine gemerkte Stelle in Sekunden (-1: keine): ein Sprung, bevor der Spieler die
+     Länge kennt. Ausgeführt wird er bei loadedmetadata. */
+  let wunsch = -1;
+  /* Wer gerade selbst in der Leiste rollt oder tippt, dem wird sie nicht weggezogen. */
+  let HAND_MS = 4000, handBis = 0;
+  const ruhig = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function tabZiel(n) { kapKnoepfe.forEach((b, i) => { b.tabIndex = i === n ? 0 : -1; }); }
+  /* Nur die Leiste rollt, nie die Seite: scrollIntoView zöge die ganze Seite mit,
+     sobald die Leiste nicht im Fenster steht — mitten im Lesen weiter unten. */
+  function insBild(b) {
+    const max = kapLeiste.scrollWidth - kapLeiste.clientWidth;
+    const links = Math.max(0, Math.min(max, b.offsetLeft - (kapLeiste.clientWidth - b.offsetWidth) / 2));
+    if (Math.abs(links - kapLeiste.scrollLeft) < 2) return;
+    kapLeiste.scrollTo({ left: links, behavior: ruhig ? "auto" : "smooth" });
+  }
+  function raender() {
+    const mehr = [];
+    if (kapLeiste.scrollLeft > 2) mehr.push("links");
+    if (kapLeiste.scrollLeft < kapLeiste.scrollWidth - kapLeiste.clientWidth - 2) mehr.push("rechts");
+    if (mehr.length) kapLeiste.setAttribute("data-mehr", mehr.join(" ")); else kapLeiste.removeAttribute("data-mehr");
+  }
+  function kapitelZeigen(t) {
+    if (!kapitel.length) return;
+    const i = kapitelBei(kapitel, t);
+    if (i === kapJetzt) return;
+    kapJetzt = i;
+    kapKnoepfe.forEach((b, n) => { if (n === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+    if (!kapLeiste.contains(document.activeElement)) tabZiel(i < 0 ? 0 : i);
+    if (i >= 0 && Date.now() >= handBis) insBild(kapKnoepfe[i]);
+  }
+  /* Die Marken sitzen dort, wo die Mitte des Reglers bei dieser Zeit steht (stil.css rechnet mit --f).
+     Bis der Spieler die Länge selbst kennt, gilt die gemessene aus der Liste. */
+  function markenSetzen() {
+    if (!marken || !balken || !kapitel.length) return;
+    const d = isFinite(vid.duration) && vid.duration > 0 ? vid.duration : listenDauer;
+    marken.textContent = "";
+    balken.setAttribute("data-kapitel", "");
+    if (!d) { marken.hidden = true; return; }
+    kapitel.forEach((k) => {
+      if (!(k.t > 0 && k.t < d)) return;
+      const m = document.createElement("i");
+      m.style.setProperty("--f", String(k.t / d));
+      marken.appendChild(m);
+    });
+    marken.hidden = false;
+  }
+  function zuKapitel(i) {
+    const k = kapitel[i];
+    if (!k) return;
+    /* Vor dem ersten Bild kennt der Spieler die Länge noch nicht: der Sprung wird
+       gemerkt und ausgeführt, sobald sie da ist (loadedmetadata). */
+    if (vid.readyState < 1) wunsch = k.t; else { wunsch = -1; springe(k.t); }
+    kapitelZeigen(k.t);
+    adresse(k.id);
+    if (meldung.dataset.art !== "fehler") melde("Kapitel „" + k.titel + "“ ab " + mmss(k.t) + ".");
+    /* Fehlt der Teil noch, stehen die Punkte da, bis er geprüft ankommt (spiele und „waiting“). */
+    spiele();
+  }
+  /* Ein Tipp auf ein Kapitel schreibt die Adresse mit, damit man sie teilen kann. */
+  function adresse(kapitelKennung) {
+    if (!window.history || !history.replaceState) return;
+    const u = new URL(location.href);
+    if (kapitelKennung) { u.searchParams.set("id", videoKennung); u.searchParams.set("kapitel", kapitelKennung); }
+    else if (!u.searchParams.has("kapitel") && !u.searchParams.has("t")) return;
+    else u.searchParams.delete("kapitel");
+    u.searchParams.delete("t");
+    try { history.replaceState(history.state, "", u); } catch (e) { /* die Adresse bleibt stehen, der Sprung gilt trotzdem */ }
+  }
+  /* Die Stelle aus der Adresse: erst das Kapitel, sonst t, sonst 0 (von vorn). */
+  function startStelle(suche) {
+    const k = suche.get("kapitel"), t = suche.get("t");
+    const treffer = k ? kapitel.filter((x) => x.id === k)[0] : null;
+    if (treffer) return treffer.t;
+    return t && /^\d{1,6}(\.\d{1,3})?$/.test(t) ? Number(t) : 0;
+  }
+  function kapitelBauen(v) {
+    if (!kapRahmen || !kapLeiste) return;
+    kapitel = kapitelAus(v);
+    if (!kapitel.length) return;
+    listenDauer = typeof v.dauer === "number" && isFinite(v.dauer) && v.dauer > 0 ? v.dauer : 0;
+    kapitel.forEach((k, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "kapitel-knopf"; b.tabIndex = i === 0 ? 0 : -1;
+      const t = document.createElement("span"); t.className = "kapitel-titel"; t.textContent = k.titel;
+      const z = document.createElement("span"); z.className = "kapitel-zeit"; z.textContent = mmss(k.t);
+      b.appendChild(t); b.appendChild(z);
+      b.addEventListener("click", () => zuKapitel(i));
+      kapLeiste.appendChild(b);
+      kapKnoepfe.push(b);
+    });
+    kapRahmen.hidden = false;
+    /* Pfeile wechseln das Kapitel, Pos1 und Ende springen an den Rand; die Leiste ist EIN Halt in der Tab-Folge. */
+    kapLeiste.addEventListener("keydown", (e) => {
+      const i = kapKnoepfe.indexOf(document.activeElement);
+      if (i < 0) return;
+      const n = e.key === "ArrowRight" ? Math.min(kapKnoepfe.length - 1, i + 1) : e.key === "ArrowLeft" ? Math.max(0, i - 1)
+        : e.key === "Home" ? 0 : e.key === "End" ? kapKnoepfe.length - 1 : -1;
+      if (n < 0) return;
+      e.preventDefault();
+      tabZiel(n); kapKnoepfe[n].focus();
+    });
+    kapLeiste.addEventListener("focusin", (e) => { const i = kapKnoepfe.indexOf(e.target); if (i >= 0) tabZiel(i); });
+    kapLeiste.addEventListener("focusout", (e) => { if (!kapLeiste.contains(e.relatedTarget)) tabZiel(kapJetzt < 0 ? 0 : kapJetzt); });
+    ["pointerdown", "wheel", "touchmove", "keydown"].forEach((n) => kapLeiste.addEventListener(n, () => { handBis = Date.now() + HAND_MS; }, { passive: true }));
+    kapLeiste.addEventListener("scroll", raender, { passive: true });
+    window.addEventListener("resize", raender);
+    markenSetzen();
+    raender();
+  }
+
   let ziehen = false;
   function zeichne() {
     const d = isFinite(vid.duration) ? vid.duration : 0;
@@ -56,32 +220,20 @@
     spielen.textContent = vid.paused ? (vid.currentTime > 0 && !vid.ended ? "▶ Weiter" : "▶ Abspielen") : "⏸ Pause";
     spielen.setAttribute("aria-pressed", vid.paused ? "false" : "true");
     ton.textContent = vid.muted ? "🔇 Ton aus" : "🔊 Ton an";
+    stelleZeigen(ziehen ? Number(zeit.value) : vid.currentTime);
+  }
+  /* Kapitel und gefüllter Balken folgen der Stelle — beim Ziehen dem Regler, bei einer gemerkten Stelle dem Ziel. */
+  function stelleZeigen(t) {
+    if (!kapitel.length) return;
+    const d = isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 0;
+    if (balken) balken.style.setProperty("--gespielt", d ? String(Math.max(0, Math.min(1, t / d))) : "0");
+    kapitelZeigen(wunsch >= 0 ? wunsch : t);
   }
   function springe(s) {
     const d = isFinite(vid.duration) ? vid.duration : 0;
     vid.currentTime = Math.max(0, Math.min(d || 0, s));
     zeichne();
   }
-
-  spielen.addEventListener("click", () => {
-    if (vid.paused || vid.ended) { if (vid.readyState < 3) zeigeWarte(true); const p = vid.play(); if (p && p.catch) p.catch((e) => melde("Abspielen ging nicht: " + (e && e.message || e), "fehler")); }
-    else vid.pause();
-  });
-  stopp.addEventListener("click", () => { vid.pause(); springe(0); });
-  zur.addEventListener("click", () => springe(vid.currentTime - 10));
-  vor.addEventListener("click", () => springe(vid.currentTime + 10));
-  ton.addEventListener("click", () => { vid.muted = !vid.muted; zeichne(); });
-  voll.addEventListener("click", () => {
-    const z = vid.parentElement;
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    else if (z.requestFullscreen) z.requestFullscreen().catch(() => {});
-  });
-  zeit.addEventListener("input", () => { ziehen = true; uhr.textContent = mmss(Number(zeit.value)) + " / " + mmss(vid.duration); });
-  zeit.addEventListener("change", () => { ziehen = false; springe(Number(zeit.value)); });
-  vid.addEventListener("click", () => spielen.click());
-
-  ["timeupdate", "progress", "durationchange", "loadedmetadata", "play", "pause", "ended", "seeked", "volumechange"]
-    .forEach((n) => vid.addEventListener(n, zeichne));
   /* Die Punkte stehen mindestens WARTE_MIN_MS da — ein Aufblitzen sieht niemand. */
   const WARTE_MIN_MS = 800;
   let warteSeit = 0, warteUhr = 0;
@@ -92,9 +244,57 @@
     if (sofort || warte.hidden || rest <= 0) { warte.hidden = true; return; }
     warteUhr = setTimeout(() => { warte.hidden = true; }, rest);
   }
+  /* Steht das Video mitten in einem Kapitel, sagt die Meldung, wo: wer über eine Sprungadresse kommt, sieht es sofort. */
+  function bereit() {
+    const k = kapJetzt >= 0 ? kapitel[kapJetzt] : null;
+    return k && vid.currentTime > 0.5 ? "Bereit bei „" + k.titel + "“ (" + mmss(vid.currentTime) + ")." : "Bereit.";
+  }
+  function spiele() {
+    if (vid.readyState < 3) zeigeWarte(true);
+    const p = vid.play();
+    if (p && p.catch) p.catch((e) => {
+      /* Stopp oder Pause, bevor das erste Bild da war: das ist der Wunsch des Nutzers, kein Fehler. */
+      if (e && e.name === "AbortError") return;
+      zeigeWarte(false, true);
+      melde("Abspielen ging nicht: " + (e && e.message || e), "fehler");
+    });
+  }
+
+  spielen.addEventListener("click", () => {
+    if (vid.paused || vid.ended) spiele();
+    else vid.pause();
+  });
+  /* Stopp vergisst auch eine gemerkte Stelle, die Punkte gehen sofort weg, und die Adresse zeigt wieder auf den Anfang. */
+  stopp.addEventListener("click", () => { wunsch = -1; vid.pause(); springe(0); zeigeWarte(false, true); adresse(""); });
+  zur.addEventListener("click", () => springe(vid.currentTime - 10));
+  vor.addEventListener("click", () => springe(vid.currentTime + 10));
+  ton.addEventListener("click", () => { vid.muted = !vid.muted; zeichne(); });
+  voll.addEventListener("click", () => {
+    const z = vid.parentElement;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (z.requestFullscreen) z.requestFullscreen().catch(() => {});
+  });
+  zeit.addEventListener("input", () => { ziehen = true; uhr.textContent = mmss(Number(zeit.value)) + " / " + mmss(vid.duration); stelleZeigen(Number(zeit.value)); });
+  zeit.addEventListener("change", () => { ziehen = false; springe(Number(zeit.value)); });
+  vid.addEventListener("click", () => spielen.click());
+
+  ["timeupdate", "progress", "durationchange", "loadedmetadata", "play", "pause", "ended", "seeked", "volumechange"]
+    .forEach((n) => vid.addEventListener(n, zeichne));
+  vid.addEventListener("durationchange", markenSetzen);
+  vid.addEventListener("loadedmetadata", () => {
+    if (wunsch < 0) return;
+    const w = wunsch;
+    wunsch = -1;
+    if (w < vid.duration) springe(w);   /* eine Stelle hinter dem Ende gilt nicht: von vorn */
+  });
   vid.addEventListener("waiting", () => { zeigeWarte(true); melde("Lädt kurz vor …"); });
   ["playing", "canplay", "seeked"].forEach((n) => vid.addEventListener(n, () => {
-    if (!vid.seeking) { zeigeWarte(false); if (meldung.dataset.art !== "fehler") melde(vid.paused ? "Bereit." : "Läuft — es lädt beim Abspielen weiter."); }
+    if (vid.seeking) return;
+    zeigeWarte(false);
+    /* Eine rote Meldung bleibt. Eine Warnung (das gefragte Video gibt es nicht) bleibt, solange das Video nur bereitsteht:
+       wer über einen Link aus einer App kommt, soll sie lesen können — „Bereit.“ überschrieb sie nach einer Sekunde. */
+    if (meldung.dataset.art === "fehler" || (meldung.dataset.art === "warn" && vid.paused)) return;
+    melde(vid.paused ? bereit() : "Läuft — es lädt beim Abspielen weiter.");
   }));
   vid.addEventListener("error", () => {
     zeigeWarte(false, true);
@@ -148,11 +348,17 @@
       [spielen, stopp, zur, vor].forEach((b) => { b.disabled = true; });
       return;
     }
+    videoKennung = v.id;
     vid.src = mit(WEG, v.id);
     spieler.hidden = false;
+    kapitelBauen(v);
+    /* Sprungadresse: die Stelle ist vorgewählt (kein Selbststart). Das gefragte Video muss es sein. */
+    const stelle = !gefragt || v.id === gefragt ? startStelle(new URLSearchParams(location.search)) : 0;
+    const laut = typeof v.dauer === "number" && v.dauer > 0 ? v.dauer : Infinity;
+    if (stelle > 0 && stelle < laut) wunsch = stelle;
     if (!meldung.dataset.art) melde("Bereit. Es lädt beim Abspielen, Teil für Teil, jeder mit Prüfsumme.");
     zeichne();
   }
-  window.__abspielen = { vid, springe };
+  window.__abspielen = { vid, springe, handMs: (ms) => { HAND_MS = ms; handBis = 0; } };
   start();
 })();

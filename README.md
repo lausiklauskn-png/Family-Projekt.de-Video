@@ -19,6 +19,12 @@ werden dann nicht noch einmal geholt.
 
 Im Verzeichnis führt **▶ Abspielen** zu `abspielen.html`. Das Video lädt beim Abspielen Teil für Teil und wird geprüft. Stopp oder Zurück halten das Laden an, und was schon geladen ist, bleibt.
 
+**Kapitel.** Hat ein Video Kapitel, steht unter dem Zeitbalken eine Leiste mit einem Knopf je Kapitel. Ein Tipp springt an
+die Stelle und spielt dort weiter. Auf dem Zeitbalken zeigen kleine Marken, wo ein Kapitel beginnt.
+
+**Direkt zu einem Kapitel.** `abspielen.html?id=<video>&kapitel=<kapitel>` öffnet das Video an diesem Kapitel,
+`abspielen.html?id=<video>&t=<sekunden>` an dieser Sekunde. Die Stelle ist dann vorgewählt; **▶** startet dort.
+
 ## Als App installieren
 
 Oben steht **⬇ Installieren**. Bietet der Browser das Installieren an, öffnet sich
@@ -47,11 +53,16 @@ Gebraucht werden Node 22, `ffprobe` und `ffmpeg` (ohne sie geht es auch, dann st
 ```bash
 node tools/video-aufnehmen.mjs <datei.mp4> --id <kennung> --titel "<Titel>" \
      [--beschreibung "<ein, zwei Sätze>"] [--dateiname <name.mp4>] \
-     [--vorschau <bild.jpg> | --vorschau-bei <sekunden>]
+     [--vorschau <bild.jpg> | --vorschau-bei <sekunden>] [--kapitel <kapitel.json>]
 node tools/video-aufnehmen.mjs <datei.mp4> --id <kennung> --titel "…" --ersetzen
+node tools/video-aufnehmen.mjs --kapitel-nachtragen <kennung> <kapitel.json>
 node tools/video-aufnehmen.mjs --entfernen <kennung>
 node tools/video-aufnehmen.mjs --liste
 ```
+
+Eine Kapitelliste ist eine JSON-Datei: `[ { "id": "scannen", "t": 29.5, "titel": "Scannen" }, … ]` — `id` klein mit
+Bindestrich und je Video eindeutig, `t` in Sekunden und aufsteigend, der Titel höchstens 32 Zeichen, höchstens 40 Kapitel.
+Das Werkzeug prüft die Liste, bevor es etwas schreibt.
 
 Das Werkzeug zerlegt, rechnet die Prüfsummen, misst Bild, Länge und Ton, legt ein
 Vorschaubild ab und trägt das Video in `videos.json` ein (das neueste oben).

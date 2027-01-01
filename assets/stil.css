@@ -397,3 +397,74 @@ dl { margin: 0; }
 .knopf-link { display: inline-flex; align-items: center; min-height: 46px; padding: 11px 18px; border-radius: 12px; font: 700 16px/1.2 var(--f-text);
   border: 1px solid var(--linie); background: var(--karte); color: var(--text); text-decoration: none; }
 .knopf-link:hover { border-color: var(--akzent); color: var(--akzent); }
+
+/* ── Kapitel (abspielen.html, Klaus 2027-01-01: „wie ein Handbuch als Video“) ──
+   Ohne Kapitel ändert sich nichts: der Rahmen um den Regler ist so hoch wie der
+   Regler selbst, die Leiste ist verborgen. Mit Kapiteln ([data-kapitel]) zeichnet
+   die Seite den Regler selbst — nur so ist die Breite des Griffs bekannt
+   (--daumen), und jede Marke sitzt genau dort, wo seine Mitte bei dieser Zeit
+   steht. --gespielt (0 … 1) und je Marke --f setzt abspielen.js. */
+.spieler { min-width: 0; }
+.zeitbalken { position: relative; min-width: 0; --daumen: 20px; }
+.zeitbalken #ab-zeit { display: block; }
+.kapitel-marken { position: absolute; inset: 0; pointer-events: none; }
+.kapitel-marken i {
+  position: absolute; top: 50%; left: calc(var(--daumen) / 2 + (100% - var(--daumen)) * var(--f, 0));
+  width: 2px; height: 14px; margin: -7px 0 0 -1px; border-radius: 1px; background: var(--text); opacity: .72;
+}
+.zeitbalken[data-kapitel] #ab-zeit {
+  -webkit-appearance: none; appearance: none; position: relative; margin: 2px 0; padding: 0; border: 0;
+  background: transparent; cursor: pointer;
+  --spur: color-mix(in srgb, var(--text) 24%, transparent);
+  --bis: calc(var(--daumen) / 2 + (100% - var(--daumen)) * var(--gespielt, 0));
+}
+.zeitbalken[data-kapitel] #ab-zeit::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--akzent) var(--bis), var(--spur) var(--bis));
+}
+.zeitbalken[data-kapitel] #ab-zeit::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box;
+  width: var(--daumen); height: var(--daumen); margin-top: calc((6px - var(--daumen)) / 2);
+  border-radius: 50%; background: var(--akzent); border: 2px solid var(--bg2); box-shadow: 0 1px 5px rgba(0, 0, 0, .45);
+}
+.zeitbalken[data-kapitel] #ab-zeit::-moz-range-track { height: 6px; border-radius: 3px; background: var(--spur); }
+.zeitbalken[data-kapitel] #ab-zeit::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--akzent); }
+.zeitbalken[data-kapitel] #ab-zeit::-moz-range-thumb {
+  box-sizing: border-box; width: var(--daumen); height: var(--daumen);
+  border-radius: 50%; background: var(--akzent); border: 2px solid var(--bg2); box-shadow: 0 1px 5px rgba(0, 0, 0, .45);
+}
+.zeitbalken[data-kapitel] #ab-zeit:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; border-radius: 8px; }
+
+/* Die Leiste: ein Knopf je Kapitel, waagerecht rollbar. Sie rollt in sich, nie die
+   Seite. 7 px Rand ringsum lassen dem Fokusrahmen Platz; der Ausgleich nach außen
+   hält die Knöpfe in der Flucht. Wo noch etwas kommt, läuft der Rand weich aus. */
+.kapitel { display: grid; gap: 4px; min-width: 0; }
+.kapitel-kopf {
+  margin: 0; font-family: var(--f-zahl); font-size: 11px; font-weight: 400; line-height: 1.4;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--leise);
+}
+.kapitel-leiste {
+  position: relative; display: flex; gap: 8px; min-width: 0;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: 28px;
+  padding: 7px; margin: 0 -7px -7px;
+  scrollbar-width: thin; scrollbar-color: var(--linie) transparent;
+  --ml: 0px; --mr: 0px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--ml), #000 calc(100% - var(--mr)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--ml), #000 calc(100% - var(--mr)), transparent);
+}
+.kapitel-leiste[data-mehr~="links"] { --ml: 24px; }
+.kapitel-leiste[data-mehr~="rechts"] { --mr: 24px; }
+.kapitel-knopf {
+  flex: none; display: grid; align-content: center; justify-items: start; gap: 1px;
+  min-height: 48px; min-width: 72px; max-width: min(320px, 88vw); padding: 6px 14px;
+  border-radius: 12px; border: 1px solid var(--linie); background: var(--karte); color: var(--text);
+  font: 600 15px/1.25 var(--f-text); text-align: left; cursor: pointer;
+  transition: border-color .2s, background-color .2s;
+}
+.kapitel-titel { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kapitel-zeit { font-family: var(--f-zahl); font-size: 12px; font-weight: 400; color: var(--leise); font-variant-numeric: tabular-nums; }
+.kapitel-knopf:hover, .kapitel-knopf:active { border-color: var(--akzent); }
+.kapitel-knopf[aria-current="true"] {
+  border-color: var(--akzent); background: color-mix(in srgb, var(--akzent) 16%, var(--karte));
+  box-shadow: inset 0 -3px 0 var(--akzent);
+}
+.kapitel-knopf[aria-current="true"] .kapitel-zeit { color: var(--akzent); }

@@ -18,7 +18,7 @@ Adresse: https://lausiklauskn-png.github.io/Family-Projekt.de-Video/
 | `assets/laden.js` | Liste zeichnen, Teile holen und prüfen, Speichern, Installieren, ⟳, Neigung |
 | `assets/stil.css` | Farben aus family-projekt.de (Minze) und Sende-Prüfer (Petrol), Knöpfe nach family-project, flacher |
 | `sw.js` | Offline-Schale: nur die Schale im Vorrat, **nie** `videos/` oder `videos.json` |
-| `tools/video-aufnehmen.mjs` | aufnehmen · `--ersetzen` · `--entfernen` · `--liste` |
+| `tools/video-aufnehmen.mjs` | aufnehmen · `--ersetzen` · `--entfernen` · `--liste` · `--kapitel` · `--kapitel-nachtragen` |
 
 **Ein Video aufnehmen:**
 
@@ -26,6 +26,8 @@ Adresse: https://lausiklauskn-png.github.io/Family-Projekt.de-Video/
 node tools/video-aufnehmen.mjs <datei.mp4> --id <kennung> --titel "<Titel>" [--beschreibung "…"] [--dateiname <name.mp4>] [--vorschau-bei <s>]
 node tools/video-aufnehmen.mjs <datei.mp4> --id werbevideo-60s --titel "…" --ersetzen
 node tools/video-aufnehmen.mjs <datei-720p.mp4> --id <kennung>-720p --titel "…" --ohne-film --anlauf   # Stream-Fassung: startet schnell
+node tools/video-aufnehmen.mjs <datei.mp4> --id <kennung> --titel "…" --kapitel <kapitel.json>           # mit Kapiteln (siehe unten)
+node tools/video-aufnehmen.mjs --kapitel-nachtragen <kennung> <kapitel.json>                            # Kapitel für ein vorhandenes Video
 ```
 
 Messwerte (Bild, Länge, fps, Ton) kommen aus `ffprobe`. Fehlt es, steht `null`
@@ -165,6 +167,11 @@ ersten Fassung der Probe landete der echte Film deshalb immer in `fehler`, und d
 liegt für probe-a ein **VP9-Stellvertreter** an derselben Adresse; gemessen werden `laeuft`,
 `fertig` und die App-Szenen danach. Aus demselben Grund laufen die zwei Clips der App-Szenen
 (H.264) in der Probe nie (`clipsBereit: 0`) — die Szenen fallen dort auf die Symbole zurück.
+
+> **Nachtrag 2027-01-01 (gemessen):** der Testbrowser der Kapitel-Sitzung — Chromium 159.0.8154.112, Playwright-Bau 1243 —
+> **spielt H.264** (`canPlayType('video/mp4; codecs="avc1.42E01E"')` ist „probably“). Der Satz oben galt für den damaligen
+> Browser. Die VP9-Stellvertreter bleiben (die Probe soll auch dort laufen, wo H.264 fehlt); die Browser-Probe misst die
+> Sprungadresse seitdem zusätzlich am echten MP4, wenn der Browser es spielt, und sagt es sonst dazu.
 
 ⚠ **Nicht gemessen:** Film und Clips am Tablet (Chrome auf Android spielt H.264), Ruckeln,
 Akku; echte github.io-Auslieferung.
@@ -352,6 +359,71 @@ Pro (Stand .35, Privat-Brain-Pro #83), mit `--ersetzen --anlauf`: `private-brain
 `private-brain-pro-handbuch` (3:43, 42,1 MB). Entfernt (in der Historie): `private-brain-pro-film-hoch`,
 `private-brain-pro-handbuch-uplifting`, `private-brain-pro-handbuch-hoch-uplifting`. Seite danach 689,6 MB von 1 000 MB.
 Die Kennungen bleiben, Links im Geschenk und in den Anleitungen gelten weiter. ⚠ Am Tablet nicht gemessen.
+
+## 📑 Kapitel im Abspieler und Sprungadressen (Klaus 2027-01-01)
+
+Klaus: *„unter dem Video … in der Leiste verschiedene Punkte für die Bedienung. Zum Beispiel Scan, ein Button, dann springt
+es zu dem Punkt im Video, wo es das nochmal erklärt … wie ein Handbuch als Video."*
+
+| | |
+|---|---|
+| Daten | `kapitel: [{ id, t, titel }]` am Eintrag in `videos.json`. Nur das Werkzeug schreibt sie: `--kapitel <datei.json>` beim Aufnehmen, `--kapitel-nachtragen <kennung> <datei.json>` danach (ersetzt die ganze Liste, `[]` nimmt sie weg, die Videodateien bleiben unberührt) |
+| geprüft **vor** dem Schreiben | `id` nach der Regel der Video-Kennung, eindeutig je Video · `t` Zahl in Sekunden, streng aufsteigend, kleiner als die **gemessene** Länge (ohne gemessene Länge keine Kapitel) · `titel` eine Zeile, höchstens 32 Zeichen · höchstens 40 Kapitel · nur diese drei Felder |
+| `--ersetzen` | bei einem Eintrag mit Kapiteln nur mit `--kapitel` (mit dem neuen Video ändern sich die Zeiten) oder ausdrücklich `--ohne-kapitel` — sonst fielen sie still weg |
+| Seite | unter dem Zeitbalken eine Leiste, ein Knopf je Kapitel (Titel, klein die Zeit, 48 px hoch). Tipp springt **und spielt**. Das laufende Kapitel trägt `aria-current` und rollt in der Leiste ins Bild. Auf dem Zeitbalken sitzt je Kapitelgrenze eine Marke. Ohne Kapitel: Leiste verborgen, der Regler ist der des Browsers — die Seite ist bildgleich mit vorher |
+| Tastatur, Vorleser | `role="toolbar"` mit dem Namen „Kapitel“; die Leiste ist **ein** Halt in der Tab-Folge, Pfeile / Pos1 / Ende wechseln den Knopf, Enter springt; die Marken sind `aria-hidden` |
+| dieselbe Regel zweimal | `kapitelAus()` in `abspielen.js`, `kapitelPruefen()` im Werkzeug — `smoke` gibt beiden dieselben Listen. Zwei gewollte Unterschiede: ein unbekanntes Feld und eine fehlende Länge lehnt nur das Werkzeug ab (die Seite aus dem Vorrat soll eine neuere Liste nicht verwerfen) |
+
+**Eingetragen** (Listen von der Video-Bausitzung, Zeiten hier an Standbildern nachgestellt: das Kapitel-Schild wechselt je
+Kapitel 0 bis 1 s nach der genannten Zeit): `workflow-pdf-pro-erklaervideo-entwurf` 13 Kapitel, `private-brain-pro-handbuch-entwurf` 10.
+Beide gelten nur für die heutigen 720p-Entwürfe; nach dem Neuschnitt kommen neue Zeiten, die Kennungen bleiben.
+
+### ⚠ Zugesagte Schnittstelle: Sprungadressen
+
+Die Apps verlinken Kapitel unter „Hilfe“. Diese Adressen stecken dann fest in **ausgelieferten** Apps —
+**die Form wird nicht mehr geändert**, und eine Kapitel-Kennung wird nicht umbenannt:
+
+```
+abspielen.html?id=<video-kennung>&kapitel=<kapitel-kennung>
+abspielen.html?id=<video-kennung>&t=<sekunden>
+```
+
+- **Vorgewählt, kein Selbststart:** die Stelle steht, der Knopf ist hervorgehoben, die Meldung sagt „Bereit bei „Scannen“ (0:29).“ — ▶ startet dort.
+- Stehen beide da, gilt `kapitel`. Kennt die Seite die Kennung nicht, gilt `t`. Sonst beginnt das Video von vorn, **ohne Fehlermeldung**. `t`: nur Ziffern, höchstens drei Nachkommastellen, kleiner als die Länge.
+- Ein Tipp auf ein Kapitel schreibt die Adresse mit (`replaceState`), damit man sie teilen kann; Stopp nimmt `kapitel` und `t` wieder heraus.
+- Die Warnung „Das gefragte Video gibt es nicht“ bleibt stehen, solange das Video nur bereitsteht (vorher überschrieb „Bereit.“ sie nach einer Sekunde).
+
+### Was hier leicht kaputtgeht
+
+- **Der Sprung vor dem ersten Bild.** Der Spieler kennt die Länge erst, wenn der erste Teil ganz da und geprüft ist (bis 14 MB, mit `--anlauf` 2 MB). Ein Tipp davor wird **gemerkt** (`wunsch`) und bei `loadedmetadata` ausgeführt; Stopp vergisst ihn. Dieselbe gemerkte Stelle trägt die Sprungadressen.
+- **Nur die Leiste rollt, nie die Seite** (`scrollTo` an der Leiste). `scrollIntoView` zöge die ganze Seite mit, sobald die Leiste nicht im Fenster steht. Wer gerade selbst in der Leiste rollt, dem wird sie 4 s lang nicht weggezogen.
+- **Die Marken rechnen mit der Breite des Griffs** (`--daumen`, 20 px): `links = daumen/2 + (breite − daumen) · t/länge`. Deshalb zeichnet die Seite den Regler mit Kapiteln selbst (`[data-kapitel]`). Die Probe klickt mit der echten Maus auf eine Marke: der Griff landet am Kapitelanfang.
+- **Punkte beim Sprung** kommen aus zwei Stellen, die einander decken (`spiele()` bei `readyState < 3` und das Ereignis `waiting`) — die Gegenprobe nimmt beide in **einem** Fall weg.
+- **Eine ältere `abspielen.html` kann auf das neue Skript treffen** (der Browser hält die Seite noch): fehlen die Kapitel-Elemente, läuft die Seite wie ohne Kapitel weiter. Gemessen.
+- **Der Abspiel-Kern merkt sich `videos.json` 60 s.** Ein Video, das erst danach dazukommt, kennt er so lange nicht (404). In der Probe entstehen die Testvideos deshalb **vor** dem ersten Abspielen (Abschnitt 2i2).
+- **`abspielen.html` prüft die Einträge nicht mit `gueltig()`** (vorbestehend, benannt, nicht geändert): ohne `?id=` zeigt es den ersten Eintrag mit gültiger Kennung, auch einen unvollständigen.
+- Cache `fp-videos-v14`, `stil.css?v=5`, `abspielen.js?v=5`. `smoke` prüft jetzt auch für `abspielen.html`, dass jede `?v=`-Adresse wortgleich im Vorrat steht.
+
+### Gemessen und nicht gemessen
+
+Proben: `smoke` D4 und F (Regeln in beide Richtungen, Werkzeug in der Wegwerf-Kopie) · `browser` 2k (Leiste, Marken, Sprung in einen
+Teil hinter einem **Tor** — der Server hält ihn zurück, bis die Probe öffnet —, Stopp, Tastatur, 360 und 1280 px, hell und dunkel,
+Sprungadressen, am echten MP4) · Gegenprobe `KAPITEL:` und `VERSION2:`.
+
+Gemessen 2027-01-01 auf `main` 1de0560: `smoke` **293 grün** (ohne die Änderung 234) · `browser` **246 grün** (ohne die Änderung 167,
+das gemessen einen Stand früher, 215d4b7) · Gegenprobe über **alle 88 Fälle: 88 gefangen · 0 blind · 0 aus falschem Grund ·
+0 tote Anker** (86 in drei Läufen nebeneinander, zwei neue und ein geänderter Fall danach einzeln). Die Gegenprobe lief einen Stand
+früher (215d4b7); dazwischen kamen nur Daten (zwei alte Videos entfernt), der Code ist derselbe.
+Ohne Kapitel, Bild gegen Bild mit `main` (1280 und 360 px, hell und dunkel, je 8 Läufe): 26 von 32 pixelgleich. Die 6 Abweichungen
+liegen alle in demselben 13 px hohen Streifen am unteren Rand des Meldungskastens bei 360 px — und derselbe Streifen weicht bei
+`main` gegen `main` 9-mal von 32 ab. Das ist ein Zeichenflackern der Seite selbst, nicht die Änderung. Die Maße sind gleich.
+
+⚠ **Nicht gemessen:** am Tablet (Rollen der Leiste mit dem Finger, Treffen der Knöpfe, Vorleser), Firefox und Safari (die Regeln
+`::-moz-range-*` stehen da, gelaufen sind sie nie), echte github.io-Auslieferung. Im Vollbild ist die Leiste nicht zu sehen.
+⚠ **Nicht gebaut:** Kapitel im Rahmen-Spieler (`abspielen-rahmen.js` ist byte-gleich nach family-project kopiert und gepinnt —
+nicht angefasst), eine Wahl der Auflösung auf `abspielen.html` (jede Fassung ist ein eigener Eintrag; die Seite zeigt genau den aus `?id=`).
+Neu an der Gegenprobe: `NUR_TEIL=k/n` fährt jeden n-ten Fall. Drei Läufe nebeneinander (1/3, 2/3, 3/3) brauchten hier für
+86 Fälle 60 Minuten; nacheinander wären es bei rund 2 Minuten je Browser-Lauf etwa zwei Stunden (gerechnet, nicht gemessen).
 
 ## 🛡 Workfloh-PDF-Videos zum Herunterladen (Klaus 2026-10-07)
 

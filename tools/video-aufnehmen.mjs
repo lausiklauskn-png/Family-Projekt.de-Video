@@ -4,8 +4,10 @@
  *   node tools/video-aufnehmen.mjs <datei.mp4> --id <kennung> --titel "<Titel>"
  *        [--beschreibung "<ein, zwei Sätze>"] [--dateiname <name.mp4>]
  *        [--vorschau <bild.jpg> | --vorschau-bei <sekunden>] [--ersetzen] [--ohne-film] [--anlauf]
+ *        [--kapitel <datei.json>] [--ohne-kapitel]
  *   node tools/video-aufnehmen.mjs --entfernen <kennung>
  *   node tools/video-aufnehmen.mjs --film-nachtragen <kennung>
+ *   node tools/video-aufnehmen.mjs --kapitel-nachtragen <kennung> <datei.json>
  *   node tools/video-aufnehmen.mjs --liste
  *
  * Was es tut:
@@ -23,6 +25,20 @@
  *     zusammen (Prüfsumme gegen die Liste), legt NUR den Vorschaufilm neu an
  *     und lässt alles andere am Eintrag stehen.
  *   · trägt das Video in videos.json ein, das neueste zuerst
+ *   · --kapitel <datei.json> gibt dem Video Kapitel mit: eine JSON-Liste
+ *       [ { "id": "ueberblick", "t": 0, "titel": "Überblick" }, { "id": "scannen", "t": 12.5, "titel": "Scannen" } ]
+ *     id: die feste Kennung des Kapitels (Regel wie die Video-Kennung, eindeutig je
+ *     Video) — sie steht in Sprungadressen, die Apps fest in sich tragen
+ *     (abspielen.html?id=<video>&kapitel=<id>), und bleibt bei einem Neuschnitt gleich;
+ *     t in Sekunden, streng aufsteigend, innerhalb der gemessenen Länge; der Titel
+ *     eine Zeile, höchstens 32 Zeichen; höchstens 40 Kapitel; nur diese drei Felder.
+ *     Geprüft wird VOR dem Schreiben. Der Abspieler macht daraus eine Leiste mit
+ *     einem Knopf je Kapitel (Klaus 2027-01-01: „wie ein Handbuch als Video“).
+ *   · --kapitel-nachtragen setzt die Kapitel eines vorhandenen Videos (die ganze
+ *     Liste wird ersetzt; eine leere Liste [] nimmt sie weg). Sonst bleibt der
+ *     Eintrag stehen, die Videodateien werden nicht angefasst.
+ *   · --ersetzen bei einem Video MIT Kapiteln verlangt --kapitel (die Zeiten
+ *     ändern sich mit dem neuen Video) oder ausdrücklich --ohne-kapitel.
  *
  * Grenzen, die es selbst prüft (GitHub Pages):
  *   · eine Seite darf höchstens 1 GB groß sein → über 1 000 000 000 Bytes bricht es ab
@@ -58,6 +74,49 @@ export function teilGroessen(groesse, teilBytes, anlauf) {
 }
 export const KENNUNG = /^[a-z0-9][a-z0-9-]{1,59}$/;
 
+/* Kapitel (Klaus 2027-01-01: „Zum Beispiel Scan, ein Button, dann springt es zu dem Punkt im Video“).
+   Dieselben zwei Grenzen und dieselbe Kennungs-Regel stehen in assets/abspielen.js; die Smoke-Probe vergleicht sie.
+   Das Werkzeug ist am Eingang strenger als die Seite: es lehnt unbekannte Felder ab (ein
+   Tippfehler wie „title“ ginge sonst still verloren). Die Seite überliest sie. */
+export const KAPITEL_MAX = 40;
+export const KAPITEL_TITEL_MAX = 32;
+function uhr(s) { const m = Math.floor(s / 60), r = Math.floor(s % 60); return m + ":" + String(r).padStart(2, "0"); }
+/* Gibt { ok: true, kapitel } oder { ok: false, grund }. Schreibt nichts, bricht nichts ab. */
+export function kapitelPruefen(roh, dauer) {
+  const nein = (grund) => ({ ok: false, grund });
+  if (!Array.isArray(roh)) return nein('die Datei muss eine JSON-Liste sein: [ { "id": "scannen", "t": 0, "titel": "Scannen" }, … ]');
+  if (!roh.length) return { ok: true, kapitel: [] };
+  if (roh.length > KAPITEL_MAX) return nein(`${roh.length} Kapitel — höchstens ${KAPITEL_MAX}`);
+  if (typeof dauer !== "number" || !Number.isFinite(dauer) || dauer <= 0) {
+    return nein("die Länge des Videos ist nicht gemessen (ffprobe fehlte) — ohne sie lässt sich nicht prüfen, ob die Kapitel im Video liegen");
+  }
+  const kapitel = [], kennungen = new Set();
+  let davor = -1;
+  for (let i = 0; i < roh.length; i++) {
+    const k = roh[i], nr = "Kapitel " + (i + 1);
+    if (!k || typeof k !== "object" || Array.isArray(k)) return nein(`${nr}: erwartet wird { "id": "<kennung>", "t": <Sekunden>, "titel": "<kurz>" }`);
+    const fremd = Object.keys(k).filter((n) => n !== "id" && n !== "t" && n !== "titel");
+    if (fremd.length) return nein(`${nr}: unbekanntes Feld „${fremd[0]}“ (erlaubt sind nur id, t und titel)`);
+    if (typeof k.id !== "string" || !KENNUNG.test(k.id)) return nein(`${nr}: die Kennung (id) fehlt oder ist ungültig — klein, a–z, 0–9, Bindestrich, 2 bis 60 Zeichen, z. B. "scannen"`);
+    if (kennungen.has(k.id)) return nein(`${nr}: die Kennung „${k.id}“ kommt zweimal vor — sie muss je Video eindeutig sein`);
+    kennungen.add(k.id);
+    if (typeof k.t !== "number" || !Number.isFinite(k.t)) return nein(`${nr}: t muss eine Zahl in Sekunden sein`);
+    const t = Math.round(k.t * 1000) / 1000;
+    if (t < 0) return nein(`${nr}: t ist negativ`);
+    if (t <= davor) return nein(`${nr} (${t} s) beginnt nicht nach dem Kapitel davor (${davor} s) — die Zeiten müssen aufsteigen`);
+    if (t >= dauer) return nein(`${nr} beginnt bei ${t} s — das Video ist nur ${dauer} s lang`);
+    if (typeof k.titel !== "string") return nein(`${nr}: der Titel fehlt`);
+    const titel = k.titel.trim();
+    if (!titel) return nein(`${nr}: der Titel ist leer`);
+    if (/[\u0000-\u001f\u007f]/.test(titel)) return nein(`${nr}: der Titel hat einen Zeilenumbruch oder ein Steuerzeichen — er steht in einer Zeile auf einem Knopf`);
+    if (titel.length > KAPITEL_TITEL_MAX) return nein(`${nr}: der Titel hat ${titel.length} Zeichen — höchstens ${KAPITEL_TITEL_MAX} (er steht auf einem Knopf)`);
+    kapitel.push({ id: k.id, t, titel });
+    davor = t;
+  }
+  return { ok: true, kapitel };
+}
+export function kapitelZeile(kapitel) { return kapitel.map((k) => uhr(k.t) + " " + k.titel + " [" + k.id + "]").join(" · "); }
+
 const WURZEL = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const LISTE = join(WURZEL, "videos.json");
 
@@ -72,7 +131,7 @@ function argumente(argv) {
     const s = argv[i];
     if (!s.startsWith("--")) { a.frei.push(s); continue; }
     const name = s.slice(2);
-    if (name === "ersetzen" || name === "liste" || name === "ohne-film" || name === "anlauf") { a[name] = true; continue; }
+    if (name === "ersetzen" || name === "liste" || name === "ohne-film" || name === "anlauf" || name === "ohne-kapitel") { a[name] = true; continue; }
     const wert = argv[i + 1];
     /* Ein Schalter ohne Wert ist ein Fehler, kein stiller Rückfall auf die Vorgabe. */
     if (wert === undefined || wert.startsWith("--") || wert === "") fehler(`--${name} braucht einen Wert`, 2);
@@ -236,6 +295,32 @@ function filmNachtragen(id, wurzel = WURZEL) {
   } finally { if (existsSync(ganz)) rmSync(ganz); }
 }
 
+/* Die Kapiteldatei lesen. Prüfen tut kapitelPruefen — hier nur: da und JSON. */
+function kapitelLesen(datei) {
+  if (!existsSync(datei)) fehler("Kapiteldatei nicht gefunden: " + datei);
+  try { return JSON.parse(readFileSync(datei, "utf8")); }
+  catch (e) { fehler("die Kapiteldatei ist kein gültiges JSON: " + (e && e.message || e)); }
+}
+
+/* Für ein Video, das schon da ist: NUR die Kapitel setzen. Die ganze Liste wird
+   ersetzt, eine leere Liste nimmt sie weg. Geprüft wird gegen die gemessene Länge
+   aus dem Eintrag; die Videodateien fasst das hier nicht an. */
+function kapitelNachtragen(id, datei, wurzel = WURZEL) {
+  if (!KENNUNG.test(String(id))) fehler("ungültige Kennung: " + id, 2);
+  if (!datei) fehler("Welche Kapiteldatei? node tools/video-aufnehmen.mjs --kapitel-nachtragen <kennung> <datei.json>", 2);
+  const d = listeLesen(join(wurzel, "videos.json"));
+  const v = d.videos.find((x) => x.id === id);
+  if (!v) fehler("kein Video mit der Kennung " + id);
+  const p = kapitelPruefen(kapitelLesen(datei), v.dauer);
+  if (!p.ok) fehler("Kapitelliste: " + p.grund + " — nichts geschrieben.");
+  const hatte = Array.isArray(v.kapitel) ? v.kapitel.length : 0;
+  if (p.kapitel.length) v.kapitel = p.kapitel; else delete v.kapitel;
+  listeSchreiben(d, join(wurzel, "videos.json"));
+  if (p.kapitel.length) console.log(`✓ ${id}: ${p.kapitel.length} Kapitel eingetragen` + (hatte ? ` (vorher ${hatte})` : "") + `\n  ${kapitelZeile(p.kapitel)}`);
+  else console.log(`✓ ${id}: leere Liste — ` + (hatte ? `die ${hatte} Kapitel sind weg.` : "es standen keine Kapitel da."));
+  console.log("  Jetzt prüfen: node tests/smoke.mjs");
+}
+
 function entfernen(id, wurzel = WURZEL) {
   if (!KENNUNG.test(id)) fehler("ungültige Kennung: " + id, 2);
   const d = listeLesen(join(wurzel, "videos.json"));
@@ -262,6 +347,13 @@ function aufnehmen(a) {
   const alt = d.videos.find((v) => v.id === id);
   const ordner = join(WURZEL, "videos", id);
   if ((alt || existsSync(ordner)) && !a.ersetzen) fehler(`ein Video „${id}“ gibt es schon — mit --ersetzen überschreiben`);
+  if (a.kapitel !== undefined && a["ohne-kapitel"]) fehler("--kapitel und --ohne-kapitel zusammen — eins von beiden", 2);
+  /* Ein ersetztes Video hat andere Zeiten: die alten Kapitel passen nicht mehr. Still
+     wegfallen sollen sie aber auch nicht — also neu mitgeben oder ausdrücklich verzichten. */
+  const alteKapitel = alt && Array.isArray(alt.kapitel) ? alt.kapitel.length : 0;
+  if (alteKapitel && a.kapitel === undefined && !a["ohne-kapitel"]) {
+    fehler(`„${id}“ hat ${alteKapitel} Kapitel. Mit dem neuen Video ändern sich die Zeiten: mit --kapitel <datei.json> die neue Liste mitgeben oder mit --ohne-kapitel ausdrücklich darauf verzichten.`);
+  }
 
   const neuGroesse = statSync(quelle).size;
   /* VOR dem Schreiben prüfen: ein Abbruch mittendrin ließe halbe Teile liegen */
@@ -274,10 +366,19 @@ function aufnehmen(a) {
     fehler(`danach wäre die Seite ${(danach / 1e6).toFixed(1)} MB groß — GitHub Pages erlaubt höchstens 1 000 MB. Erst ein Video entfernen (--entfernen).`);
   }
 
+  /* Erst messen, dann schreiben: die Kapitel werden gegen die gemessene Länge geprüft,
+     und ein Fehler darin soll keine halben Teile hinterlassen. */
+  const m = messen(quelle);
+  let kapitel = [];
+  if (a.kapitel !== undefined) {
+    const p = kapitelPruefen(kapitelLesen(a.kapitel), m.dauer);
+    if (!p.ok) fehler("Kapitelliste: " + p.grund + " — nichts geschrieben.");
+    kapitel = p.kapitel;
+  }
+
   if (existsSync(ordner)) rmSync(ordner, { recursive: true });
   mkdirSync(ordner, { recursive: true });
   const z = zerlegen(quelle, ordner, laengen);
-  const m = messen(quelle);
   const mitVorschau = vorschauAnlegen(quelle, ordner, a, m.dauer);
   /* --ohne-film: eine kleinere Fassung desselben Videos braucht keinen eigenen
      Vorschaufilm — sie stünde sonst mit 11 MB für nichts im Depot. */
@@ -296,6 +397,7 @@ function aufnehmen(a) {
     aufgenommen: new Date().toISOString(),
     teile: z.teile
   };
+  if (kapitel.length) eintrag.kapitel = kapitel;
   d.videos = d.videos.filter((v) => v.id !== id);
   d.videos.push(eintrag);
   listeSchreiben(d);
@@ -303,6 +405,8 @@ function aufnehmen(a) {
   console.log(`✓ ${id}: ${z.teile.length} Teile · ${(z.groesse / 1e6).toFixed(1)} MB · sha256 ${z.sha256}`);
   const jetzt = seitenGroesse();
   console.log(`  Seite jetzt ${(jetzt / 1e6).toFixed(1)} MB von 1 000 MB` + (film ? ` · Vorschaufilm ${(film.groesse / 1e6).toFixed(1)} MB` : " · kein Vorschaufilm"));
+  if (kapitel.length) console.log(`  ${kapitel.length} Kapitel: ${kapitelZeile(kapitel)}`);
+  else if (alteKapitel) console.log(`  ohne Kapitel (--ohne-kapitel): die ${alteKapitel} alten sind weg.`);
   if (jetzt > SEITE_WARNUNG) console.warn("⚠ die Seite nähert sich der Grenze von 1 GB.");
   console.log("  Jetzt prüfen: node tests/smoke.mjs");
 }
@@ -311,11 +415,12 @@ const istDirekt = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(
 if (istDirekt) {
   const a = argumente(process.argv.slice(2));
   if (a.liste) {
-    for (const v of listeLesen().videos) console.log(`${v.id}  ${(v.groesse / 1e6).toFixed(1)} MB  ${v.titel}`);
+    for (const v of listeLesen().videos) console.log(`${v.id}  ${(v.groesse / 1e6).toFixed(1)} MB  ${v.titel}` + (Array.isArray(v.kapitel) && v.kapitel.length ? `  · ${v.kapitel.length} Kapitel` : ""));
     console.log(`Seite: ${(seitenGroesse() / 1e6).toFixed(1)} MB von 1 000 MB`);
   } else if (a.entfernen) entfernen(a.entfernen);
   else if (a["film-nachtragen"]) filmNachtragen(a["film-nachtragen"]);
+  else if (a["kapitel-nachtragen"]) kapitelNachtragen(a["kapitel-nachtragen"], a.frei[0] || a.kapitel);
   else aufnehmen(a);
 }
 
-export { entfernen, filmNachtragen, relative, basename };
+export { entfernen, filmNachtragen, kapitelNachtragen, relative, basename };
