@@ -2,197 +2,302 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "private-brain-pro-handbuch-entwurf-1080p",
+      "titel": "Private Brain Pro · Handbuchvideo (Entwurf 2027, 1080p)",
+      "beschreibung": "Große Fassung: die App im Stand 1.0.87, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "private-brain-pro-handbuch-entwurf-1080p.mp4",
+      "groesse": 35039321,
+      "sha256": "f04b556c49ae6747ffd3e9330a095bd6bc1937c103f110b82c2bcd29a529445d",
+      "vorschau": "videos/private-brain-pro-handbuch-entwurf-1080p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1920,
+      "hoehe": 1080,
+      "dauer": 244.867,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 975609,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T13:02:07.160Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "ebf6fec30e53b1374c0192b8fb4c9e4fcf0138623d912cf9393fe202f2a17c03"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "2e7ee373f9ccccd3941f1cf6c3de653e77b17c92769d5a06830fc3e66b4f6d66"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "ecc4ef6e9c8b81b08b990db49d805016dd7ce0dae0a7f79dc894f53284a22d8e"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "1c2cfb160087c87edd44e3fe1c30db95726270284d954440d8644b030f50b3c5"
+        },
+        {
+          "groesse": 7039321,
+          "sha256": "e6ca735854dbebe4acff76b47759334e6ec82c10cb31b069a64401243263e45e"
+        }
+      ]
+    },
+    {
+      "id": "private-brain-pro-handbuch-entwurf-480p",
+      "titel": "Private Brain Pro · Handbuchvideo (Entwurf 2027, 480p)",
+      "beschreibung": "Kleine Fassung für langsames Netz: die App im Stand 1.0.87, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "private-brain-pro-handbuch-entwurf-480p.mp4",
+      "groesse": 11322862,
+      "sha256": "0052b99694f415361681e8dd5149f48b0083a5047d324be42f22bee1de27e1f1",
+      "vorschau": "videos/private-brain-pro-handbuch-entwurf-480p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 854,
+      "hoehe": 480,
+      "dauer": 244.867,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 266094,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T13:02:01.302Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "14c210493c6f4f246e6e1d561c100225bbe5769039b0d441ff47aa8435dac0f4"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "3bbb42ddfc6522bacc61c472811d6043e68e8f032f1b27e46c50773a076ded85"
+        },
+        {
+          "groesse": 5322862,
+          "sha256": "8e71bc16b4f63367148d58a3f9b09560347e6079374a096204926e596fb827b5"
+        }
+      ]
+    },
+    {
       "id": "private-brain-pro-handbuch-entwurf",
       "titel": "Private Brain Pro · Handbuchvideo (Entwurf 2027, 720p)",
-      "beschreibung": "Entwurf zum Ansehen: die App im Stand 1.0.87, Schritt für Schritt mit dem Finger. Nur erfundene Daten. Noch nicht freigegeben.",
+      "beschreibung": "Entwurf zum Ansehen: die App im Stand 1.0.87, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
       "dateiname": "private-brain-pro-handbuch-entwurf-720p.mp4",
-      "groesse": 23662177,
-      "sha256": "a88f1ce62cbc2ead1c0f7ee6663199baabde88321db4129a65e8c6b26f4a9122",
+      "groesse": 19782166,
+      "sha256": "cd47ffbd17ecb0de8b14be9dcf5015c9ef95d1c5b590daa12aee9105ed1607bb",
       "vorschau": "videos/private-brain-pro-handbuch-entwurf/vorschau.jpg",
       "vorschauFilm": null,
       "breite": 1280,
       "hoehe": 720,
-      "dauer": 234.005,
+      "dauer": 244.867,
       "fps": 30,
       "video": "H.264",
-      "videoBitrate": 670626,
+      "videoBitrate": 510213,
       "ton": "AAC",
       "tonHz": 48000,
       "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T10:38:35.822Z",
+      "aufgenommen": "2027-01-01T13:01:55.014Z",
       "teile": [
         {
           "groesse": 2000000,
-          "sha256": "f9f38e4303d0da6e742f71663eef3d309199a94adece564532a9cb7f69a24d3a"
+          "sha256": "3ce9e39c4a709919bc324412335e0de38fa8ef56e050be5d841f606650c3ada0"
         },
         {
           "groesse": 4000000,
-          "sha256": "a1913c3796b23358efdaa054f2b73f07c8076b27d09a81a2d3af9d28450fa3c6"
+          "sha256": "315481f248b43cd594d9ed328745fe57adc91b0159ad7c79fc6e8b274d0fc43a"
         },
         {
           "groesse": 8000000,
-          "sha256": "7f7bcda33a7ff8d6b4bcb61cb75f73f8e0c7ad6a6254bbbdc80df4700a8fde5a"
+          "sha256": "ef335714260ebf8318bfa750a393aaccf9b2dc3d5809d90e7d0e4eb3ef575c0c"
         },
         {
-          "groesse": 9662177,
-          "sha256": "84aac2ea28beb7132f4d4b0721583ce66f2e4dda5fdc7fcefded2839e94278b3"
+          "groesse": 5782166,
+          "sha256": "a3706e1cd7285b579d28cc1bd4e480eb3ee47948b7e64f6785a39545bad1048c"
         }
-      ],
-      "kapitel": [
+      ]
+    },
+    {
+      "id": "workflow-pdf-pro-kurz-entwurf-480p",
+      "titel": "Workflow PDF Pro · Kurz erklärt (Entwurf 2027, 480p)",
+      "beschreibung": "Kleine Fassung für langsames Netz: Workflow PDF Pro in anderthalb Minuten: die sieben Punkte und je ein Ausschnitt. Das ganze Handbuch dauert 9 Minuten. Nur erfundene Dokumente. Noch nicht freigegeben.",
+      "dateiname": "workflow-pdf-pro-kurz-entwurf-480p.mp4",
+      "groesse": 3417971,
+      "sha256": "4ff5f1613c5fb74555893d7b9a85bf7f33a85ccba4230c72180025d0edc0d0f3",
+      "vorschau": "videos/workflow-pdf-pro-kurz-entwurf-480p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 854,
+      "hoehe": 480,
+      "dauer": 87.887,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 206652,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T13:01:51.488Z",
+      "teile": [
         {
-          "id": "anfang",
-          "t": 0,
-          "titel": "Anfang"
+          "groesse": 2000000,
+          "sha256": "fc4bf6b7ae7d7d0834bc357d7efc734e28237a11fd4cd4600d0bbfff02f0127c"
         },
         {
-          "id": "dateien",
-          "t": 25.1,
-          "titel": "Dateien"
+          "groesse": 1417971,
+          "sha256": "05e40ed575d188229cbe377daaecef4d6bcf86a0719a20cadfc33448ef572435"
+        }
+      ]
+    },
+    {
+      "id": "workflow-pdf-pro-kurz-entwurf",
+      "titel": "Workflow PDF Pro · Kurz erklärt (Entwurf 2027, 720p)",
+      "beschreibung": "Entwurf zum Ansehen: Workflow PDF Pro in anderthalb Minuten: die sieben Punkte und je ein Ausschnitt. Das ganze Handbuch dauert 9 Minuten. Nur erfundene Dokumente. Noch nicht freigegeben.",
+      "dateiname": "workflow-pdf-pro-kurz-entwurf-720p.mp4",
+      "groesse": 5832631,
+      "sha256": "51a55e69614d113b042356fb3cc38cc757e6b27a37fa84fba6c57198837e8114",
+      "vorschau": "videos/workflow-pdf-pro-kurz-entwurf/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1280,
+      "hoehe": 720,
+      "dauer": 87.887,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 392623,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T13:01:48.291Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "4c28e11fc9fbe921823d35d908180ef30b43f082ea6d6e714a41a02e5342b8c3"
         },
         {
-          "id": "suchen",
-          "t": 49.6,
-          "titel": "Suchen"
+          "groesse": 3832631,
+          "sha256": "a7dd453f1a6f75ad27b253b0762c7f0e98db2343eedff40361507f66fe37ca74"
+        }
+      ]
+    },
+    {
+      "id": "workflow-pdf-pro-erklaervideo-entwurf-1080p",
+      "titel": "Workflow PDF Pro · Erklärvideo (Entwurf 2027, 1080p)",
+      "beschreibung": "Große Fassung: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Dokumente. Noch nicht freigegeben.",
+      "dateiname": "workflow-pdf-pro-erklaervideo-entwurf-1080p.mp4",
+      "groesse": 51312765,
+      "sha256": "85252fec5cbdca305d7ea3b2d0646f04a2c2ca5a74860f63eb43142029a5a99d",
+      "vorschau": "videos/workflow-pdf-pro-erklaervideo-entwurf-1080p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1920,
+      "hoehe": 1080,
+      "dauer": 540.282,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 590365,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T13:01:22.518Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "f59394bead3a12ce28e697bffdf9d34c2439b43fa10015fcebd411dec7ae4073"
         },
         {
-          "id": "explorer",
-          "t": 75.7,
-          "titel": "Explorer"
+          "groesse": 4000000,
+          "sha256": "0e91cb012220b261a0c91361a66122ba7d5073d460643d5092705428bd49718f"
         },
         {
-          "id": "pruefen",
-          "t": 94,
-          "titel": "Prüfen"
+          "groesse": 8000000,
+          "sha256": "3532187ba89b8d2df642c0d199ef5e4188b14aa3d041359325c6cf67b9646824"
         },
         {
-          "id": "postfach",
-          "t": 114.1,
-          "titel": "Postfach"
+          "groesse": 14000000,
+          "sha256": "3524995f4ce89c4abe46a37c47edb8a0bb3ffed68dd06c49a2d323eac9a7d7ab"
         },
         {
-          "id": "privat",
-          "t": 147.4,
-          "titel": "Privat"
+          "groesse": 14000000,
+          "sha256": "56e5a7fe23e5ebc6105e62803a43c0cffb51bf98464956dd914d8a83494f25be"
         },
         {
-          "id": "werkzeuge",
-          "t": 166.1,
-          "titel": "Werkzeuge"
+          "groesse": 9312765,
+          "sha256": "725bf6f0ade58c266c9f1a2c3ec3e61a6e79196a43e5a997f3fd545266679a5f"
+        }
+      ]
+    },
+    {
+      "id": "workflow-pdf-pro-erklaervideo-entwurf-480p",
+      "titel": "Workflow PDF Pro · Erklärvideo (Entwurf 2027, 480p)",
+      "beschreibung": "Kleine Fassung für langsames Netz: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Dokumente. Noch nicht freigegeben.",
+      "dateiname": "workflow-pdf-pro-erklaervideo-entwurf-480p.mp4",
+      "groesse": 18453799,
+      "sha256": "a8bbeed68eb43f094cdb84db025b8f3fdc12026ca89c9d43c85380e14f0a83cb",
+      "vorschau": "videos/workflow-pdf-pro-erklaervideo-entwurf-480p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 854,
+      "hoehe": 480,
+      "dauer": 540.282,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 168774,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T13:01:15.569Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "cfb284d39b3f6ea6ed1e5a848afedbb69b851c38200078250222c7f09974f08c"
         },
         {
-          "id": "neu-dabei",
-          "t": 213,
-          "titel": "Neu dabei"
+          "groesse": 4000000,
+          "sha256": "ab9cafd82886166e72a26956e0cec6ba9a2a304251ed404ace25bbb3a9aa06b4"
         },
         {
-          "id": "schluss",
-          "t": 228.4,
-          "titel": "Schluss"
+          "groesse": 8000000,
+          "sha256": "571d0c09487a7c5d17ad253b717924a29b74db121537bb5492ea92928bc34a11"
+        },
+        {
+          "groesse": 4453799,
+          "sha256": "fdea535a4779c1cce069a77be486fa91ba9110e7ad49a527c9ffae6de04161cf"
         }
       ]
     },
     {
       "id": "workflow-pdf-pro-erklaervideo-entwurf",
       "titel": "Workflow PDF Pro · Erklärvideo (Entwurf 2027, 720p)",
-      "beschreibung": "Entwurf zum Ansehen: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger. Nur erfundene Dokumente. Noch nicht freigegeben.",
+      "beschreibung": "Entwurf zum Ansehen: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Dokumente. Noch nicht freigegeben.",
       "dateiname": "workflow-pdf-pro-erklaervideo-entwurf-720p.mp4",
-      "groesse": 18734101,
-      "sha256": "a11bda30dd369395f52c10af74e776a82fe118a90ccc0aec9be3620fa678b6f0",
+      "groesse": 30545515,
+      "sha256": "840363f4d31dfa3ee01dd79682034916613f428ddcde56f9412511ca07c8c031",
       "vorschau": "videos/workflow-pdf-pro-erklaervideo-entwurf/vorschau.jpg",
       "vorschauFilm": null,
       "breite": 1280,
       "hoehe": 720,
-      "dauer": 343.91,
+      "dauer": 540.282,
       "fps": 30,
       "video": "H.264",
-      "videoBitrate": 294872,
+      "videoBitrate": 313999,
       "ton": "AAC",
-      "tonHz": 44100,
-      "tonKanaele": 1,
-      "aufgenommen": "2027-01-01T10:20:32.557Z",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T13:01:04.534Z",
       "teile": [
         {
           "groesse": 2000000,
-          "sha256": "107f2521c1db2585a60f4617fe66c44ee093f7db1fa733715a1ea5759b4e10e1"
+          "sha256": "752b5b5725e14d71faf679c390a2f6a84fcd536dd98604fbd3c1f4469ade215c"
         },
         {
           "groesse": 4000000,
-          "sha256": "eff6c05f7c2343c1066a6ca7d389dc5f25e7b742cbf8064c942c4abfc6788307"
+          "sha256": "7cd440a775e4d4744388f15c03a48a6638d3a48f5e19ac04f566121f4fcde472"
         },
         {
           "groesse": 8000000,
-          "sha256": "0a0b5fa43d0a192103c49515e81a80ad3567e1309c66a394eaa26b8ceb095988"
+          "sha256": "4121fa3303d823840aef9ed4a9d18f9d811002106b1863a435dc8475397905e8"
         },
         {
-          "groesse": 4734101,
-          "sha256": "c7224f21f4a74ea226e110f4cc11b075a097600c7882946218cd2c44a6eb6877"
-        }
-      ],
-      "kapitel": [
-        {
-          "id": "titel",
-          "t": 0,
-          "titel": "Titel"
+          "groesse": 14000000,
+          "sha256": "3e75d07f1b3c8d40aa859ec1ac9ff2b6c64bcf44f39b12b9801d091cafb97829"
         },
         {
-          "id": "bibliothek",
-          "t": 4.2,
-          "titel": "Bibliothek"
-        },
-        {
-          "id": "scannen",
-          "t": 29.5,
-          "titel": "Scannen"
-        },
-        {
-          "id": "lesen",
-          "t": 76.6,
-          "titel": "Lesen"
-        },
-        {
-          "id": "markieren",
-          "t": 112.1,
-          "titel": "Markieren"
-        },
-        {
-          "id": "text-aendern",
-          "t": 134.3,
-          "titel": "Text ändern"
-        },
-        {
-          "id": "ausfuellen",
-          "t": 154.9,
-          "titel": "Ausfüllen"
-        },
-        {
-          "id": "seiten",
-          "t": 203.5,
-          "titel": "Seiten"
-        },
-        {
-          "id": "stapel-pruefen",
-          "t": 233.9,
-          "titel": "Stapel prüfen"
-        },
-        {
-          "id": "copilot",
-          "t": 265.5,
-          "titel": "Copilot"
-        },
-        {
-          "id": "tresor",
-          "t": 298.2,
-          "titel": "Tresor"
-        },
-        {
-          "id": "noch-mehr",
-          "t": 321.9,
-          "titel": "Noch mehr"
-        },
-        {
-          "id": "schluss",
-          "t": 338.5,
-          "titel": "Schluss"
+          "groesse": 2545515,
+          "sha256": "f1ae56213ebcec45beaa9b7fd0953634fb3eff03e53c45d6764fe221a60f43af"
         }
       ]
     },
