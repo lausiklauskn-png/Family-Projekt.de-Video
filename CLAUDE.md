@@ -516,7 +516,14 @@ Die Hauptfassung ist jeweils die Kennung ohne Zusatz. Die Listenseite zeigt dami
 
 ### Gemessen und nicht gemessen
 
-FASSUNG_ZAHLEN
+Gemessen 2027-01-01. Fassungen (PR #39) auf `main` 4ba7a30: `smoke` **522 grün** (ohne die Änderung 437) · `browser` **324 grün**
+(ohne 264). Der Wechsel ist auch am echten MP4 gemessen (an derselben Stelle, ohne Selbststart); der Augenblick vor der neuen Datei
+mit einem Tor (der Testserver hält die Teile zurück, bis die Probe öffnet).
+Mit dem Nachtrag (Titel ohne Auflösung, eine Probe zur angehaltenen Ladeschau) auf `main` 6a3bdd5: `smoke` **578 grün** (ohne den
+Nachtrag 557) · `browser` **330 grün**. Gegenprobe, die neuen Fälle des Nachtrags (`TITEL:` 8, `VERSION:` 1, der Fall zur Ladeschau):
+**10 gefangen · 0 blind · 0 aus falschem Grund · 0 tote Anker**; die Anker aller 150 Fälle stehen (168 Anker, 0 tot).
+Die Gegenprobe über **alle** Fälle von #39 (141, davon 40 `FASSUNG:`; drei Läufe nebeneinander, auf 3df254e mit dem Code von #39)
+lief beim Zusammenführen noch. Ihr Ergebnis steht im PR „Fassungen, Nachtrag“.
 ⚠ **Nicht gemessen:** am Tablet (Treffen der Knöpfe, Wechsel über Funk: bis der erste Teil der neuen Fassung geprüft da ist, stehen
 die Punkte — mit `--anlauf` sind das 2 MB, sonst bis 14 MB), Firefox und Safari, echte github.io-Auslieferung.
 ⚠ **Nicht gebaut:** die Wahl im Rahmen-Spieler (nicht angefasst; er bekommt seine Fassungen weiter als Marke von der Gastseite).
