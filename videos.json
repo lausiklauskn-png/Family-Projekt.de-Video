@@ -2,6 +2,130 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "workflow-pdf-pro-erklaervideo-entwurf",
+      "titel": "Workflow PDF Pro · Erklärvideo (Entwurf 2027, 720p)",
+      "beschreibung": "Entwurf zum Ansehen: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Dokumente. Noch nicht freigegeben.",
+      "dateiname": "workflow-pdf-pro-erklaervideo-entwurf-720p.mp4",
+      "groesse": 30483115,
+      "sha256": "74786871a138924f785912043e5f797baadc4561f6d1c8900dca45c7fc210a7c",
+      "vorschau": "videos/workflow-pdf-pro-erklaervideo-entwurf/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1280,
+      "hoehe": 720,
+      "dauer": 540.282,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 314009,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T15:04:48.568Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "13fe6660440205cc3d85bcc6678b97e0d654adfa21fed780cb192110eb7106d2"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "6f131bdf31ee7e0919a1ef2f083e9bfbaaeb33ee74fab767b1768cdd1a337658"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "e0713b02620e56b085c375650e145af61cd16adbe8eff014a07576ee436d82e2"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "39a80a5d207db50594832e2e8c00e40844c88fff715e18862d5bdcf02059395f"
+        },
+        {
+          "groesse": 2483115,
+          "sha256": "aa939bec057face99d3a9a74ed8ca19dd89cf0dd765a2a2bda9b074e4dd45da9"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.6,
+          "titel": "Überblick"
+        },
+        {
+          "id": "bibliothek",
+          "t": 34.4,
+          "titel": "Bibliothek"
+        },
+        {
+          "id": "scannen",
+          "t": 86.6,
+          "titel": "Scannen"
+        },
+        {
+          "id": "lesen",
+          "t": 137.3,
+          "titel": "Lesen"
+        },
+        {
+          "id": "pruefen",
+          "t": 173.1,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "markieren",
+          "t": 199.1,
+          "titel": "Markieren"
+        },
+        {
+          "id": "text-aendern",
+          "t": 223.5,
+          "titel": "Text ändern"
+        },
+        {
+          "id": "ausfuellen",
+          "t": 244.6,
+          "titel": "Ausfüllen"
+        },
+        {
+          "id": "seiten",
+          "t": 325.4,
+          "titel": "Seiten"
+        },
+        {
+          "id": "stapel-pruefen",
+          "t": 357.3,
+          "titel": "Stapel prüfen"
+        },
+        {
+          "id": "uebersetzen",
+          "t": 389.4,
+          "titel": "Übersetzen"
+        },
+        {
+          "id": "copilot",
+          "t": 464.3,
+          "titel": "Copilot"
+        },
+        {
+          "id": "tresor",
+          "t": 494.2,
+          "titel": "Tresor"
+        },
+        {
+          "id": "noch-mehr",
+          "t": 518.4,
+          "titel": "Noch mehr"
+        },
+        {
+          "id": "schluss",
+          "t": 535.1,
+          "titel": "Schluss"
+        }
+      ]
+    },
+    {
       "id": "familienakte-erklaervideo-entwurf-1080p",
       "titel": "Familienakte · Erklärvideo (Entwurf 2027, 1080p)",
       "beschreibung": "Große Fassung: die App im Stand 2.28.161 mit der Beispielfamilie, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
@@ -1275,130 +1399,6 @@
         {
           "groesse": 4453799,
           "sha256": "fdea535a4779c1cce069a77be486fa91ba9110e7ad49a527c9ffae6de04161cf"
-        }
-      ],
-      "kapitel": [
-        {
-          "id": "titel",
-          "t": 0,
-          "titel": "Titel"
-        },
-        {
-          "id": "ueberblick",
-          "t": 4.6,
-          "titel": "Überblick"
-        },
-        {
-          "id": "bibliothek",
-          "t": 34.4,
-          "titel": "Bibliothek"
-        },
-        {
-          "id": "scannen",
-          "t": 86.6,
-          "titel": "Scannen"
-        },
-        {
-          "id": "lesen",
-          "t": 137.3,
-          "titel": "Lesen"
-        },
-        {
-          "id": "pruefen",
-          "t": 173.1,
-          "titel": "Prüfen"
-        },
-        {
-          "id": "markieren",
-          "t": 199.1,
-          "titel": "Markieren"
-        },
-        {
-          "id": "text-aendern",
-          "t": 223.5,
-          "titel": "Text ändern"
-        },
-        {
-          "id": "ausfuellen",
-          "t": 244.6,
-          "titel": "Ausfüllen"
-        },
-        {
-          "id": "seiten",
-          "t": 325.4,
-          "titel": "Seiten"
-        },
-        {
-          "id": "stapel-pruefen",
-          "t": 357.3,
-          "titel": "Stapel prüfen"
-        },
-        {
-          "id": "uebersetzen",
-          "t": 389.4,
-          "titel": "Übersetzen"
-        },
-        {
-          "id": "copilot",
-          "t": 464.3,
-          "titel": "Copilot"
-        },
-        {
-          "id": "tresor",
-          "t": 494.2,
-          "titel": "Tresor"
-        },
-        {
-          "id": "noch-mehr",
-          "t": 518.4,
-          "titel": "Noch mehr"
-        },
-        {
-          "id": "schluss",
-          "t": 535.1,
-          "titel": "Schluss"
-        }
-      ]
-    },
-    {
-      "id": "workflow-pdf-pro-erklaervideo-entwurf",
-      "titel": "Workflow PDF Pro · Erklärvideo (Entwurf 2027, 720p)",
-      "beschreibung": "Entwurf zum Ansehen: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Dokumente. Noch nicht freigegeben.",
-      "dateiname": "workflow-pdf-pro-erklaervideo-entwurf-720p.mp4",
-      "groesse": 30545515,
-      "sha256": "840363f4d31dfa3ee01dd79682034916613f428ddcde56f9412511ca07c8c031",
-      "vorschau": "videos/workflow-pdf-pro-erklaervideo-entwurf/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 1280,
-      "hoehe": 720,
-      "dauer": 540.282,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 313999,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T13:01:04.534Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "752b5b5725e14d71faf679c390a2f6a84fcd536dd98604fbd3c1f4469ade215c"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "7cd440a775e4d4744388f15c03a48a6638d3a48f5e19ac04f566121f4fcde472"
-        },
-        {
-          "groesse": 8000000,
-          "sha256": "4121fa3303d823840aef9ed4a9d18f9d811002106b1863a435dc8475397905e8"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "3e75d07f1b3c8d40aa859ec1ac9ff2b6c64bcf44f39b12b9801d091cafb97829"
-        },
-        {
-          "groesse": 2545515,
-          "sha256": "f1ae56213ebcec45beaa9b7fd0953634fb3eff03e53c45d6764fe221a60f43af"
         }
       ],
       "kapitel": [
