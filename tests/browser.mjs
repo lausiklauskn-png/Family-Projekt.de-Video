@@ -1655,7 +1655,8 @@ try {
       ok("ABSCHNITT: die Meldung nennt das Kapitel, die Adresse bleibt, wie sie kam", a1.meldung === "Bereit: Kapitel „Scannen“." && a1.such === "?id=probe-kapitel&kapitel=scannen&abschnitt=1", JSON.stringify([a1.meldung, a1.such]));
       const bau = await ap.evaluate(() => { const l = document.getElementById("ab-abschnitt"), o = (id) => Math.round(document.getElementById(id).getBoundingClientRect().top);
         return { rolle: l.getAttribute("role"), name: l.getAttribute("aria-label"), art: [...l.querySelectorAll("button")].map((b) => b.tagName + "/" + b.type).join(" "),
-          hoch: [...l.querySelectorAll("button")].map((b) => Math.round(b.getBoundingClientRect().height)), oben: [o("ab-video"), o("ab-zeit"), o("ab-spielen"), o("ab-abschnitt"), o("ab-kapitel")] }; });
+          /* offsetHeight: die Höhe im Layout. Beim Einblenden ist .spieler kurz auf 99 % verkleinert, das Rechteck wäre dann zu niedrig. */
+          hoch: [...l.querySelectorAll("button")].map((b) => b.offsetHeight), oben: [o("ab-video"), o("ab-zeit"), o("ab-spielen"), o("ab-abschnitt"), o("ab-kapitel")] }; });
       ok("ABSCHNITT: die drei Knöpfe sind eine benannte Gruppe („Dieses Kapitel“), echte Knöpfe, mindestens 44 px hoch",
         bau.rolle === "group" && bau.name === "Dieses Kapitel" && bau.art === "BUTTON/button BUTTON/button BUTTON/button" && bau.hoch.every((h) => h >= 44), JSON.stringify(bau));
       ok("ABSCHNITT: Reihenfolge im Bild wie in der Seite — Video, Regler, Bedienung, die drei Knöpfe, darunter die Leiste aller Kapitel",
