@@ -2,6 +2,136 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "workflow-pdf-pro-erklaervideo-1080p",
+      "titel": "Workflow PDF Pro · Erklärvideo · 1080p",
+      "beschreibung": "Workflow PDF Pro Schritt für Schritt: scannen, durchsuchen, bearbeiten, ausfüllen, übersetzen, prüfen, sichern. Mit Kapiteln zum Anspringen. Die App im Stand 1.0.42, nur erfundene Dokumente.",
+      "dateiname": "workflow-pdf-pro-erklaervideo-1080p.mp4",
+      "groesse": 52754029,
+      "sha256": "ea43c8afc6c984505916eb7ce7cb2ff3a57d837b1870131fa1eac9bef8a6c5f1",
+      "vorschau": "videos/workflow-pdf-pro-erklaervideo-1080p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1920,
+      "hoehe": 1080,
+      "dauer": 555.235,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 591642,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T16:40:02.538Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "34c66da6b708f16735fea5b8eb84af1942f5690790d4045a934946951d7c9bc6"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "5d49a787cd477c80c9fea9230600775290fea0e5af3b14c76206b8fe1f84fadb"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "0f21869f3fda1534b2203be0cca1571c07541d2ef955c65587bd47f48720fc69"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "bb93f17ba2e12f7104a57c007a51f74f6f6b8908117f60f307e12884230efafb"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "b10e6bc3601a194c486e757d43702f646750d289c81f07c90d5f4a3accf8088f"
+        },
+        {
+          "groesse": 10754029,
+          "sha256": "ab1166f06e2332790ae2ed648ef48049c34f29f7602ef5d570811ae3f15069df"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.7,
+          "titel": "Überblick"
+        },
+        {
+          "id": "bibliothek",
+          "t": 34.7,
+          "titel": "Bibliothek"
+        },
+        {
+          "id": "scannen",
+          "t": 87.9,
+          "titel": "Scannen"
+        },
+        {
+          "id": "lesen",
+          "t": 142.9,
+          "titel": "Lesen"
+        },
+        {
+          "id": "pruefen",
+          "t": 185.1,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "markieren",
+          "t": 212.2,
+          "titel": "Markieren"
+        },
+        {
+          "id": "text-aendern",
+          "t": 237.1,
+          "titel": "Text ändern"
+        },
+        {
+          "id": "ausfuellen",
+          "t": 258,
+          "titel": "Ausfüllen"
+        },
+        {
+          "id": "seiten",
+          "t": 339.8,
+          "titel": "Seiten"
+        },
+        {
+          "id": "stapel-pruefen",
+          "t": 371.1,
+          "titel": "Stapel prüfen"
+        },
+        {
+          "id": "uebersetzen",
+          "t": 403.1,
+          "titel": "Übersetzen"
+        },
+        {
+          "id": "copilot",
+          "t": 477.8,
+          "titel": "Copilot"
+        },
+        {
+          "id": "tresor",
+          "t": 509.3,
+          "titel": "Tresor"
+        },
+        {
+          "id": "noch-mehr",
+          "t": 533.4,
+          "titel": "Noch mehr"
+        },
+        {
+          "id": "schluss",
+          "t": 550.2,
+          "titel": "Schluss"
+        }
+      ],
+      "stufe": "1080p",
+      "fassungVon": "workflow-pdf-pro-erklaervideo"
+    },
+    {
       "id": "workflow-pdf-pro-erklaervideo",
       "titel": "Workflow PDF Pro · Erklärvideo",
       "beschreibung": "Workflow PDF Pro Schritt für Schritt: scannen, durchsuchen, bearbeiten, ausfüllen, übersetzen, prüfen, sichern. Mit Kapiteln zum Anspringen. Die App im Stand 1.0.42, nur erfundene Dokumente.",
@@ -123,7 +253,8 @@
           "t": 550.2,
           "titel": "Schluss"
         }
-      ]
+      ],
+      "stufe": "720p"
     },
     {
       "id": "familienakte-erklaervideo-entwurf-480p",
