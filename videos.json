@@ -2,6 +2,130 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "workflow-pdf-pro-erklaervideo",
+      "titel": "Workflow PDF Pro · Erklärvideo",
+      "beschreibung": "Workflow PDF Pro Schritt für Schritt: scannen, durchsuchen, bearbeiten, ausfüllen, übersetzen, prüfen, sichern. Mit Kapiteln zum Anspringen. Die App im Stand 1.0.42, nur erfundene Dokumente.",
+      "dateiname": "workflow-pdf-pro-erklaervideo-720p.mp4",
+      "groesse": 31206646,
+      "sha256": "d810cff90a7f9a5defdf420cebea0adcc672891808562b15dfbafa3b3c9d78b3",
+      "vorschau": "videos/workflow-pdf-pro-erklaervideo/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1280,
+      "hoehe": 720,
+      "dauer": 555.235,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 312333,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T16:39:55.821Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "9d39cd64e461be804d204f75b5b95e140aff272c5fd516146effa480b98b1265"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "cb7cca1a2c5eeb909a5e13a239389ffa67a77bb90958b87ab9d0324d677e60eb"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "19a0660400799add4cbbdf9fc6212c5dc5e0f948b2d6db7c66bc5ae0488544b5"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "0584ef942caee7e08db3a493d47fa31124a3927f2b6ee2e14924e916c3ca0f7a"
+        },
+        {
+          "groesse": 3206646,
+          "sha256": "e4a1baf7992b2ef38662c60ec9fb816ca2aaaa56327243fdd32df0d1302ee4d2"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.7,
+          "titel": "Überblick"
+        },
+        {
+          "id": "bibliothek",
+          "t": 34.7,
+          "titel": "Bibliothek"
+        },
+        {
+          "id": "scannen",
+          "t": 87.9,
+          "titel": "Scannen"
+        },
+        {
+          "id": "lesen",
+          "t": 142.9,
+          "titel": "Lesen"
+        },
+        {
+          "id": "pruefen",
+          "t": 185.1,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "markieren",
+          "t": 212.2,
+          "titel": "Markieren"
+        },
+        {
+          "id": "text-aendern",
+          "t": 237.1,
+          "titel": "Text ändern"
+        },
+        {
+          "id": "ausfuellen",
+          "t": 258,
+          "titel": "Ausfüllen"
+        },
+        {
+          "id": "seiten",
+          "t": 339.8,
+          "titel": "Seiten"
+        },
+        {
+          "id": "stapel-pruefen",
+          "t": 371.1,
+          "titel": "Stapel prüfen"
+        },
+        {
+          "id": "uebersetzen",
+          "t": 403.1,
+          "titel": "Übersetzen"
+        },
+        {
+          "id": "copilot",
+          "t": 477.8,
+          "titel": "Copilot"
+        },
+        {
+          "id": "tresor",
+          "t": 509.3,
+          "titel": "Tresor"
+        },
+        {
+          "id": "noch-mehr",
+          "t": 533.4,
+          "titel": "Noch mehr"
+        },
+        {
+          "id": "schluss",
+          "t": 550.2,
+          "titel": "Schluss"
+        }
+      ]
+    },
+    {
       "id": "familienakte-erklaervideo-entwurf-480p",
       "titel": "Familienakte · Erklärvideo (Entwurf 2027, 480p)",
       "beschreibung": "Kleine Fassung für langsames Netz: die App im Stand 2.28.161 mit der Beispielfamilie, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
