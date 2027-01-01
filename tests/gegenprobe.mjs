@@ -654,9 +654,9 @@ const FAELLE = [
     ersetze: [["    if (!fassung.ok) fehler(\"Fassung: \" + fassung.grund + \" — nichts geschrieben.\", fassung.code);\n", ""],
               ["  fassungFelder(eintrag, stufe, hauptId);\n", "  if (fassung && !fassung.ok) fehler(\"Fassung: \" + fassung.grund + \" — nichts geschrieben.\", fassung.code);\n  fassungFelder(eintrag, stufe, hauptId);\n"]],
     proben: ["smoke"], erwartet: /FASSUNG: --fassung-von lehnt ab \(.*\): Rückgabe 1, BEVOR etwas geschrieben wird/ },
-  { name: "VERSION2: abspielen.html holt stil.css?v=6, der Vorrat kennt ?v=7",
+  { name: "VERSION2: abspielen.html holt stil.css?v=7, der Vorrat kennt ?v=8",
     datei: "abspielen.html",
-    ersetze: [['href="assets/stil.css?v=7"', 'href="assets/stil.css?v=6"']],
+    ersetze: [['href="assets/stil.css?v=8"', 'href="assets/stil.css?v=7"']],
     proben: ["smoke"], erwartet: /abspielen\.html: jede \?v=-Adresse steht wortgleich im Vorrat/ },
   /* ── Texte eines Eintrags ändern (HS-VIDEO 2 2027-01-01): --texte ── */
   { name: "TEXTE: das Werkzeug stempelt beim Ändern der Texte ein neues „aufgenommen“",
@@ -797,7 +797,28 @@ const FAELLE = [
   { name: "ABSCHNITT: eine Regel des Modus greift auch ohne ihn (±10 s verschwindet überall)",
     datei: "assets/stil.css",
     ersetze: [["html[data-abschnitt] #ab-zurueck, html[data-abschnitt] #ab-vor,", "html[data-abschnitt] #ab-zurueck, #ab-vor,"]],
-    proben: ["smoke"], erwartet: /ABSCHNITT: ohne den Modus greift keine seiner Regeln/ }
+    proben: ["smoke"], erwartet: /ABSCHNITT: ohne den Modus greift keine seiner Regeln/ },
+  /* ── Schlanke Ansicht für einen Rahmen (HS-VIDEO 2 2027-01-01): rahmen=1, start=1, Meldungen ── */
+  { name: "RAHMEN: Kopf und Texte bleiben in der schlanken Ansicht stehen",
+    datei: "assets/stil.css",
+    ersetze: [["html[data-rahmen] .kopf, html[data-rahmen] .einstieg, html[data-rahmen] .kleingedruckt, html[data-rahmen] #ab-laden, html[data-rahmen] #ab-vorrat { display: none; }", "html[data-rahmen] #ab-vorrat { display: none; }"]],
+    proben: ["browser"], erwartet: /RAHMEN: mit rahmen=1 steht nur der Abspieler da/ },
+  { name: "RAHMEN: in einem niedrigen Rahmen liegt ▶ unter dem Rand",
+    datei: "assets/stil.css",
+    ersetze: [["html[data-rahmen] .spieler-bild { aspect-ratio: auto; height: min(56.25vw, max(120px, calc(100vh - 128px))); }", ""]],
+    proben: ["browser"], erwartet: /RAHMEN: im Rahmen 400 × 320 steht das Video ganz oben/ },
+  { name: "RAHMEN: die Seite meldet der Gastseite nicht, dass sie bereit ist",
+    datei: "assets/abspielen.js",
+    ersetze: [['  vid.addEventListener("loadedmetadata", () => sage("bereit"));\n', ""]],
+    proben: ["browser"], erwartet: /RAHMEN: im Rahmen meldet die Seite der Gastseite „bereit“/ },
+  { name: "RAHMEN: am Ende des Kapitels kommt keine Meldung",
+    datei: "assets/abspielen.js",
+    ersetze: [['    sage("ende");\n', ""]],
+    proben: ["browser"], erwartet: /RAHMEN: am Ende des Kapitels meldet die Seite „ende“/ },
+  { name: "RAHMEN: start=1 versucht den Selbststart auch außerhalb eines Rahmens",
+    datei: "assets/abspielen.js",
+    ersetze: [['    if (RAHMEN && IM_RAHMEN && such.get("start") === "1") {', '    if (RAHMEN && such.get("start") === "1") {']],
+    proben: ["smoke"], erwartet: /RAHMEN: der Selbststart wird nur versucht, wenn die Seite wirklich in einem Rahmen steht/ }
 ];
 
 function zaehle(text, anker) { let n = 0, i = 0; while ((i = text.indexOf(anker, i)) !== -1) { n++; i += anker.length; } return n; }

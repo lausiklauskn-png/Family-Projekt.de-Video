@@ -61,6 +61,22 @@
   const kapRahmen = $("ab-kapitel"), kapLeiste = $("ab-kapitel-leiste"), balken = $("ab-zeitbalken"), marken = $("ab-marken");
   /* Ebenso die Wahl der Fassung: fehlt sie in der Seite, läuft alles wie ohne Fassungen. */
   const fasRahmen = $("ab-fassungen"), fasWahl = $("ab-fassung-wahl");
+  /* Schlanke Ansicht für einen Rahmen (HS-VIDEO 2 2027-01-01) — ZUGESAGT: …&rahmen=1 zeigt nur den Abspieler
+     (kein Kopf, kein Titel, keine Beschreibung, kein Fußtext), mit und ohne kapitel/abschnitt. …&start=1 dazu
+     verlangt einen Selbststart-Versuch — nur in einem Rahmen: dort ist der Tipp auf das Vorschaubild der Gastseite
+     schon geschehen. Verweigert der Browser ihn, bleibt es still beim Knopf. Steht die Seite in einem Rahmen,
+     meldet sie der Gastseite { quelle: "fp-video", art: "bereit" | "fehler" | "ende", video, kapitel } (postMessage). */
+  const RAHMEN = new URLSearchParams(location.search).get("rahmen") === "1";
+  const IM_RAHMEN = window.top !== window.self;
+  if (RAHMEN) document.documentElement.setAttribute("data-rahmen", "");
+  const gesagt = {};
+  function sage(art) {
+    if (!IM_RAHMEN || (art !== "ende" && gesagt[art])) return;
+    gesagt[art] = true;
+    /* Dazu nur die Kennung des Videos und die des Kapitels (im Abschnitt: seines, sonst das laufende) — keine weiteren Daten. */
+    const k = abschnitt >= 0 ? kapitel[abschnitt] : kapJetzt >= 0 ? kapitel[kapJetzt] : null;
+    try { window.parent.postMessage({ quelle: "fp-video", art: art, video: videoKennung || null, kapitel: k ? k.id : null }, "*"); } catch (e) { /* die Gastseite hört nicht zu — die Seite läuft trotzdem */ }
+  }
   /* Und der Abschnitt-Modus: ohne seine drei Knöpfe in der Seite gibt es ihn nicht. */
   const abLeiste = $("ab-abschnitt"), abNochmal = $("ab-nochmal"), abWeiter = $("ab-weiter"), abWeiterTitel = $("ab-weiter-titel"), abGanz = $("ab-ganz"), abFilm = $("ab-film");
 
@@ -394,6 +410,7 @@
     vid.volume = 1;
     zeigeWarte(false, true);
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});   /* die drei Knöpfe stehen unter dem Bild */
+    sage("ende");
     if (meldung.dataset.art !== "fehler") melde(bereit());
     zeichne();
   }
@@ -513,7 +530,8 @@
   vid.addEventListener("playing", () => { if (abschnitt >= 0 && !abBild) abBild = requestAnimationFrame(abWache); });
   vid.addEventListener("timeupdate", abHalt);
   vid.addEventListener("pause", () => { if (vid.volume !== 1) vid.volume = 1; });
-  vid.addEventListener("ended", () => { if (abschnitt >= 0 && meldung.dataset.art !== "fehler") melde(bereit()); });
+  vid.addEventListener("ended", () => { if (abschnitt >= 0 && meldung.dataset.art !== "fehler") melde(bereit()); sage("ende"); });
+  vid.addEventListener("loadedmetadata", () => sage("bereit"));
   ["playing", "canplay", "seeked"].forEach((n) => vid.addEventListener(n, () => {
     if (vid.seeking) return;
     zeigeWarte(false);
@@ -528,6 +546,7 @@
     /* Eine Warnung davor (falsche Kennung) bleibt stehen, statt überschrieben zu werden. */
     const davor = meldung.dataset.art === "warn" ? meldung.textContent + " " : "";
     melde(davor + "Das Video lässt sich hier nicht abspielen. Herunterladen geht trotzdem: „Herunterladen“ antippen.", "fehler");
+    sage("fehler");
   });
   document.addEventListener("keydown", (e) => {
     if (spieler.hidden || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test((e.target && e.target.tagName) || "")) return;
@@ -615,6 +634,7 @@
   async function start() {
     if (!("serviceWorker" in navigator)) {
       melde("Dieser Browser kann das Video hier nicht abspielen (kein Service-Worker). Herunterladen geht über die Startseite.", "warn");
+      sage("fehler");
       return;
     }
     let liste;
@@ -624,6 +644,7 @@
       liste = await r.json();
     } catch (e) {
       melde("Die Liste der Videos ist nicht erreichbar: " + (e && e.message || e), "fehler");
+      sage("fehler");
       return;
     }
     const videos = (liste && Array.isArray(liste.videos) ? liste.videos : []).filter((v) => v && KENNUNG.test(v.id || ""));
@@ -648,6 +669,7 @@
       melde("Der Hintergrund-Helfer der Seite ist noch nicht bereit. Einmal neu laden (⟳), dann geht es. Herunterladen geht schon jetzt.", "warn");
       spieler.hidden = false;
       [spielen, stopp, zur, vor].forEach((b) => { b.disabled = true; });
+      sage("fehler");
       return;
     }
     videoKennung = v.id;
@@ -671,6 +693,11 @@
     /* Gilt der Modus nicht (unbekanntes Kapitel, anderes Video, eine ältere Seite ohne die drei Knöpfe), nennt die
        Adresse ihn auch nicht mehr: ein späterer Tipp auf ein Kapitel schriebe sonst eine Abschnitt-Adresse mit. */
     if (abschnitt < 0) adresseOhneAbschnitt();
+    /* Selbststart nur auf Verlangen der Gastseite und nur im Rahmen. Verweigert der Browser ihn, bleibt es beim Knopf — ohne Fehlermeldung. */
+    if (RAHMEN && IM_RAHMEN && such.get("start") === "1") {
+      const p = vid.play();
+      if (p && p.catch) p.catch(() => { zeigeWarte(false, true); zeichne(); });
+    }
     if (!meldung.dataset.art) melde("Bereit. Es lädt beim Abspielen, Teil für Teil, jeder mit Prüfsumme.");
     zeichne();
   }
