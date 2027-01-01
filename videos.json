@@ -2,6 +2,40 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "private-brain-pro-handbuch-entwurf-480p",
+      "titel": "Private Brain Pro · Handbuchvideo (Entwurf 2027, 480p)",
+      "beschreibung": "Entwurf zum Ansehen: die App im Stand 1.0.87, Schritt für Schritt mit dem Finger. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "private-brain-pro-handbuch-entwurf-480p.mp4",
+      "groesse": 13139315,
+      "sha256": "5df983a47c762b8b09e404f21f452225f572c3547b16902d8005e94f1f15d987",
+      "vorschau": "videos/private-brain-pro-handbuch-entwurf-480p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 854,
+      "hoehe": 480,
+      "dauer": 234.005,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 343665,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T11:01:58.966Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "c45b178725c4ee3a3af8e19bd267fd02fe912b715eaf3c2e650c478da8bc5fe7"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "47ed93d9c8644c53e33598dd9bf94059b98b66546210afc517ee876ef158cd56"
+        },
+        {
+          "groesse": 7139315,
+          "sha256": "33ff80ca9cd5009abcaedc0f181176dd961ccb5a0275d3ec67428dcc0ea266c7"
+        }
+      ]
+    },
+    {
       "id": "workflow-pdf-pro-erklaervideo-entwurf-1080p",
       "titel": "Workflow PDF Pro · Erklärvideo (Entwurf 2027, 1080p)",
       "beschreibung": "Entwurf zum Ansehen: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger. Nur erfundene Dokumente. Noch nicht freigegeben.",
