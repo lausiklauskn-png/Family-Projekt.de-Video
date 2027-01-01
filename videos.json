@@ -2,6 +2,44 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "private-akte-erklaervideo-entwurf-1080p",
+      "titel": "Private Akte Pro · Erklärvideo (Entwurf 2027, 1080p)",
+      "beschreibung": "Große Fassung: die App im Stand 0.9.86, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "private-akte-erklaervideo-entwurf-1080p.mp4",
+      "groesse": 21020936,
+      "sha256": "532de040abe43ca79cc30d959219deb1a609bf31460a83ecab32b4263ec014e8",
+      "vorschau": "videos/private-akte-erklaervideo-entwurf-1080p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1920,
+      "hoehe": 1080,
+      "dauer": 319.433,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 400353,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T13:40:10.460Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "233873fd5bcd87e6d7e45c94510bbc716dff1cd1519e4142983ea0d1d11b8555"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "ed68e16512e6a439282c34641a26969c2b2c14a55c0fc58309b6c424e7f13454"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "9839b44bdf7fb0ccaadc13e10baf124981d0a84b6e57faa5d17eaf7c0e8b690f"
+        },
+        {
+          "groesse": 7020936,
+          "sha256": "26c96bff051a091a89934f6441405b6b21b3e9daee8256cd183bbb3e6e31a3c0"
+        }
+      ]
+    },
+    {
       "id": "private-akte-erklaervideo-entwurf-480p",
       "titel": "Private Akte Pro · Erklärvideo (Entwurf 2027, 480p)",
       "beschreibung": "Kleine Fassung für langsames Netz: die App im Stand 0.9.86, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
