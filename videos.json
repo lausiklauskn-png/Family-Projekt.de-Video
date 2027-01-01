@@ -2,6 +2,292 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "notizblock-erklaervideo-entwurf-480p",
+      "titel": "Notizblock · Erklärvideo (Entwurf 2027, 480p)",
+      "beschreibung": "Kleine Fassung für langsames Netz. Die App im Stand 1.0.4, Schritt für Schritt mit dem Finger: Notizen, Kalender, Einkauf, das Mikrofon über anderen Apps (nur Android, Leiste und fremde Apps nachgestellt), Notizblatt, Portemonnaie, Rechner, Tresor. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "notizblock-erklaervideo-entwurf-480p.mp4",
+      "groesse": 11435775,
+      "sha256": "339f8a7f2bdb80027f19da9ffd3cbe337575fc4968f917875033e5b29e39e7b6",
+      "vorschau": "videos/notizblock-erklaervideo-entwurf-480p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 854,
+      "hoehe": 480,
+      "dauer": 408.833,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 116988,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T17:22:18.543Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "7a6f4d59856690a12c38ba2c1e998c9bccd69b268ab6bccbf171f95cdc0a4197"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "5b4e376963aa0faa4bd117b431951fa2e2c2c9629bd198bbbbf972f4ce441052"
+        },
+        {
+          "groesse": 5435775,
+          "sha256": "b0a8d4379daeaee599009ba5192a51bb9daa1b021721d382bd9ffa8b9f558394"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.9,
+          "titel": "Überblick"
+        },
+        {
+          "id": "notizen",
+          "t": 23.533,
+          "titel": "Notizen"
+        },
+        {
+          "id": "kalender",
+          "t": 68.7,
+          "titel": "Kalender"
+        },
+        {
+          "id": "einkauf",
+          "t": 102.9,
+          "titel": "Einkauf"
+        },
+        {
+          "id": "mikrofon",
+          "t": 144.7,
+          "titel": "Mikrofon"
+        },
+        {
+          "id": "notizblatt",
+          "t": 275.6,
+          "titel": "Notizblatt"
+        },
+        {
+          "id": "portemonnaie",
+          "t": 321.7,
+          "titel": "Portemonnaie"
+        },
+        {
+          "id": "rechner",
+          "t": 352.233,
+          "titel": "Rechner"
+        },
+        {
+          "id": "tresor",
+          "t": 378.1,
+          "titel": "Tresor"
+        },
+        {
+          "id": "schluss",
+          "t": 402.333,
+          "titel": "Schluss"
+        }
+      ],
+      "stufe": "480p",
+      "fassungVon": "notizblock-erklaervideo-entwurf"
+    },
+    {
+      "id": "notizblock-erklaervideo-entwurf-1080p",
+      "titel": "Notizblock · Erklärvideo (Entwurf 2027, 1080p)",
+      "beschreibung": "Große Fassung. Die App im Stand 1.0.4, Schritt für Schritt mit dem Finger: Notizen, Kalender, Einkauf, das Mikrofon über anderen Apps (nur Android, Leiste und fremde Apps nachgestellt), Notizblatt, Portemonnaie, Rechner, Tresor. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "notizblock-erklaervideo-entwurf-1080p.mp4",
+      "groesse": 22116046,
+      "sha256": "68ba4f0f02c269f74f1dde8feaa7a3b8edc5ad783da65eec63aac13d5c4a843b",
+      "vorschau": "videos/notizblock-erklaervideo-entwurf-1080p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1920,
+      "hoehe": 1080,
+      "dauer": 408.833,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 325987,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T17:22:17.683Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "11ec9b19609a28b74886cbe8ce9fa54c8bec9ecd9e3a7cb4750647f638c14f37"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "2ed4c23dbf4c638ff946ad624e7c61defb0b210c8b2da1112804766849d92af7"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "739c6d1d785e403dd1162d4238fcadc41dde12df46c5b24215cf56eaf8b211ae"
+        },
+        {
+          "groesse": 8116046,
+          "sha256": "df7ccc083eebd184fac3305ff4a38dacf24817ac672cabdf36ea300228b29a45"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.9,
+          "titel": "Überblick"
+        },
+        {
+          "id": "notizen",
+          "t": 23.533,
+          "titel": "Notizen"
+        },
+        {
+          "id": "kalender",
+          "t": 68.7,
+          "titel": "Kalender"
+        },
+        {
+          "id": "einkauf",
+          "t": 102.9,
+          "titel": "Einkauf"
+        },
+        {
+          "id": "mikrofon",
+          "t": 144.7,
+          "titel": "Mikrofon"
+        },
+        {
+          "id": "notizblatt",
+          "t": 275.6,
+          "titel": "Notizblatt"
+        },
+        {
+          "id": "portemonnaie",
+          "t": 321.7,
+          "titel": "Portemonnaie"
+        },
+        {
+          "id": "rechner",
+          "t": 352.233,
+          "titel": "Rechner"
+        },
+        {
+          "id": "tresor",
+          "t": 378.1,
+          "titel": "Tresor"
+        },
+        {
+          "id": "schluss",
+          "t": 402.333,
+          "titel": "Schluss"
+        }
+      ],
+      "stufe": "1080p",
+      "fassungVon": "notizblock-erklaervideo-entwurf"
+    },
+    {
+      "id": "notizblock-erklaervideo-entwurf",
+      "titel": "Notizblock · Erklärvideo (Entwurf 2027, 720p)",
+      "beschreibung": "Entwurf zum Ansehen. Die App im Stand 1.0.4, Schritt für Schritt mit dem Finger: Notizen, Kalender, Einkauf, das Mikrofon über anderen Apps (nur Android, Leiste und fremde Apps nachgestellt), Notizblatt, Portemonnaie, Rechner, Tresor. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "notizblock-erklaervideo-entwurf-720p.mp4",
+      "groesse": 15746663,
+      "sha256": "5124151b1018d923c98305fe28a39a57146deb05642776cfb927c9347c80e2f8",
+      "vorschau": "videos/notizblock-erklaervideo-entwurf/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1280,
+      "hoehe": 720,
+      "dauer": 408.833,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 201343,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T17:22:16.594Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "2f322ee5f5a72ea4add9e6fb101d4a444a48f2c3b1a0c1e08b69466d3aaa4c22"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "aa4e713770bb8b541647c4be44b0cab61c5e9f57855acc30c20e807c5c9003e2"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "6a616d67d7a6a56cbfeb32e77bbb03658558b4cba0ec674455d01f507c6b8ecf"
+        },
+        {
+          "groesse": 1746663,
+          "sha256": "45d330239750835fef5466fd6cbbde82667faa6b3211f4f1ccdd30e617641b01"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.9,
+          "titel": "Überblick"
+        },
+        {
+          "id": "notizen",
+          "t": 23.533,
+          "titel": "Notizen"
+        },
+        {
+          "id": "kalender",
+          "t": 68.7,
+          "titel": "Kalender"
+        },
+        {
+          "id": "einkauf",
+          "t": 102.9,
+          "titel": "Einkauf"
+        },
+        {
+          "id": "mikrofon",
+          "t": 144.7,
+          "titel": "Mikrofon"
+        },
+        {
+          "id": "notizblatt",
+          "t": 275.6,
+          "titel": "Notizblatt"
+        },
+        {
+          "id": "portemonnaie",
+          "t": 321.7,
+          "titel": "Portemonnaie"
+        },
+        {
+          "id": "rechner",
+          "t": 352.233,
+          "titel": "Rechner"
+        },
+        {
+          "id": "tresor",
+          "t": 378.1,
+          "titel": "Tresor"
+        },
+        {
+          "id": "schluss",
+          "t": 402.333,
+          "titel": "Schluss"
+        }
+      ],
+      "stufe": "720p"
+    },
+    {
       "id": "workflow-pdf-pro-kurz-480p",
       "titel": "Workflow PDF Pro · Kurz erklärt · 480p",
       "beschreibung": "Workflow PDF Pro in anderthalb Minuten: die sieben Punkte und je ein Ausschnitt. Das ganze Handbuch dauert 9 Minuten. Nur erfundene Dokumente.",
