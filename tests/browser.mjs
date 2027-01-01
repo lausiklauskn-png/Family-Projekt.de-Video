@@ -1655,7 +1655,8 @@ try {
       ok("ABSCHNITT: die Meldung nennt das Kapitel, die Adresse bleibt, wie sie kam", a1.meldung === "Bereit: Kapitel „Scannen“." && a1.such === "?id=probe-kapitel&kapitel=scannen&abschnitt=1", JSON.stringify([a1.meldung, a1.such]));
       const bau = await ap.evaluate(() => { const l = document.getElementById("ab-abschnitt"), o = (id) => Math.round(document.getElementById(id).getBoundingClientRect().top);
         return { rolle: l.getAttribute("role"), name: l.getAttribute("aria-label"), art: [...l.querySelectorAll("button")].map((b) => b.tagName + "/" + b.type).join(" "),
-          hoch: [...l.querySelectorAll("button")].map((b) => Math.round(b.getBoundingClientRect().height)), oben: [o("ab-video"), o("ab-zeit"), o("ab-spielen"), o("ab-abschnitt"), o("ab-kapitel")] }; });
+          /* offsetHeight: die Höhe im Layout. Beim Einblenden ist .spieler kurz auf 99 % verkleinert, das Rechteck wäre dann zu niedrig. */
+          hoch: [...l.querySelectorAll("button")].map((b) => b.offsetHeight), oben: [o("ab-video"), o("ab-zeit"), o("ab-spielen"), o("ab-abschnitt"), o("ab-kapitel")] }; });
       ok("ABSCHNITT: die drei Knöpfe sind eine benannte Gruppe („Dieses Kapitel“), echte Knöpfe, mindestens 44 px hoch",
         bau.rolle === "group" && bau.name === "Dieses Kapitel" && bau.art === "BUTTON/button BUTTON/button BUTTON/button" && bau.hoch.every((h) => h >= 44), JSON.stringify(bau));
       ok("ABSCHNITT: Reihenfolge im Bild wie in der Seite — Video, Regler, Bedienung, die drei Knöpfe, darunter die Leiste aller Kapitel",
@@ -1941,6 +1942,18 @@ try {
       ok("RAHMEN: im Rahmen meldet die Seite der Gastseite „bereit“ — { quelle: \"fp-video\", art: \"bereit\" }, genau einmal", frDa && post1.join(" ") === "bereit@" + herkunft, JSON.stringify(post1));
       ok("RAHMEN: im Rahmen 400 × 320 steht das Video ganz oben, Regler und ▶ ohne Rollen darunter; ohne start=1 kein Selbststart", !!fb && fb.oben === 0 && fb.breit === 400 && fb.quer <= 0 && fb.paused &&
         await fr.evaluate(() => document.getElementById("ab-spielen").getBoundingClientRect().bottom <= innerHeight), JSON.stringify(fb));
+      /* Klaus 2027-01-01 zum kleinen Fenster: „Die Knöpfe sind riesig … in der Höhe zu fett.“ Gemessen wird die Zeile bei drei Breiten. */
+      const zeileMass = (seite) => seite.evaluate(() => { const m = (s) => { const e = document.querySelector(s), r = e.getBoundingClientRect(), st = getComputedStyle(e); return { l: r.left, r: r.right, o: r.top, u: r.bottom, h: r.height, schatten: st.boxShadow, grund: st.backgroundImage, text: e.textContent, name: e.title }; };
+        const z = ["#ab-spielen", "#ab-uhr", "#ab-zeit", "#ab-ton", "#ab-voll"].map(m), mitten = z.map((x) => (x.o + x.u) / 2), k = [z[0], z[3], z[4]], ab = [...document.querySelectorAll(".abschnitt-knopf")].filter((e) => e.getClientRects().length);
+        return { eineZeile: Math.max(...mitten) - Math.min(...mitten) <= 2, folge: z.every((x, i) => !i || x.l >= z[i - 1].r - 0.5), hoch: k.map((x) => Math.round(x.h)), flach: k.every((x) => x.schatten === "none" && x.grund === "none"), namen: k.every((x) => x.name && x.text.trim()),
+          regler: Math.round(z[2].r - z[2].l), griff: getComputedStyle(document.getElementById("ab-zeitbalken")).getPropertyValue("--daumen").trim(), bild: Math.round(document.querySelector(".spieler-bild").getBoundingClientRect().height), zeile: document.querySelector(".rahmen-zeile").getBoundingClientRect().height, unten: Math.round(document.querySelector(".rahmen-zeile").getBoundingClientRect().bottom), fenster: innerHeight, rollt: document.documentElement.scrollHeight > innerHeight,
+          passt: ab.every((e) => e.scrollWidth <= e.clientWidth + 1) && z[4].r <= innerWidth && document.documentElement.scrollWidth <= innerWidth,
+          tipp: (() => { const r = z[0]; const e = document.elementFromPoint(r.r + 5, (r.o + r.u) / 2); return !!e && e.id === "ab-spielen"; })() }; });
+      const gut = (m) => m.eineZeile && m.folge && m.hoch.every((h) => h === 28) && m.flach && m.namen && m.regler >= 50 && m.griff === "14px" && m.zeile === 40 && m.unten === m.fenster && m.bild === m.fenster - 40 && !m.rollt && m.passt && m.tipp;
+      const masse = {};
+      for (const [b, h] of [[280, 198], [348, 272], [400, 265], [400, 320], [720, 445]]) { await gr.evaluate(([b, h]) => { const f = document.getElementById("rahmen"); f.width = b; f.height = h; }, [b, h]); await gr.waitForTimeout(150); masse[b + "x" + h] = await zeileMass(fr); }
+      await gr.evaluate(() => { const f = document.getElementById("rahmen"); f.width = 400; f.height = 320; });
+      ok("RAHMEN: ▶, Uhr, Regler, Ton und Vollbild stehen in EINER schmalen Zeile — flache Knöpfe, 28 px hoch, mit Namen; das Bild füllt den Rest des Rahmens, nichts rollt (280 bis 720 px)", Object.values(masse).every(gut), JSON.stringify(masse));
       if (frDa) { await fr.evaluate(() => window.__abspielen.springe(16.6 - 0.8)); await fr.click("#ab-spielen").catch(() => {}); }
       const endeDa = await gr.waitForFunction(() => window.__post.some((x) => x.indexOf("ende@") === 0), null, { timeout: 20000 }).then(() => true, () => false);
       const post2 = await gr.evaluate(() => window.__post.slice()), daten = await gr.evaluate(() => (window.__daten || []).slice());

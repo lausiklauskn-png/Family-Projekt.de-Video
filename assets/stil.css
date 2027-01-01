@@ -397,6 +397,15 @@ dl { margin: 0; }
 .knopf-link { display: inline-flex; align-items: center; min-height: 46px; padding: 11px 18px; border-radius: 12px; font: 700 16px/1.2 var(--f-text);
   border: 1px solid var(--linie); background: var(--karte); color: var(--text); text-decoration: none; }
 .knopf-link:hover { border-color: var(--akzent); color: var(--akzent); }
+/* Die Bedienung unter dem Video ist flach und schmal (Klaus 2027-01-01: „Die Knöpfe sind riesig … in der Höhe zu fett“):
+   kein Glas, kein Schatten, keine Wölbung. Die Glas-Knöpfe der Listenseite bleiben, wie sie sind. */
+.spieler > .knoepfe { gap: 8px; }
+.spieler > .knoepfe button { min-height: 38px; padding: 7px 14px; border-radius: 10px; font: 600 15px/1.2 var(--f-text); transform: none; box-shadow: none; }
+.spieler > .knoepfe button::before, .spieler > .knoepfe button::after { display: none; }
+.spieler > .knoepfe button.zweit { background: var(--karte); }
+.spieler > .knoepfe button.haupt { background: var(--akzent); }
+.spieler > .knoepfe button:not(:disabled):hover { box-shadow: none; border-color: var(--akzent); }
+.spieler .knopf-link { min-height: 38px; padding: 7px 14px; border-radius: 10px; font: 600 15px/1.2 var(--f-text); }
 
 /* ── Kapitel (abspielen.html, Klaus 2027-01-01: „wie ein Handbuch als Video“) ──
    Ohne Kapitel ändert sich nichts: der Rahmen um den Regler ist so hoch wie der
@@ -505,9 +514,9 @@ dl { margin: 0; }
 .abschnitt-leiste { display: flex; gap: 8px; min-width: 0; }
 .abschnitt-knopf {
   flex: 1 1 0; display: grid; align-content: center; justify-items: center; gap: 1px;
-  min-height: 52px; min-width: 0; padding: 6px 8px; text-align: center;
-  border-radius: 12px; border: 1px solid var(--linie); background: var(--karte); color: var(--text);
-  font: 700 15px/1.2 var(--f-text); cursor: pointer; transition: border-color .2s, background-color .2s;
+  min-height: 44px; min-width: 0; padding: 4px 8px; text-align: center;
+  border-radius: 10px; border: 1px solid var(--linie); background: var(--karte); color: var(--text);
+  font: 600 14px/1.2 var(--f-text); cursor: pointer; transition: border-color .2s, background-color .2s;
 }
 .abschnitt-naechstes { max-width: 100%; font-family: var(--f-zahl); font-size: 12px; font-weight: 400; color: var(--leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .abschnitt-naechstes:empty { display: none; }
@@ -529,20 +538,59 @@ html[data-abschnitt] .einstieg h1 { margin: 0; }
 html[data-abschnitt] .spieler { gap: 10px; }
 /* Die drei Knöpfe der Bedienung teilen sich eine Zeile. */
 html[data-abschnitt] .spieler > .knoepfe { flex-wrap: nowrap; gap: 8px; }
-html[data-abschnitt] .spieler > .knoepfe button { flex: 1 1 0; min-width: 0; padding: 11px 6px; font-size: 15px; white-space: nowrap; }
-@media (max-width: 350px) { html[data-abschnitt] .spieler > .knoepfe button { padding: 11px 2px; font-size: 13.5px; } }
+html[data-abschnitt] .spieler > .knoepfe button { flex: 1 1 0; min-width: 0; padding: 7px 6px; white-space: nowrap; }
+@media (max-width: 350px) { html[data-abschnitt] .spieler > .knoepfe button { padding: 7px 2px; font-size: 13.5px; } }
 
 /* ── Schlanke Ansicht für einen Rahmen (abspielen.html?…&rahmen=1, HS-VIDEO 2 2027-01-01): nur der Abspieler.
    Kein Kopf, kein Titel, keine Beschreibung, kein Fußtext, kein „Herunterladen“; das Video steht ganz oben und
    füllt die Breite. Hell und dunkel folgen dem Gerät wie überall. html[data-rahmen] setzt die Seite selbst. */
 html[data-rahmen] .kopf, html[data-rahmen] .einstieg, html[data-rahmen] .kleingedruckt, html[data-rahmen] #ab-laden, html[data-rahmen] #ab-vorrat { display: none; }
 html[data-rahmen] .blatt { max-width: none; padding: 0 0 10px; gap: 8px; grid-template-columns: minmax(0, 1fr); }
-html[data-rahmen] .spieler { order: 0; gap: 8px; animation: none; }
+html[data-rahmen] .spieler { order: 0; animation: none; }
 html[data-rahmen] #ab-meldung { order: 1; margin: 0 8px; }
 html[data-rahmen] .spieler > :not(.spieler-bild) { margin-left: 8px; margin-right: 8px; }
 html[data-rahmen] .spieler-bild, html[data-rahmen] .spieler-bild video { border-radius: 0; }
 html[data-rahmen] .spieler-bild { border: 0; box-shadow: none; }
-/* In einem niedrigen Rahmen wird das Bild kleiner, statt Regler und ▶ unter den Rand zu schieben (gemessen: 400 × 320). */
-html[data-rahmen] .spieler-bild { aspect-ratio: auto; height: min(56.25vw, max(120px, calc(100vh - 128px))); }
-html[data-rahmen] .spieler > .knoepfe { gap: 6px; }
-html[data-rahmen] .spieler > .knoepfe button { flex: 1 1 auto; min-width: 0; padding: 10px 8px; font-size: 14px; }
+/* Viel Platz: das Bild in voller Breite, darunter Zeile, Kapitel und Qualität. Enger Rahmen (data-eng, setzt abspielen.js):
+   das Bild füllt alles bis auf die Zeile von 2.5rem, nichts rollt; Fehler und die drei Knöpfe am Kapitelende liegen im Bild. */
+html[data-rahmen] .spieler-bild { aspect-ratio: auto; height: 56.25vw; background: #0a1016; }
+html[data-rahmen] .spieler-bild video { background: #0a1016; }
+html[data-rahmen][data-eng] .spieler-bild { height: calc(100vh - 2.5rem); }
+html[data-rahmen][data-eng], html[data-rahmen][data-eng] body { overflow: hidden; }
+html[data-rahmen][data-eng] .kapitel, html[data-rahmen][data-eng] .fassungen, html[data-rahmen][data-eng] .spieler > .knoepfe { display: none; }
+html[data-rahmen][data-eng] .blatt { padding: 0; }
+html[data-rahmen][data-eng] .abschnitt-leiste { position: absolute; left: 0; right: 0; bottom: 2.5rem; z-index: 2; visibility: hidden; }
+html[data-rahmen][data-eng] .abschnitt-leiste[data-ende] { visibility: visible; }
+html[data-rahmen][data-eng] #ab-meldung[data-art] { position: absolute; left: 0; right: 0; bottom: calc(2.5rem + 6px); z-index: 3; max-height: calc(100vh - 2.5rem - 12px); overflow: auto; padding: 8px 12px; font-size: 14px; }
+/* EINE schmale Zeile: ▶ · Uhr · Regler · Ton · Vollbild. Die Knöpfe sind 28 Pixel klein und flach; ein durchsichtiger
+   Rand (::after) macht daraus 40 Pixel für den Finger. Die Zeichen sind Striche, keine Emojis. */
+html[data-rahmen] .spieler { gap: 0; }
+html[data-rahmen] .spieler-zeilen, html[data-rahmen] .spieler > .knoepfe, html[data-rahmen] .kapitel > .kapitel-kopf { display: none; }
+html[data-rahmen] .rahmen-zeile { display: flex; align-items: center; gap: 12px; min-width: 0; box-sizing: border-box; height: 2.5rem; }
+html[data-rahmen] .rahmen-zeile #ab-uhr { flex: none; font-size: 12px; white-space: nowrap; margin-left: -2px; }
+html[data-rahmen] .rahmen-zeile .zeitbalken { flex: 1 1 40px; --daumen: 14px; }
+html[data-rahmen] .rahmen-zeile #ab-zeit { min-height: 28px; margin: 0; }
+html[data-rahmen] .rahmen-zeile .kapitel-marken i { height: 10px; margin-top: -5px; }
+html[data-rahmen] .rahmen-knopf {
+  position: relative; flex: none; box-sizing: border-box; width: 28px; height: 28px; min-height: 0; padding: 0; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--linie); border-radius: 8px;
+  background: var(--karte); color: var(--text); font-size: 0; line-height: 0; cursor: pointer;
+}
+html[data-rahmen] .rahmen-knopf::before { content: ""; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--zeichen) center / contain no-repeat; mask: var(--zeichen) center / contain no-repeat; }
+html[data-rahmen] .rahmen-knopf::after { content: ""; position: absolute; inset: -7px; }
+html[data-rahmen] .rahmen-knopf:hover { border-color: var(--akzent); color: var(--akzent); }
+html[data-rahmen] .rahmen-knopf[data-zeichen="spielen"] { --zeichen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5.5v13l10.5-6.5z'/%3E%3C/svg%3E"); }
+html[data-rahmen] .rahmen-knopf[data-zeichen="pause"] { --zeichen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 5.5v13M15.5 5.5v13'/%3E%3C/svg%3E"); }
+html[data-rahmen] .rahmen-knopf[data-zeichen="nochmal"] { --zeichen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12a7 7 0 1 0 2.2-5.1M5 4.5v4h4'/%3E%3C/svg%3E"); }
+html[data-rahmen] .rahmen-knopf[data-zeichen="ton"] { --zeichen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5l4.5 4v-13l-4.5 4z'/%3E%3Cpath d='M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11'/%3E%3C/svg%3E"); }
+html[data-rahmen] .rahmen-knopf[data-zeichen="stumm"] { --zeichen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5l4.5 4v-13l-4.5 4z'/%3E%3Cpath d='M16 9.5l5 5M21 9.5l-5 5'/%3E%3C/svg%3E"); }
+html[data-rahmen] .rahmen-knopf[data-zeichen="voll"] { --zeichen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15'/%3E%3C/svg%3E"); }
+/* Die drei Knöpfe des Abschnitts: eine Zeile, 30 Pixel. */
+html[data-rahmen] .abschnitt-leiste { gap: 6px; margin-bottom: 8px; }
+html[data-rahmen] .fassungen { margin-top: 10px; }
+html[data-rahmen] .abschnitt-knopf { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 30px; padding: 2px 6px; border-radius: 8px; font-size: 13px; white-space: nowrap; }
+html[data-rahmen] .abschnitt-naechstes { min-width: 0; font-size: 11px; }
+@media (max-width: 380px) { html[data-rahmen] .abschnitt-naechstes { display: none; } }
+@media (max-width: 320px) { html[data-rahmen] .abschnitt-knopf { padding: 2px 3px; font-size: 12px; } }
+/* Läuft alles, braucht die Meldung keinen Platz im kleinen Fenster (Vorleser hören sie weiter); Fehler und Hinweise stehen da. */
+html[data-rahmen] .blatt:has(.spieler:not([hidden])) #ab-meldung:not([data-art]) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
