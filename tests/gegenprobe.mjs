@@ -5,6 +5,8 @@
  *   node tests/gegenprobe.mjs                 alle Fälle (einige Minuten)
  *   NUR_ANKER=1 node tests/gegenprobe.mjs     nur prüfen, ob jeder Anker genau einmal trifft (Sekunden)
  *   NUR_FALL="KANTE:" node tests/gegenprobe.mjs
+ *   NUR_LISTE=<datei> node tests/gegenprobe.mjs   nur die Fälle, deren Name in der Datei steht (eine Zeile je Fall) —
+ *                                            für „nur die neuen und betroffenen“ und um einen abgebrochenen Lauf fortzusetzen
  *   NUR_TEIL=2/3 node tests/gegenprobe.mjs    jeder dritte Fall, beginnend beim zweiten — drei solche Läufe
  *                                             nebeneinander (1/3, 2/3, 3/3) fahren alle Fälle in einem Drittel der Zeit
  *
@@ -684,14 +686,128 @@ const FAELLE = [
   { name: "TEXTE: die nachgetragene Beschreibung eines alten Eintrags landet am Ende des Eintrags",
     datei: "tools/video-aufnehmen.mjs",
     ersetze: [["  if (!hatteBeschreibung && \"beschreibung\" in v && \"titel\" in v) {", "  if (false) {"]],
-    proben: ["smoke"], erwartet: /TEXTE: fehlt einem alten Eintrag das Feld „beschreibung“, steht es danach hinter dem Titel/ }
+    proben: ["smoke"], erwartet: /TEXTE: fehlt einem alten Eintrag das Feld „beschreibung“, steht es danach hinter dem Titel/ },
+  /* ── Abschnitt-Modus (Klaus 2027-01-01): ein Kapitel für sich, …&kapitel=<kennung>&abschnitt=1 ── */
+  { name: "ABSCHNITT: das Kapitel startet von selbst",
+    datei: "assets/abspielen.js",
+    ersetze: [["      if (nr >= 0) abschnittAn(nr, false);", "      if (nr >= 0) abschnittAn(nr, true);"]],
+    proben: ["browser"], erwartet: /ABSCHNITT: die Adresse .* zeigt das Kapitel vorgewählt an seinem Anfang — kein Selbststart/ },
+  { name: "ABSCHNITT: der Modus gilt auch ohne abschnitt=1",
+    datei: "assets/abspielen.js",
+    ersetze: [['    if (such.get("abschnitt") === "1" && (!gefragt || v.id === gefragt || ersetztDurch)) {', "    if (!gefragt || v.id === gefragt || ersetztDurch) {"]],
+    proben: ["browser"], erwartet: /ABSCHNITT: ohne abschnitt=1 bleibt die Sprungadresse, was sie war/ },
+  { name: "ABSCHNITT: es hält nicht am Ende des Kapitels",
+    datei: "assets/abspielen.js",
+    ersetze: [["    vid.pause();\n    if (rest < -0.5) vid.currentTime = bis;\n", "    if (rest < -0.5) vid.currentTime = bis;\n"]],
+    proben: ["browser"], erwartet: /ABSCHNITT: ▶ spielt das Kapitel und hält an seinem Ende/ },
+  { name: "ABSCHNITT: der Halt liegt zu nah am nächsten Kapitel (0,3 s statt 0,9 s)",
+    datei: "assets/abspielen.js",
+    ersetze: [["const ABSCHNITT_VORHALT = 0.9,", "const ABSCHNITT_VORHALT = 0.3,"]],
+    proben: ["smoke"], erwartet: /ABSCHNITT: der Halt liegt 0\.3 s vor dem nächsten Kapitel/ },
+  { name: "ABSCHNITT: der Regler reicht über das ganze Video",
+    datei: "assets/abspielen.js",
+    ersetze: [["    const von = abschnitt >= 0 ? abVon() : 0, bis = abschnitt >= 0 ? abBis() : d;\n", "    const von = 0, bis = d;\n"]],
+    proben: ["browser"], erwartet: /ABSCHNITT: der Regler reicht nur über das Kapitel/ },
+  { name: "ABSCHNITT: ein Sprung führt aus dem Kapitel heraus",
+    datei: "assets/abspielen.js",
+    ersetze: [["    const von = abschnitt >= 0 ? abVon() : 0, bis = abschnitt >= 0 ? Math.min(d || 0, abBis()) : d || 0;\n", "    const von = 0, bis = d || 0;\n"]],
+    proben: ["browser"], erwartet: /ABSCHNITT: jeder Sprung bleibt im Kapitel/ },
+  { name: "ABSCHNITT: ein Tipp auf ein anderes Kapitel bleibt im alten Abschnitt hängen",
+    datei: "assets/abspielen.js",
+    ersetze: [["    if (abschnitt >= 0) { abschnittAn(i, true); return; }   /* im Abschnitt-Modus zeigt ein Tipp dieses Kapitel als Abschnitt */\n", ""]],
+    proben: ["browser"], erwartet: /ABSCHNITT: ein Tipp auf ein anderes Kapitel zeigt DIESES als Abschnitt/ },
+  { name: "ABSCHNITT: eine Stelle vor dem Kapitel bleibt stehen",
+    datei: "assets/abspielen.js",
+    ersetze: [["    if (t < von - 0.5) { springe(von); return; }\n", ""]],
+    proben: ["browser"], erwartet: /ABSCHNITT: verschiebt etwas anderes die Stelle vor das Kapitel, geht es an seinen Anfang zurück/ },
+  { name: "ABSCHNITT: eine Stelle hinter dem Kapitel bleibt stehen, wo sie ist",
+    datei: "assets/abspielen.js",
+    ersetze: [["    vid.pause();\n    if (rest < -0.5) vid.currentTime = bis;\n", "    vid.pause();\n"]],
+    proben: ["browser"], erwartet: /ABSCHNITT: … und hinter das Kapitel: es hält, und die Stelle steht an seinem Ende/ },
+  { name: "ABSCHNITT: „Ganzes Video“ schaltet nur um, spielt aber nicht weiter",
+    datei: "assets/abspielen.js",
+    ersetze: [["abschnittAus(); spielen.focus(); spiele(); });", "abschnittAus(); spielen.focus(); });"]],
+    proben: ["browser"], erwartet: /ABSCHNITT: „Ganzes Video“ schaltet den Modus aus und spielt ab hier weiter/ },
+  { name: "ABSCHNITT: nach „Ganzes Video“ bleibt die knappe Ansicht stehen",
+    datei: "assets/abspielen.js",
+    ersetze: [['    document.documentElement.removeAttribute("data-abschnitt");\n', ""]],
+    proben: ["browser"], erwartet: /ABSCHNITT: „Ganzes Video“ schaltet den Modus aus und spielt ab hier weiter/ },
+  { name: "ABSCHNITT: nach „Ganzes Video“ nennt die Adresse den Modus weiter",
+    datei: "assets/abspielen.js",
+    ersetze: [["    markenSetzen();\n    adresseOhneAbschnitt();\n", "    markenSetzen();\n"]],
+    proben: ["browser"], erwartet: /ABSCHNITT: danach ist die Seite die gewohnte/ },
+  { name: "ABSCHNITT: der Name des nächsten Kapitels geht als Markup in den Knopf",
+    datei: "assets/abspielen.js",
+    ersetze: [['abWeiterTitel.textContent = naechstes ? naechstes.titel : "";', 'abWeiterTitel.innerHTML = naechstes ? naechstes.titel : "";']],
+    proben: ["browser"], erwartet: /ABSCHNITT: auf „Weiter“ steht der Name des nächsten Kapitels — als Text, sein Skript lief nicht/ },
+  { name: "ABSCHNITT: der Titel des Kapitels geht als Markup in die Überschrift",
+    datei: "assets/abspielen.js",
+    ersetze: [['    if (k) { $("ab-titel").textContent = k.titel;', '    if (k) { $("ab-titel").innerHTML = k.titel;']],
+    proben: ["browser"], erwartet: /ABSCHNITT: ein Kapiteltitel mit Markup steht als Text in der Überschrift/ },
+  { name: "ABSCHNITT: ein Wechsel der Qualität beendet den Modus",
+    datei: "assets/abspielen.js",
+    ersetze: [["if (i < 0) abschnittAus(); else { abschnitt = i; abschnittZeigen(); } }", "abschnittAus(); }"]],
+    proben: ["browser"], erwartet: /ABSCHNITT: ein Wechsel der Qualität behält Kapitel und Modus/ },
+  { name: "ABSCHNITT: „Nochmal“ springt nicht an den Anfang des Kapitels",
+    datei: "assets/abspielen.js",
+    ersetze: [["function abNochmalTun() { wunsch = -1; springe(abVon()); spiele(); }", "function abNochmalTun() { wunsch = -1; spiele(); }"]],
+    proben: ["browser"], erwartet: /ABSCHNITT: ▶ am Ende spielt dasselbe Kapitel noch einmal von seinem Anfang/ },
+  { name: "ABSCHNITT: im Modus lädt der Browser trotzdem auf Vorrat",
+    datei: "assets/abspielen.js",
+    ersetze: [['    if (new URLSearchParams(location.search).get("abschnitt") === "1") vid.preload = "metadata";\n', ""]],
+    proben: ["browser"], erwartet: /ABSCHNITT: im Modus lädt vor dem Tipp nur, was das Kapitel braucht/ },
+  { name: "ABSCHNITT: ein langer Titel des Videos macht die Seite breiter als das Fenster",
+    datei: "assets/stil.css",
+    ersetze: [["html[data-abschnitt] .blatt { padding-top: 12px; gap: 14px; grid-template-columns: minmax(0, 1fr); }", "html[data-abschnitt] .blatt { padding-top: 12px; gap: 14px; }"]],
+    proben: ["browser"], erwartet: /ABSCHNITT: 360 px — nichts läuft quer über/ },
+  { name: "ABSCHNITT: die drei Knöpfe stehen untereinander",
+    datei: "assets/stil.css",
+    ersetze: [[".abschnitt-leiste { display: flex; gap: 8px; min-width: 0; }", ".abschnitt-leiste { display: grid; gap: 8px; min-width: 0; }"]],
+    proben: ["browser"], erwartet: /ABSCHNITT: 360 px — die drei Knöpfe stehen in einer Zeile/ },
+  { name: "ABSCHNITT: eine ältere Seite ohne die drei Knöpfe stolpert",
+    datei: "assets/abspielen.js",
+    ersetze: [["    if (!k || !abLeiste || !abNochmal || !abWeiter || !abGanz) return false;\n", "    if (!k) return false;\n"]],
+    proben: ["browser"], erwartet: /ABSCHNITT: eine ältere Seite ohne die drei Knöpfe läuft mit dem neuen Skript weiter/ },
+  { name: "ABSCHNITT: ein unbekanntes Kapitel lässt abschnitt=1 in der Adresse stehen",
+    datei: "assets/abspielen.js",
+    ersetze: [["    if (abschnitt < 0) adresseOhneAbschnitt();\n", ""]],
+    proben: ["browser"], erwartet: /ABSCHNITT: ein Kapitel, das es nicht gibt/ },
+  { name: "ABSCHNITT: der Ton reißt am Ende ab (kein Ausklang)",
+    datei: "assets/abspielen.js",
+    ersetze: [["    if (rest > 0) { vid.volume = rest < ABSCHNITT_AUSKLANG ? Math.max(0, rest / ABSCHNITT_AUSKLANG) : 1; return; }\n", "    if (rest > 0) return;\n"]],
+    proben: ["browser"], erwartet: /ABSCHNITT: die letzten Zehntelsekunden klingt der Ton aus/ },
+  /* Zwei Riegel decken einander: die Zeile im Halt und der Zuhörer auf „pause“ — beide fallen in EINEM Fall. */
+  { name: "ABSCHNITT: nach dem Halt bleibt der Ton leise",
+    datei: "assets/abspielen.js",
+    ersetze: [["    if (rest < -0.5) vid.currentTime = bis;\n    vid.volume = 1;\n", "    if (rest < -0.5) vid.currentTime = bis;\n"],
+              ['  vid.addEventListener("pause", () => { if (vid.volume !== 1) vid.volume = 1; });\n', ""]],
+    proben: ["browser"], erwartet: /ABSCHNITT: die letzten Zehntelsekunden klingt der Ton aus; nach dem Halt steht die Lautstärke wieder voll da/ },
+  { name: "ABSCHNITT: die Seite verweigert sich in einem Rahmen (EINBETTEN)",
+    datei: "assets/abspielen.js",
+    ersetze: [["  async function start() {\n", '  async function start() {\n    if (window.top !== window.self) { melde("Diese Seite läuft nicht in einem Rahmen.", "warn"); return; }\n']],
+    proben: ["browser"], erwartet: /EINBETTEN: in einem Rahmen fremder Herkunft steuert der Service-Worker die Seite/ },
+  { name: "ABSCHNITT: die drei Knöpfe stehen auch ohne den Modus in der Seite (nicht verborgen)",
+    datei: "abspielen.html",
+    ersetze: [['aria-label="Dieses Kapitel" hidden>', 'aria-label="Dieses Kapitel">']],
+    proben: ["smoke"], erwartet: /ABSCHNITT: abspielen\.html trägt die drei Knöpfe verborgen/ },
+  { name: "ABSCHNITT: eine Regel des Modus greift auch ohne ihn (±10 s verschwindet überall)",
+    datei: "assets/stil.css",
+    ersetze: [["html[data-abschnitt] #ab-zurueck, html[data-abschnitt] #ab-vor,", "html[data-abschnitt] #ab-zurueck, #ab-vor,"]],
+    proben: ["smoke"], erwartet: /ABSCHNITT: ohne den Modus greift keine seiner Regeln/ }
 ];
 
 function zaehle(text, anker) { let n = 0, i = 0; while ((i = text.indexOf(anker, i)) !== -1) { n++; i += anker.length; } return n; }
 
+const NUR_LISTE = process.env.NUR_LISTE ? new Set(readFileSync(process.env.NUR_LISTE, "utf8").split("\n").map((z) => z.trim()).filter(Boolean)) : null;
+if (NUR_LISTE) {
+  /* Ein Name, den es nicht gibt, ist ein Tippfehler — nicht ein Fall weniger. */
+  const fremd = [...NUR_LISTE].filter((n) => !FAELLE.some((f) => f.name === n));
+  if (fremd.length) { console.log("NUR_LISTE nennt Fälle, die es nicht gibt:\n  " + fremd.join("\n  ")); process.exit(2); }
+}
 const faelle = FAELLE.filter((f) => !NUR_FALL || f.name.startsWith(NUR_FALL))
+  .filter((f) => !NUR_LISTE || NUR_LISTE.has(f.name))
   .filter((_f, i) => !NUR_TEIL || i % Number(NUR_TEIL[2]) === Number(NUR_TEIL[1]) - 1);
-if (!faelle.length) { console.log("Kein Fall passt zu NUR_FALL=" + NUR_FALL); process.exit(2); }
+if (!faelle.length) { console.log("Kein Fall passt zu NUR_FALL=" + NUR_FALL + (NUR_LISTE ? " und NUR_LISTE" : "")); process.exit(2); }
 
 /* ── 1 · Anker: jeder muss genau einmal in seiner Datei stehen ── */
 let tot = 0;
