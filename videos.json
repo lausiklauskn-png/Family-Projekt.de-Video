@@ -2,6 +2,52 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "private-brain-pro-handbuch-entwurf-1080p",
+      "titel": "Private Brain Pro · Handbuchvideo (Entwurf 2027, 1080p)",
+      "beschreibung": "Entwurf zum Ansehen: die App im Stand 1.0.87, Schritt für Schritt mit dem Finger. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "private-brain-pro-handbuch-entwurf-1080p.mp4",
+      "groesse": 43921844,
+      "sha256": "c18f17e6d7f8a739a2bec45242139b156262d9666e04a63509dd0999e922096c",
+      "vorschau": "videos/private-brain-pro-handbuch-entwurf-1080p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1920,
+      "hoehe": 1080,
+      "dauer": 234.005,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 1331294,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T11:02:02.853Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "9bde100770e3c61c64b08f808f123bed94ba29568310947b0d7da7f460ec462c"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "38f94183e1713fd1cc9dcfd12bb148817a44d836833a6f5c11edfebea3961089"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "d709c39a0fc6d108a61bcaf0144bd2deb89754c76f0afc0461a2e7b23ea68edc"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "07f5fc60bf3d1c74211fab118dbe3903404da116abb3c77acab038e9f194da1d"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "e6e03a8c62dd83cc57eb2161d8a995cc46fcc865309429e064b4e57834c47af9"
+        },
+        {
+          "groesse": 1921844,
+          "sha256": "51fdc09c45c804a71f80ebfca4b98a5677e13e0208ac7635a0324ca7eff5ec13"
+        }
+      ]
+    },
+    {
       "id": "private-brain-pro-handbuch-entwurf-480p",
       "titel": "Private Brain Pro · Handbuchvideo (Entwurf 2027, 480p)",
       "beschreibung": "Entwurf zum Ansehen: die App im Stand 1.0.87, Schritt für Schritt mit dem Finger. Nur erfundene Daten. Noch nicht freigegeben.",
