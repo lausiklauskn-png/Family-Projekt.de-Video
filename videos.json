@@ -2,6 +2,173 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "werbevideo-2027-fassung2-480p",
+      "titel": "family-projekt.de · Werbevideo 2027 · Fassung 2 · 480p",
+      "beschreibung": "Dieselbe Fassung in 480p (3:07): klein, für langsames Netz. Entwurf, noch nicht freigegeben. Die Hinweise zu Mikrofon, Beispiel-Daten und Zahlen stehen bei der Full-HD-Fassung.",
+      "dateiname": "family-projekt-werbevideo-2027-fassung2-480p.mp4",
+      "groesse": 23673181,
+      "sha256": "0ecddd8b66acfe38b998e1ff9f50309e625d0250854421545f13fb0f44fa02fd",
+      "vorschau": "videos/werbevideo-2027-fassung2-480p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 854,
+      "hoehe": 480,
+      "dauer": 187.5,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 904038,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T15:40:53.587Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "ff90fd11dc953b5a802b63f997a0f873f524ae331d64c3b9145f6f5530caf4b2"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "75dc74515f372fc7cf7b0c341518eac2e2a232059a6ced25b7ffe83dcd2957ab"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "ee76f9e4cb983281325192f287d69952ce9f2ff59cea5662436f9fe51dd85d2e"
+        },
+        {
+          "groesse": 9673181,
+          "sha256": "afbe6457285bad9a653ba07daa02136641cafc7ca489ead6c33c2504fe07b8c1"
+        }
+      ],
+      "stufe": "480p",
+      "fassungVon": "werbevideo-2027-fassung2"
+    },
+    {
+      "id": "werbevideo-2027-fassung2-720p",
+      "titel": "family-projekt.de · Werbevideo 2027 · Fassung 2 · 720p",
+      "beschreibung": "Dieselbe Fassung in 720p (3:07): gut zum Streamen am Handy. Entwurf, noch nicht freigegeben. Die Hinweise zu Mikrofon, Beispiel-Daten und Zahlen stehen bei der Full-HD-Fassung.",
+      "dateiname": "family-projekt-werbevideo-2027-fassung2-720p.mp4",
+      "groesse": 59033365,
+      "sha256": "c2b703ffd97093a9d2a4ef9b6ca96e5794f6cd0acdc5137ee5679e22e01ce468",
+      "vorschau": "videos/werbevideo-2027-fassung2-720p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1280,
+      "hoehe": 720,
+      "dauer": 187.5,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 2379986,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T15:40:53.076Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "0dd5388df2e759a63c90c10e4e66333fc3d751964d9591d6989eb407af66fede"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "2d725334a3d764093bb90ce2ef72ae2ed4e9fdf082cc7515d074016226943bad"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "3a5a4db585d9888eedb5ec14e5f81fe934604a3019724e765317106f81dd760a"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "84c323052be01a7c39d319856910aefebe68348aad6bbe20e87e5cdf89e4d5e4"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "334ce9e5afc2bcea518f836b1fec9ce9e2e58121ae83bb0c15c03f0c4453a87b"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "b7aa6d172e58d81edcce5b5d121c6500e93fe3ab257695cc018804861fb880f6"
+        },
+        {
+          "groesse": 3033365,
+          "sha256": "cd14df55e81911f404b19c1ff651855a3e935c0675445528234a75962c07225c"
+        }
+      ],
+      "stufe": "720p",
+      "fassungVon": "werbevideo-2027-fassung2"
+    },
+    {
+      "id": "werbevideo-2027-fassung2",
+      "titel": "family-projekt.de · Werbevideo 2027 · Fassung 2",
+      "beschreibung": "Fassung 2 zum Ansehen (3:07, Full HD), Entwurf, noch nicht freigegeben: über 40 Apps, vier Haupt-Apps mit Stichworten und freiem Blick, das schwebende Mikrofon im Notizblock, Sequenzen aus Sage-Protokol. Hinweise: Das schwebende Mikrofon gibt es nur in der Android-App; die Leiste im Film ist nachgezeichnet. Der Laden Mustermarkt, sein Prospekt und alle Namen und Beträge sind erfunden (Beispiel-Daten). Zahlen vom 01.01.2027; Leistung 100: zwanzig Apps, Lighthouse am Handy, gemessen 23.12.2026 bis 01.01.2027. Musik: erzeugt mit Higgsfield.",
+      "dateiname": "family-projekt-werbevideo-2027-fassung2.mp4",
+      "groesse": 129620306,
+      "sha256": "588ccb600fdec0bdb7e45bdb268149c0e8c80e1f35cd5cae68598c3c5f7e5cce",
+      "vorschau": "videos/werbevideo-2027-fassung2/vorschau.jpg",
+      "vorschauFilm": {
+        "pfad": "videos/werbevideo-2027-fassung2/vorschau.mp4",
+        "groesse": 11850913,
+        "sha256": "570e68fbf87d11753a6b6b95208654de0c0729e66bc1b2a73536b4ed22c2d3b8"
+      },
+      "breite": 1920,
+      "hoehe": 1080,
+      "dauer": 187.5,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 5358903,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T15:34:04.906Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "929f39807a875c71e2a858c586c4b8a91fd9836bb8818fbacb87ca7c947f3a42"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "027fadf4cd6d9ef475e464b4197f91cca7988c805be81a1a5ed44be57e171f5a"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "37d50c6e81e3bc5cb60f35d56f4f2d466a7c53852436bf5b94e9d0e6eefba322"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "a9aa9e38c599845a3e8426de2b3384a7380b0912b0ed707fd5c634929ef9e100"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "6dbff7c34b60a863d1ff4da7b5283a29760591a793be25efba3955b415b92df4"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "896e107b6251c6d378dd65c6a746fac6f22f42259ae9616fcb3d85f45e25fcc1"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "4bb0c61be92ada169db76afd89c2664675c58be0b47bbdbf1f693035c264b867"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "ca228f258511dfedc7e72a12af3f94634c59d064b55dad5eaa177c2aa3126278"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "01af93ecdb8a3841c8938145b7ebf3fe65e803c7d27ce35dc14dc430ec0f3469"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "745bca5d0046b34393901cda490731061a2ae9897bf772f51a0810abc0315c16"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "e100b25b303212c2d266e46a41e61c45dcff50a501fbff519332bb5e3c087da9"
+        },
+        {
+          "groesse": 3620306,
+          "sha256": "3f7c7c47df9d6acb3b11b969327729cc7cc78145661cd39dd2d7a2c55dd7fc96"
+        }
+      ],
+      "stufe": "1080p"
+    },
+    {
       "id": "workflow-pdf-pro-kurz-entwurf-480p",
       "titel": "Workflow PDF Pro · Kurz erklärt (Entwurf 2027, 480p)",
       "beschreibung": "Kleine Fassung für langsames Netz: Workflow PDF Pro in anderthalb Minuten: die sieben Punkte und je ein Ausschnitt. Das ganze Handbuch dauert 9 Minuten. Nur erfundene Dokumente. Noch nicht freigegeben.",
@@ -1078,149 +1245,6 @@
         }
       ],
       "stufe": "720p"
-    },
-    {
-      "id": "werbevideo-2027-fassung2-480p",
-      "titel": "family-projekt.de · Werbevideo 2027 · Fassung 2 · 480p",
-      "beschreibung": "Dieselbe Fassung in 480p: klein, für langsames Netz. Noch nicht freigegeben.",
-      "dateiname": "family-projekt-werbevideo-2027-fassung2-480p.mp4",
-      "groesse": 14811870,
-      "sha256": "031445a44f3f5381777a70855c700950cd02af4b654819265d86a9e7b4102859",
-      "vorschau": "videos/werbevideo-2027-fassung2-480p/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 854,
-      "hoehe": 480,
-      "dauer": 165,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 611741,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T13:09:07.708Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "08a841c77bc0849e23c034a64f52050f9250aaf5c42c199c67e625c09223ceb3"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "c776acefdb222d8c00bf6115bdcc1a4e26ceeb7119ca523038e98b94d0c3d097"
-        },
-        {
-          "groesse": 8000000,
-          "sha256": "911f60649aaed95d56fc7c3d7572dda7b08743b3d39f057515a40b059c549a5b"
-        },
-        {
-          "groesse": 811870,
-          "sha256": "2293c5128ef5da4897dfee9fedfcb3bd61ad2e2cdf9de4c8240d7deb5c24499b"
-        }
-      ],
-      "stufe": "480p",
-      "fassungVon": "werbevideo-2027-fassung2"
-    },
-    {
-      "id": "werbevideo-2027-fassung2-720p",
-      "titel": "family-projekt.de · Werbevideo 2027 · Fassung 2 · 720p",
-      "beschreibung": "Dieselbe Fassung in 720p: gut zum Streamen am Handy. Noch nicht freigegeben.",
-      "dateiname": "family-projekt-werbevideo-2027-fassung2-720p.mp4",
-      "groesse": 41611368,
-      "sha256": "4fef8a9967b3d9aea121cea7f6e54a8e4f9292f982f15cbce600c91a138181f7",
-      "vorschau": "videos/werbevideo-2027-fassung2-720p/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 1280,
-      "hoehe": 720,
-      "dauer": 165,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 1875996,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T13:09:07.087Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "5a6371f712b8cc55092b624d9a2f4e36e3cc869f8dcc5f92874473383dae818a"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "d3a22a211b4ea67243bc072aebbab6c2d8bd3a5ec3654888c94409b8ecd738d5"
-        },
-        {
-          "groesse": 8000000,
-          "sha256": "ace2d758747751dcf3064dfd74ea8ae1b2140fee33db52be12be53a488deac7b"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "0371ce75deb85eb5884aed7c9a4774510ac0b3fd93508b523af78de75d081e2e"
-        },
-        {
-          "groesse": 13611368,
-          "sha256": "2060f9d62681fb3be06782a4d3b803be5ebd9c41846f1a6c68182eed4b730c28"
-        }
-      ],
-      "stufe": "720p",
-      "fassungVon": "werbevideo-2027-fassung2"
-    },
-    {
-      "id": "werbevideo-2027-fassung2",
-      "titel": "family-projekt.de · Werbevideo 2027 · Fassung 2",
-      "beschreibung": "Fassung 2 zum Ansehen (2:45, Full HD): über 40 Apps, das schwebende Mikrofon im Notizblock, Sequenzen aus Sage-Protokol, neue Effekte. Noch nicht freigegeben.",
-      "dateiname": "family-projekt-werbevideo-2027-fassung2.mp4",
-      "groesse": 79391398,
-      "sha256": "9f8309ad5b9db77cd36823db175c04e72cb6cf9271f8bac68d066423f525f811",
-      "vorschau": "videos/werbevideo-2027-fassung2/vorschau.jpg",
-      "vorschauFilm": {
-        "pfad": "videos/werbevideo-2027-fassung2/vorschau.mp4",
-        "groesse": 11716770,
-        "sha256": "026cc5ff8a1426460803e802514a1f6421584f4c1f549398faa1e1d4d090da25"
-      },
-      "breite": 1920,
-      "hoehe": 1080,
-      "dauer": 165,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 3707785,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T13:08:57.544Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "15e5161a3115fadf5d2e5a3f51127fec184cb112112e4d2e10a63b89a8d55330"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "737f4876db2d2cf4dd909d29e040352d4584469c095fc2de9707a92bf4465c22"
-        },
-        {
-          "groesse": 8000000,
-          "sha256": "3077c9a4eb55d38a31d3072ee288a98a887ed2732bdaaf32b46b9339919f71ef"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "4640f529ba0aa0ad8c54567f8aa0388303abcc2afed9cdbe8e89c24503d8cc92"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "50ac5c34a35fdcd3e8263eb9b2e02a0dd42a2049c2abb2018e94f20c0c346280"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "26102b8ea9a788cba65f09227f01e292a8500d7379812abc51643424248a9d1e"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "a327b574ab1a9dd0d44a82c81aa8b477eaa154a3337a4df17d628ae9ad19f643"
-        },
-        {
-          "groesse": 9391398,
-          "sha256": "22284efb87eceb38d2ab9603ca7ed0a39fd4e2ec8a559cfdb2e79d3b964e19d0"
-        }
-      ],
-      "stufe": "1080p"
     },
     {
       "id": "private-brain-pro-handbuch-entwurf-1080p",
