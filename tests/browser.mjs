@@ -1605,7 +1605,8 @@ try {
       await ap.evaluate(() => window.__abspielen.handMs(0));
       await meldet(ap, "Kapitel");
       const a1 = await abLage(ap);
-      ok("ABSCHNITT: die Adresse …&kapitel=scannen&abschnitt=1 zeigt das Kapitel vorgewählt an seinem Anfang — kein Selbststart", da1 && a1.modus && a1.paused && Math.abs(a1.t - 10) < 0.05, JSON.stringify({ da1, modus: a1.modus, paused: a1.paused, t: a1.t }));
+      ok("ABSCHNITT: die Adresse …&kapitel=scannen&abschnitt=1 zeigt das Kapitel vorgewählt an seinem Anfang — kein Selbststart, auch kein versuchter (den verweigert der Browser mit einer Fehlermeldung)",
+        da1 && a1.modus && a1.paused && Math.abs(a1.t - 10) < 0.05 && a1.art !== "fehler", JSON.stringify({ da1, modus: a1.modus, paused: a1.paused, t: a1.t, art: a1.art, meldung: a1.meldung }));
       ok("ABSCHNITT: oben steht der Titel des Kapitels, klein darüber der Titel des Videos; der Fenstertitel nennt beide", a1.h1 === "Scannen" && a1.film === "Probe Kapitel" && a1.fenster === "Scannen · Probe Kapitel · family-projekt.de", JSON.stringify([a1.h1, a1.film, a1.fenster]));
       ok("ABSCHNITT: der Regler reicht nur über das Kapitel (10 s bis 0,9 s vor dem nächsten), die Uhr zählt im Kapitel, die Marken treten zurück",
         a1.min === 10 && Math.abs(a1.max - BIS) < 0.001 && a1.wert === 10 && a1.uhr === "0:00 / 0:07" && !a1.marken, JSON.stringify([a1.min, a1.max, a1.wert, a1.uhr, a1.marken]));
