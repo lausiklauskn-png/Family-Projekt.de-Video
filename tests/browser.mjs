@@ -1690,6 +1690,13 @@ try {
       ok("ABSCHNITT: ist der Modus aus, springt ein Tipp auf ein Kapitel wie immer — und es hält am Kapitelende NICHT", g2 && g3 && !a10.modus && a10.such === "?id=probe-kapitel&kapitel=scannen", JSON.stringify({ g2, g3, modus: a10.modus, such: a10.such, t: a10.t }));
 
       /* ── das letzte Kapitel: das Ende ist das Ende des Films ── */
+      await ap.goto(s2.url + "abspielen.html?id=probe-kapitel&kapitel=beides&abschnitt=1", { waitUntil: "load" });
+      await bereitBei(ap, 50);
+      await ap.focus("#ab-weiter");
+      await ap.keyboard.press("Enter");
+      const w2 = await laeuftIn(ap, 56, 58.5), b0 = await abLage(ap);
+      ok("ABSCHNITT: führt „Weiter“ ins letzte Kapitel, geht der Fokus auf „Nochmal“ — der Knopf „Weiter“ ist dann weg", w2 && b0.modus && b0.knoepfe === "nochmal* ganz" && b0.fokus === "ab-nochmal" && b0.such === "?id=probe-kapitel&kapitel=einstellungen&abschnitt=1",
+        JSON.stringify({ w2, modus: b0.modus, knoepfe: b0.knoepfe, fokus: b0.fokus, such: b0.such }));
       await ap.goto(s2.url + "abspielen.html?id=probe-kapitel&kapitel=einstellungen&abschnitt=1", { waitUntil: "load" });
       const da2 = await bereitBei(ap, 56), b1 = await abLage(ap);
       ok("ABSCHNITT: das letzte Kapitel reicht bis zum Ende des Films; „Weiter“ fehlt, „Nochmal“ ist der nächste Schritt", da2 && b1.modus && b1.min === 56 && Math.abs(b1.max - b1.d) < 0.001 && b1.knoepfe === "nochmal* ganz", JSON.stringify({ da2, min: b1.min, max: b1.max, d: b1.d, knoepfe: b1.knoepfe }));

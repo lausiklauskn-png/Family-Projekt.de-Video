@@ -474,7 +474,8 @@
     else vid.pause();
   });
   if (abNochmal) abNochmal.addEventListener("click", () => { if (abschnitt >= 0) abNochmalTun(); });
-  if (abWeiter) abWeiter.addEventListener("click", () => { if (abschnitt >= 0) abschnittAn(abschnitt + 1, true); });
+  /* Führt „Weiter“ ins letzte Kapitel, ist der Knopf danach weg — der Fokus geht auf „Nochmal“, statt verloren zu gehen. */
+  if (abWeiter) abWeiter.addEventListener("click", () => { if (abschnitt < 0) return; abschnittAn(abschnitt + 1, true); if (abWeiter.hidden) abNochmal.focus(); });
   /* „Ganzes Video“: der Modus ist aus, und es läuft ab hier weiter — über das Ende des Kapitels hinaus. */
   if (abGanz) abGanz.addEventListener("click", () => { if (abschnitt < 0) return; abschnittAus(); spielen.focus(); spiele(); });
   /* Stopp vergisst auch eine gemerkte Stelle, die Punkte gehen sofort weg, und die Adresse zeigt wieder auf den Anfang. */
