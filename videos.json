@@ -2,6 +2,126 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "workflow-pdf-pro-erklaervideo-entwurf-480p",
+      "titel": "Workflow PDF Pro · Erklärvideo (Entwurf 2027, 480p)",
+      "beschreibung": "Kleine Fassung für langsames Netz: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Dokumente. Noch nicht freigegeben.",
+      "dateiname": "workflow-pdf-pro-erklaervideo-entwurf-480p.mp4",
+      "groesse": 18540827,
+      "sha256": "db5825c0b61c5b003ba8ec9b381a5eef3e95404812c9e4fff1eaa76d1bb96d4d",
+      "vorschau": "videos/workflow-pdf-pro-erklaervideo-entwurf-480p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 854,
+      "hoehe": 480,
+      "dauer": 540.282,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 168782,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T15:05:00.819Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "ee1e9097e82582ab51f07f1b7497d82eaf4bb767d13b14292f7581ab0cd3f757"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "268f71817634a4b0a611bd6fbc40d62f818c46edf111fb6a480dfbf8bdd4a8ac"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "c16238173587b75e46ec9676ff67ff8ca6a832f5d7a0e52720f5fef9193e7f05"
+        },
+        {
+          "groesse": 4540827,
+          "sha256": "1e110fe4581177fa627df60d59f7132870d2152580f43f33854a20e4736c9f08"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.6,
+          "titel": "Überblick"
+        },
+        {
+          "id": "bibliothek",
+          "t": 34.4,
+          "titel": "Bibliothek"
+        },
+        {
+          "id": "scannen",
+          "t": 86.6,
+          "titel": "Scannen"
+        },
+        {
+          "id": "lesen",
+          "t": 137.3,
+          "titel": "Lesen"
+        },
+        {
+          "id": "pruefen",
+          "t": 173.1,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "markieren",
+          "t": 199.1,
+          "titel": "Markieren"
+        },
+        {
+          "id": "text-aendern",
+          "t": 223.5,
+          "titel": "Text ändern"
+        },
+        {
+          "id": "ausfuellen",
+          "t": 244.6,
+          "titel": "Ausfüllen"
+        },
+        {
+          "id": "seiten",
+          "t": 325.4,
+          "titel": "Seiten"
+        },
+        {
+          "id": "stapel-pruefen",
+          "t": 357.3,
+          "titel": "Stapel prüfen"
+        },
+        {
+          "id": "uebersetzen",
+          "t": 389.4,
+          "titel": "Übersetzen"
+        },
+        {
+          "id": "copilot",
+          "t": 464.3,
+          "titel": "Copilot"
+        },
+        {
+          "id": "tresor",
+          "t": 494.2,
+          "titel": "Tresor"
+        },
+        {
+          "id": "noch-mehr",
+          "t": 518.4,
+          "titel": "Noch mehr"
+        },
+        {
+          "id": "schluss",
+          "t": 535.1,
+          "titel": "Schluss"
+        }
+      ]
+    },
+    {
       "id": "workflow-pdf-pro-erklaervideo-entwurf",
       "titel": "Workflow PDF Pro · Erklärvideo (Entwurf 2027, 720p)",
       "beschreibung": "Entwurf zum Ansehen: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Dokumente. Noch nicht freigegeben.",
@@ -1279,126 +1399,6 @@
         {
           "groesse": 9312765,
           "sha256": "725bf6f0ade58c266c9f1a2c3ec3e61a6e79196a43e5a997f3fd545266679a5f"
-        }
-      ],
-      "kapitel": [
-        {
-          "id": "titel",
-          "t": 0,
-          "titel": "Titel"
-        },
-        {
-          "id": "ueberblick",
-          "t": 4.6,
-          "titel": "Überblick"
-        },
-        {
-          "id": "bibliothek",
-          "t": 34.4,
-          "titel": "Bibliothek"
-        },
-        {
-          "id": "scannen",
-          "t": 86.6,
-          "titel": "Scannen"
-        },
-        {
-          "id": "lesen",
-          "t": 137.3,
-          "titel": "Lesen"
-        },
-        {
-          "id": "pruefen",
-          "t": 173.1,
-          "titel": "Prüfen"
-        },
-        {
-          "id": "markieren",
-          "t": 199.1,
-          "titel": "Markieren"
-        },
-        {
-          "id": "text-aendern",
-          "t": 223.5,
-          "titel": "Text ändern"
-        },
-        {
-          "id": "ausfuellen",
-          "t": 244.6,
-          "titel": "Ausfüllen"
-        },
-        {
-          "id": "seiten",
-          "t": 325.4,
-          "titel": "Seiten"
-        },
-        {
-          "id": "stapel-pruefen",
-          "t": 357.3,
-          "titel": "Stapel prüfen"
-        },
-        {
-          "id": "uebersetzen",
-          "t": 389.4,
-          "titel": "Übersetzen"
-        },
-        {
-          "id": "copilot",
-          "t": 464.3,
-          "titel": "Copilot"
-        },
-        {
-          "id": "tresor",
-          "t": 494.2,
-          "titel": "Tresor"
-        },
-        {
-          "id": "noch-mehr",
-          "t": 518.4,
-          "titel": "Noch mehr"
-        },
-        {
-          "id": "schluss",
-          "t": 535.1,
-          "titel": "Schluss"
-        }
-      ]
-    },
-    {
-      "id": "workflow-pdf-pro-erklaervideo-entwurf-480p",
-      "titel": "Workflow PDF Pro · Erklärvideo (Entwurf 2027, 480p)",
-      "beschreibung": "Kleine Fassung für langsames Netz: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Dokumente. Noch nicht freigegeben.",
-      "dateiname": "workflow-pdf-pro-erklaervideo-entwurf-480p.mp4",
-      "groesse": 18453799,
-      "sha256": "a8bbeed68eb43f094cdb84db025b8f3fdc12026ca89c9d43c85380e14f0a83cb",
-      "vorschau": "videos/workflow-pdf-pro-erklaervideo-entwurf-480p/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 854,
-      "hoehe": 480,
-      "dauer": 540.282,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 168774,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T13:01:15.569Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "cfb284d39b3f6ea6ed1e5a848afedbb69b851c38200078250222c7f09974f08c"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "ab9cafd82886166e72a26956e0cec6ba9a2a304251ed404ace25bbb3a9aa06b4"
-        },
-        {
-          "groesse": 8000000,
-          "sha256": "571d0c09487a7c5d17ad253b717924a29b74db121537bb5492ea92928bc34a11"
-        },
-        {
-          "groesse": 4453799,
-          "sha256": "fdea535a4779c1cce069a77be486fa91ba9110e7ad49a527c9ffae6de04161cf"
         }
       ],
       "kapitel": [
