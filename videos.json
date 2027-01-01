@@ -2,6 +2,36 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "workflow-pdf-pro-kurz-entwurf-480p",
+      "titel": "Workflow PDF Pro · Kurz erklärt (Entwurf 2027, 480p)",
+      "beschreibung": "Kleine Fassung für langsames Netz: Workflow PDF Pro in anderthalb Minuten: die sieben Punkte und je ein Ausschnitt. Das ganze Handbuch dauert 9 Minuten. Nur erfundene Dokumente. Noch nicht freigegeben.",
+      "dateiname": "workflow-pdf-pro-kurz-entwurf-480p.mp4",
+      "groesse": 3417971,
+      "sha256": "4ff5f1613c5fb74555893d7b9a85bf7f33a85ccba4230c72180025d0edc0d0f3",
+      "vorschau": "videos/workflow-pdf-pro-kurz-entwurf-480p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 854,
+      "hoehe": 480,
+      "dauer": 87.887,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 206652,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T13:01:51.488Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "fc4bf6b7ae7d7d0834bc357d7efc734e28237a11fd4cd4600d0bbfff02f0127c"
+        },
+        {
+          "groesse": 1417971,
+          "sha256": "05e40ed575d188229cbe377daaecef4d6bcf86a0719a20cadfc33448ef572435"
+        }
+      ]
+    },
+    {
       "id": "workflow-pdf-pro-kurz-entwurf",
       "titel": "Workflow PDF Pro · Kurz erklärt (Entwurf 2027, 720p)",
       "beschreibung": "Entwurf zum Ansehen: Workflow PDF Pro in anderthalb Minuten: die sieben Punkte und je ein Ausschnitt. Das ganze Handbuch dauert 9 Minuten. Nur erfundene Dokumente. Noch nicht freigegeben.",
