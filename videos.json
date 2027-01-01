@@ -2,6 +2,88 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "workflow-pdf-pro-kurz-entwurf",
+      "titel": "Workflow PDF Pro · Kurz erklärt (Entwurf 2027, 720p)",
+      "beschreibung": "Entwurf zum Ansehen: Workflow PDF Pro in anderthalb Minuten: die sieben Punkte und je ein Ausschnitt. Das ganze Handbuch dauert 9 Minuten. Nur erfundene Dokumente. Noch nicht freigegeben.",
+      "dateiname": "workflow-pdf-pro-kurz-entwurf-720p.mp4",
+      "groesse": 5798864,
+      "sha256": "6f085385f0235ec809d563047c6c0882d530546c233a1b7c4d93d74e8456433e",
+      "vorschau": "videos/workflow-pdf-pro-kurz-entwurf/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1280,
+      "hoehe": 720,
+      "dauer": 87.887,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 390695,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T15:05:25.614Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "343dfd27cf1b00d951d868c28bbebd931e8795ac4732ec4162fd0befeaa4586e"
+        },
+        {
+          "groesse": 3798864,
+          "sha256": "b359e364b590f9845fa84a35f4531a07104c39292a7cc4d6746f63e6ce16f294"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.6,
+          "titel": "Überblick"
+        },
+        {
+          "id": "scannen",
+          "t": 34.7,
+          "titel": "Scannen"
+        },
+        {
+          "id": "durchsuchen",
+          "t": 41.3,
+          "titel": "Durchsuchen"
+        },
+        {
+          "id": "bearbeiten",
+          "t": 47.4,
+          "titel": "Bearbeiten"
+        },
+        {
+          "id": "ausfuellen",
+          "t": 54.2,
+          "titel": "Ausfüllen"
+        },
+        {
+          "id": "uebersetzen",
+          "t": 62.5,
+          "titel": "Übersetzen"
+        },
+        {
+          "id": "pruefen",
+          "t": 69.1,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "sichern",
+          "t": 76.4,
+          "titel": "Sichern"
+        },
+        {
+          "id": "schluss",
+          "t": 81.8,
+          "titel": "Schluss"
+        }
+      ]
+    },
+    {
       "id": "workflow-pdf-pro-erklaervideo-entwurf-1080p",
       "titel": "Workflow PDF Pro · Erklärvideo (Entwurf 2027, 1080p)",
       "beschreibung": "Große Fassung: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Dokumente. Noch nicht freigegeben.",
@@ -1347,88 +1429,6 @@
         {
           "groesse": 1417971,
           "sha256": "05e40ed575d188229cbe377daaecef4d6bcf86a0719a20cadfc33448ef572435"
-        }
-      ],
-      "kapitel": [
-        {
-          "id": "titel",
-          "t": 0,
-          "titel": "Titel"
-        },
-        {
-          "id": "ueberblick",
-          "t": 4.6,
-          "titel": "Überblick"
-        },
-        {
-          "id": "scannen",
-          "t": 34.7,
-          "titel": "Scannen"
-        },
-        {
-          "id": "durchsuchen",
-          "t": 41.3,
-          "titel": "Durchsuchen"
-        },
-        {
-          "id": "bearbeiten",
-          "t": 47.4,
-          "titel": "Bearbeiten"
-        },
-        {
-          "id": "ausfuellen",
-          "t": 54.2,
-          "titel": "Ausfüllen"
-        },
-        {
-          "id": "uebersetzen",
-          "t": 62.5,
-          "titel": "Übersetzen"
-        },
-        {
-          "id": "pruefen",
-          "t": 69.1,
-          "titel": "Prüfen"
-        },
-        {
-          "id": "sichern",
-          "t": 76.4,
-          "titel": "Sichern"
-        },
-        {
-          "id": "schluss",
-          "t": 81.8,
-          "titel": "Schluss"
-        }
-      ]
-    },
-    {
-      "id": "workflow-pdf-pro-kurz-entwurf",
-      "titel": "Workflow PDF Pro · Kurz erklärt (Entwurf 2027, 720p)",
-      "beschreibung": "Entwurf zum Ansehen: Workflow PDF Pro in anderthalb Minuten: die sieben Punkte und je ein Ausschnitt. Das ganze Handbuch dauert 9 Minuten. Nur erfundene Dokumente. Noch nicht freigegeben.",
-      "dateiname": "workflow-pdf-pro-kurz-entwurf-720p.mp4",
-      "groesse": 5832631,
-      "sha256": "51a55e69614d113b042356fb3cc38cc757e6b27a37fa84fba6c57198837e8114",
-      "vorschau": "videos/workflow-pdf-pro-kurz-entwurf/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 1280,
-      "hoehe": 720,
-      "dauer": 87.887,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 392623,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T13:01:48.291Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "4c28e11fc9fbe921823d35d908180ef30b43f082ea6d6e714a41a02e5342b8c3"
-        },
-        {
-          "groesse": 3832631,
-          "sha256": "a7dd453f1a6f75ad27b253b0762c7f0e98db2343eedff40361507f66fe37ca74"
         }
       ],
       "kapitel": [
