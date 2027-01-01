@@ -2,6 +2,88 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "workflow-pdf-pro-kurz",
+      "titel": "Workflow PDF Pro · Kurz erklärt",
+      "beschreibung": "Workflow PDF Pro in anderthalb Minuten: die sieben Punkte und je ein Ausschnitt. Das ganze Handbuch dauert 9 Minuten. Nur erfundene Dokumente.",
+      "dateiname": "workflow-pdf-pro-kurz-720p.mp4",
+      "groesse": 5776923,
+      "sha256": "76e3a26e6fe300eed8c7b8da3f1a109cf268d44952fdbc19de3f0dac5bc95504",
+      "vorschau": "videos/workflow-pdf-pro-kurz/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1280,
+      "hoehe": 720,
+      "dauer": 85.635,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 402454,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T16:40:17.305Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "dc39b124f114a66e31dc8d1a1b826af20f68c1ec1e1d14d52a7e2298008061f4"
+        },
+        {
+          "groesse": 3776923,
+          "sha256": "ce8ba65b53e18c56d4eac1dafbe8ee5431f47e731150c214cc6f4ec7a8fa1db0"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.7,
+          "titel": "Überblick"
+        },
+        {
+          "id": "scannen",
+          "t": 35,
+          "titel": "Scannen"
+        },
+        {
+          "id": "durchsuchen",
+          "t": 41.6,
+          "titel": "Durchsuchen"
+        },
+        {
+          "id": "bearbeiten",
+          "t": 47.7,
+          "titel": "Bearbeiten"
+        },
+        {
+          "id": "ausfuellen",
+          "t": 54.5,
+          "titel": "Ausfüllen"
+        },
+        {
+          "id": "uebersetzen",
+          "t": 62.8,
+          "titel": "Übersetzen"
+        },
+        {
+          "id": "pruefen",
+          "t": 68.5,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "sichern",
+          "t": 75.8,
+          "titel": "Sichern"
+        },
+        {
+          "id": "schluss",
+          "t": 79.6,
+          "titel": "Schluss"
+        }
+      ]
+    },
+    {
       "id": "workflow-pdf-pro-erklaervideo-480p",
       "titel": "Workflow PDF Pro · Erklärvideo · 480p",
       "beschreibung": "Workflow PDF Pro Schritt für Schritt: scannen, durchsuchen, bearbeiten, ausfüllen, übersetzen, prüfen, sichern. Mit Kapiteln zum Anspringen. Die App im Stand 1.0.42, nur erfundene Dokumente.",
