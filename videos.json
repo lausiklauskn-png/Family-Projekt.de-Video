@@ -2,6 +2,273 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "familienakte-erklaervideo-entwurf-480p",
+      "titel": "Familienakte · Erklärvideo (Entwurf 2027, 480p)",
+      "beschreibung": "Kleine Fassung für langsames Netz: die App im Stand 2.28.161 mit der Beispielfamilie, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "familienakte-erklaervideo-entwurf-480p.mp4",
+      "groesse": 9157103,
+      "sha256": "b960b3552eda58e4dc2dd9753ed45d0506ce221cc4c3ba2afe414204f1fbccc1",
+      "vorschau": "videos/familienakte-erklaervideo-entwurf-480p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 854,
+      "hoehe": 480,
+      "dauer": 306.939,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 149745,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T15:44:14.319Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "c10418cc25b13d40a66c27dcd296a95c358cb08d7332fd97f6a35d19e11a268c"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "107219407ce5e08c82674ae36b308046a7a64dd46d0961b8f0c67b9ca899b158"
+        },
+        {
+          "groesse": 3157103,
+          "sha256": "ea11f996b3d7843f8168578640854d4cb417dcaec2dab31b5564f3b4cb3289ef"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.6,
+          "titel": "Überblick"
+        },
+        {
+          "id": "familie",
+          "t": 21.1,
+          "titel": "Familie"
+        },
+        {
+          "id": "personen",
+          "t": 46.3,
+          "titel": "Personen"
+        },
+        {
+          "id": "ablegen",
+          "t": 77.5,
+          "titel": "Ablegen"
+        },
+        {
+          "id": "zusammenhang",
+          "t": 121,
+          "titel": "Zusammenhang"
+        },
+        {
+          "id": "lebensbereiche",
+          "t": 152.1,
+          "titel": "Lebensbereiche"
+        },
+        {
+          "id": "kalender",
+          "t": 180.5,
+          "titel": "Kalender"
+        },
+        {
+          "id": "sicher",
+          "t": 240.5,
+          "titel": "Sicher"
+        },
+        {
+          "id": "schluss",
+          "t": 301.9,
+          "titel": "Schluss"
+        }
+      ],
+      "stufe": "480p",
+      "fassungVon": "familienakte-erklaervideo-entwurf"
+    },
+    {
+      "id": "familienakte-erklaervideo-entwurf-1080p",
+      "titel": "Familienakte · Erklärvideo (Entwurf 2027, 1080p)",
+      "beschreibung": "Große Fassung: die App im Stand 2.28.161 mit der Beispielfamilie, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "familienakte-erklaervideo-entwurf-1080p.mp4",
+      "groesse": 20338568,
+      "sha256": "a26eb0c96364b03b003ae5b9151858f89ff729779b683ab7c61af714210abc0f",
+      "vorschau": "videos/familienakte-erklaervideo-entwurf-1080p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1920,
+      "hoehe": 1080,
+      "dauer": 306.939,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 408373,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T15:44:14.075Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "f3f0082408fcfa48183be67d79e808632482733c6a4880f6ddec1d44e1947be5"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "7639b197968942468e988cf16f65cdf3a9bff6ed0bcc8273fa014cccb58ead7e"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "006a6dad0a29dc337f3f29f5b1fd26b43d5db5cf8c4bfce790bada5be4d27d30"
+        },
+        {
+          "groesse": 6338568,
+          "sha256": "03fd4093d86d138d1035f176ad172e675c0ace7b43defb7567ec659ffb271677"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.6,
+          "titel": "Überblick"
+        },
+        {
+          "id": "familie",
+          "t": 21.1,
+          "titel": "Familie"
+        },
+        {
+          "id": "personen",
+          "t": 46.3,
+          "titel": "Personen"
+        },
+        {
+          "id": "ablegen",
+          "t": 77.5,
+          "titel": "Ablegen"
+        },
+        {
+          "id": "zusammenhang",
+          "t": 121,
+          "titel": "Zusammenhang"
+        },
+        {
+          "id": "lebensbereiche",
+          "t": 152.1,
+          "titel": "Lebensbereiche"
+        },
+        {
+          "id": "kalender",
+          "t": 180.5,
+          "titel": "Kalender"
+        },
+        {
+          "id": "sicher",
+          "t": 240.5,
+          "titel": "Sicher"
+        },
+        {
+          "id": "schluss",
+          "t": 301.9,
+          "titel": "Schluss"
+        }
+      ],
+      "stufe": "1080p",
+      "fassungVon": "familienakte-erklaervideo-entwurf"
+    },
+    {
+      "id": "familienakte-erklaervideo-entwurf",
+      "titel": "Familienakte · Erklärvideo (Entwurf 2027, 720p)",
+      "beschreibung": "Entwurf zum Ansehen: die App im Stand 2.28.161 mit der Beispielfamilie, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "familienakte-erklaervideo-entwurf-720p.mp4",
+      "groesse": 13756044,
+      "sha256": "a4a24ddd85f36cef595d6c61d37ad6c94296af67560248886f076e49a4593bf5",
+      "vorschau": "videos/familienakte-erklaervideo-entwurf/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1280,
+      "hoehe": 720,
+      "dauer": 306.939,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 253139,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T15:44:13.642Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "11a4e540ec2e9577550407fb24229e6d21e78dc4e733424722ac399c5a8600f5"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "b9ae2c0766f7c0462491f40d221d86925345274a25ca6a1916eb93d29b7953bc"
+        },
+        {
+          "groesse": 7756044,
+          "sha256": "346645bf6fa307f9e8cee18360116c58fe0c74e7da643304c6210dd2f650fd48"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.6,
+          "titel": "Überblick"
+        },
+        {
+          "id": "familie",
+          "t": 21.1,
+          "titel": "Familie"
+        },
+        {
+          "id": "personen",
+          "t": 46.3,
+          "titel": "Personen"
+        },
+        {
+          "id": "ablegen",
+          "t": 77.5,
+          "titel": "Ablegen"
+        },
+        {
+          "id": "zusammenhang",
+          "t": 121,
+          "titel": "Zusammenhang"
+        },
+        {
+          "id": "lebensbereiche",
+          "t": 152.1,
+          "titel": "Lebensbereiche"
+        },
+        {
+          "id": "kalender",
+          "t": 180.5,
+          "titel": "Kalender"
+        },
+        {
+          "id": "sicher",
+          "t": 240.5,
+          "titel": "Sicher"
+        },
+        {
+          "id": "schluss",
+          "t": 301.9,
+          "titel": "Schluss"
+        }
+      ],
+      "stufe": "720p"
+    },
+    {
       "id": "werbevideo-2027-fassung2-480p",
       "titel": "family-projekt.de · Werbevideo 2027 · Fassung 2 · 480p",
       "beschreibung": "Dieselbe Fassung in 480p (3:07): klein, für langsames Netz. Entwurf, noch nicht freigegeben. Die Hinweise zu Mikrofon, Beispiel-Daten und Zahlen stehen bei der Full-HD-Fassung.",
@@ -707,273 +974,6 @@
         {
           "id": "schluss",
           "t": 535.1,
-          "titel": "Schluss"
-        }
-      ],
-      "stufe": "720p"
-    },
-    {
-      "id": "familienakte-erklaervideo-entwurf-1080p",
-      "titel": "Familienakte · Erklärvideo (Entwurf 2027, 1080p)",
-      "beschreibung": "Große Fassung: die App im Stand 2.28.161 mit der Beispielfamilie, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
-      "dateiname": "familienakte-erklaervideo-entwurf-1080p.mp4",
-      "groesse": 20487998,
-      "sha256": "bbd566b0fb5af13d6d15c5dc0f7db4dd9718308152b5f4d8d65cdd840782a9f5",
-      "vorschau": "videos/familienakte-erklaervideo-entwurf-1080p/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 1920,
-      "hoehe": 1080,
-      "dauer": 306.939,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 408373,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T15:01:39.120Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "5aa426da0d68ae8cda46ab94433a8837ccc789a80b3d535061a6503f6deac710"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "5173e58e4e388fa1d3944db846e60b8508b9d4409e85db7ea881afd718ff9f17"
-        },
-        {
-          "groesse": 8000000,
-          "sha256": "e7d91ec5522598d5242993269bae4252243619cf15704d1cb4b1ef53aa99d5c6"
-        },
-        {
-          "groesse": 6487998,
-          "sha256": "a63d9d77817621377f04f53aa266ca7e32664b43ea809a739920ef12839a5ac1"
-        }
-      ],
-      "kapitel": [
-        {
-          "id": "titel",
-          "t": 0,
-          "titel": "Titel"
-        },
-        {
-          "id": "ueberblick",
-          "t": 4.6,
-          "titel": "Überblick"
-        },
-        {
-          "id": "familie",
-          "t": 21.1,
-          "titel": "Familie"
-        },
-        {
-          "id": "personen",
-          "t": 46.3,
-          "titel": "Personen"
-        },
-        {
-          "id": "ablegen",
-          "t": 77.5,
-          "titel": "Ablegen"
-        },
-        {
-          "id": "zusammenhang",
-          "t": 121,
-          "titel": "Zusammenhang"
-        },
-        {
-          "id": "lebensbereiche",
-          "t": 152.1,
-          "titel": "Lebensbereiche"
-        },
-        {
-          "id": "kalender",
-          "t": 180.5,
-          "titel": "Kalender"
-        },
-        {
-          "id": "sicher",
-          "t": 240.5,
-          "titel": "Sicher"
-        },
-        {
-          "id": "schluss",
-          "t": 301.9,
-          "titel": "Schluss"
-        }
-      ],
-      "stufe": "1080p",
-      "fassungVon": "familienakte-erklaervideo-entwurf"
-    },
-    {
-      "id": "familienakte-erklaervideo-entwurf-480p",
-      "titel": "Familienakte · Erklärvideo (Entwurf 2027, 480p)",
-      "beschreibung": "Kleine Fassung für langsames Netz: die App im Stand 2.28.161 mit der Beispielfamilie, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
-      "dateiname": "familienakte-erklaervideo-entwurf-480p.mp4",
-      "groesse": 9158129,
-      "sha256": "ae111f9772f9ea15129817f76c268c74fef627b0fcf8322ff4b4791d826028cf",
-      "vorschau": "videos/familienakte-erklaervideo-entwurf-480p/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 854,
-      "hoehe": 480,
-      "dauer": 306.939,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 149745,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T15:01:38.365Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "d45ab9a1610bb0aeaf9f1a1abb1484ee20828b5e9684a8b258cce0bdffd8d325"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "d35073cb2eb01192cbc2507bced86d36e97fc7dee2ddeb16543bd7654c0cb146"
-        },
-        {
-          "groesse": 3158129,
-          "sha256": "2e4650b4aa6491f17707ef68757012a4c019c1e377b473e6a284c4b074a655a1"
-        }
-      ],
-      "kapitel": [
-        {
-          "id": "titel",
-          "t": 0,
-          "titel": "Titel"
-        },
-        {
-          "id": "ueberblick",
-          "t": 4.6,
-          "titel": "Überblick"
-        },
-        {
-          "id": "familie",
-          "t": 21.1,
-          "titel": "Familie"
-        },
-        {
-          "id": "personen",
-          "t": 46.3,
-          "titel": "Personen"
-        },
-        {
-          "id": "ablegen",
-          "t": 77.5,
-          "titel": "Ablegen"
-        },
-        {
-          "id": "zusammenhang",
-          "t": 121,
-          "titel": "Zusammenhang"
-        },
-        {
-          "id": "lebensbereiche",
-          "t": 152.1,
-          "titel": "Lebensbereiche"
-        },
-        {
-          "id": "kalender",
-          "t": 180.5,
-          "titel": "Kalender"
-        },
-        {
-          "id": "sicher",
-          "t": 240.5,
-          "titel": "Sicher"
-        },
-        {
-          "id": "schluss",
-          "t": 301.9,
-          "titel": "Schluss"
-        }
-      ],
-      "stufe": "480p",
-      "fassungVon": "familienakte-erklaervideo-entwurf"
-    },
-    {
-      "id": "familienakte-erklaervideo-entwurf",
-      "titel": "Familienakte · Erklärvideo (Entwurf 2027, 720p)",
-      "beschreibung": "Entwurf zum Ansehen: die App im Stand 2.28.161 mit der Beispielfamilie, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
-      "dateiname": "familienakte-erklaervideo-entwurf-720p.mp4",
-      "groesse": 13769424,
-      "sha256": "95144949f51fd947ac01b37aa80fe28b4875c37fa3a0a36591ce058d1c326951",
-      "vorschau": "videos/familienakte-erklaervideo-entwurf/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 1280,
-      "hoehe": 720,
-      "dauer": 306.939,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 253139,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T15:01:37.636Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "96141d1bb9b6d2c49d93c8b6c05f504a6cd5e01d6b4f41416a1dd62bfbb7cd8c"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "74b8028d246f9cb21e669f39d899da89cf0826be71b467208944c471ec7e3a4c"
-        },
-        {
-          "groesse": 7769424,
-          "sha256": "306f79be8baf5fead7f4a2e904cf9c5e991b82fe1ca37fcca958758a40f71dd8"
-        }
-      ],
-      "kapitel": [
-        {
-          "id": "titel",
-          "t": 0,
-          "titel": "Titel"
-        },
-        {
-          "id": "ueberblick",
-          "t": 4.6,
-          "titel": "Überblick"
-        },
-        {
-          "id": "familie",
-          "t": 21.1,
-          "titel": "Familie"
-        },
-        {
-          "id": "personen",
-          "t": 46.3,
-          "titel": "Personen"
-        },
-        {
-          "id": "ablegen",
-          "t": 77.5,
-          "titel": "Ablegen"
-        },
-        {
-          "id": "zusammenhang",
-          "t": 121,
-          "titel": "Zusammenhang"
-        },
-        {
-          "id": "lebensbereiche",
-          "t": 152.1,
-          "titel": "Lebensbereiche"
-        },
-        {
-          "id": "kalender",
-          "t": 180.5,
-          "titel": "Kalender"
-        },
-        {
-          "id": "sicher",
-          "t": 240.5,
-          "titel": "Sicher"
-        },
-        {
-          "id": "schluss",
-          "t": 301.9,
           "titel": "Schluss"
         }
       ],
