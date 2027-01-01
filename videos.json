@@ -2,6 +2,44 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "workflow-pdf-pro-erklaervideo-entwurf",
+      "titel": "Workflow PDF Pro · Erklärvideo (Entwurf 2027, 720p)",
+      "beschreibung": "Entwurf zum Ansehen: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger. Nur erfundene Dokumente. Noch nicht freigegeben.",
+      "dateiname": "workflow-pdf-pro-erklaervideo-entwurf-720p.mp4",
+      "groesse": 17335111,
+      "sha256": "da6eb91ccd67bc09900f8bd531a6dfe6f08db992e5513e13d7ece4ec5eddf1c9",
+      "vorschau": "videos/workflow-pdf-pro-erklaervideo-entwurf/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1280,
+      "hoehe": 720,
+      "dauer": 344.63,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 263990,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T11:01:48.727Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "897c25e8848168f907e5451ff362d544685a0bc749a85384b51604573d257979"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "46b85b905f0ff35406f866828837fbe28f9edb7f9b93f55a7047c2788cbb04cd"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "5fdb3ebe60c57d8499fb5107385881e5eda398baf37ce6f58606987a36e4e623"
+        },
+        {
+          "groesse": 3335111,
+          "sha256": "15ad202af3c0f14140365b4caec96988366346b1e81b89e117d9a336c4f139a7"
+        }
+      ]
+    },
+    {
       "id": "workflow-pdf-pro-erklaervideo-entwurf-480p",
       "titel": "Workflow PDF Pro · Erklärvideo (Entwurf 2027, 480p)",
       "beschreibung": "Entwurf zum Ansehen: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger. Nur erfundene Dokumente. Noch nicht freigegeben.",
@@ -70,44 +108,6 @@
         {
           "groesse": 9662177,
           "sha256": "84aac2ea28beb7132f4d4b0721583ce66f2e4dda5fdc7fcefded2839e94278b3"
-        }
-      ]
-    },
-    {
-      "id": "workflow-pdf-pro-erklaervideo-entwurf",
-      "titel": "Workflow PDF Pro · Erklärvideo (Entwurf 2027, 720p)",
-      "beschreibung": "Entwurf zum Ansehen: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger. Nur erfundene Dokumente. Noch nicht freigegeben.",
-      "dateiname": "workflow-pdf-pro-erklaervideo-entwurf-720p.mp4",
-      "groesse": 18734101,
-      "sha256": "a11bda30dd369395f52c10af74e776a82fe118a90ccc0aec9be3620fa678b6f0",
-      "vorschau": "videos/workflow-pdf-pro-erklaervideo-entwurf/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 1280,
-      "hoehe": 720,
-      "dauer": 343.91,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 294872,
-      "ton": "AAC",
-      "tonHz": 44100,
-      "tonKanaele": 1,
-      "aufgenommen": "2027-01-01T10:20:32.557Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "107f2521c1db2585a60f4617fe66c44ee093f7db1fa733715a1ea5759b4e10e1"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "eff6c05f7c2343c1066a6ca7d389dc5f25e7b742cbf8064c942c4abfc6788307"
-        },
-        {
-          "groesse": 8000000,
-          "sha256": "0a0b5fa43d0a192103c49515e81a80ad3567e1309c66a394eaa26b8ceb095988"
-        },
-        {
-          "groesse": 4734101,
-          "sha256": "c7224f21f4a74ea226e110f4cc11b075a097600c7882946218cd2c44a6eb6877"
         }
       ]
     },
