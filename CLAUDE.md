@@ -736,6 +736,9 @@ abspielen.html?id=<video-kennung>&kapitel=<kapitel-kennung>&abschnitt=1&rahmen=1
 - Cache `fp-videos-v19`, `stil.css?v=8`, `abspielen.js?v=10`.
 - Proben: `smoke` D4d · `browser` 2o (als eigene Seite bei 320 px; in einer Gastseite fremder Herkunft bei 400 × 320) · Gegenprobe `RAHMEN:` (5 Fälle).
 
+Gemessen 2027-01-01 auf `main` 6288f38: `smoke` **700 grün** (5 neue Zeilen) · `browser` **388 grün** (9 neue Zeilen) · Gegenprobe
+`RAHMEN:` (5 Fälle) und `VERSION2:`: **6 gefangen · 0 blind · 0 aus falschem Grund · 0 tote Anker** (208 Anker in 189 Fällen, 0 tot).
+
 ⚠ **Nicht gemessen:** ein gelungener Selbststart (der Test-Browser verweigert ihn ohne Tipp), eine echte App als Gastseite, Tablet,
 Firefox und Safari.
 
