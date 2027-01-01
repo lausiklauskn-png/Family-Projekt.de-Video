@@ -65,6 +65,19 @@
     return t;
   }
 
+  /* Umleitung einer alten Video-Kennung (HS-VIDEO 2027-01-01: „damit alte Links aus Apps und verschickten
+     Seiten nicht ins Leere laufen"). Die Zuordnung steht an EINER Stelle: videos.json → umleitungen { alt: neu },
+     geschrieben vom Werkzeug. Sie greift nur, wenn die gefragte Kennung NICHT mehr in der Liste steht und ihr
+     Ziel darin steht. Genau ein Schritt, keine Kette; beide Kennungen nach der bekannten Regel. Sonst null —
+     dann bleibt alles wie ohne Umleitung. Diese Funktion steht wortgleich in laden.js und abspielen.js. */
+  function umleitungZiel(liste, gefragt, kennt) {
+    var u = liste && liste.umleitungen;
+    if (typeof gefragt !== "string" || !KENNUNG.test(gefragt) || kennt(gefragt)) return null;
+    if (!u || typeof u !== "object" || Array.isArray(u) || !Object.prototype.hasOwnProperty.call(u, gefragt)) return null;
+    var ziel = u[gefragt];
+    return typeof ziel === "string" && KENNUNG.test(ziel) && ziel !== gefragt && kennt(ziel) ? ziel : null;
+  }
+
   /* ── Kapitel ──
      Dieselben zwei Grenzen und dieselbe Kennungs-Regel stehen in
      tools/video-aufnehmen.mjs; die Smoke-Probe vergleicht sie. Ganz oder gar nicht:
@@ -291,9 +304,10 @@
   ["playing", "canplay", "seeked"].forEach((n) => vid.addEventListener(n, () => {
     if (vid.seeking) return;
     zeigeWarte(false);
-    /* Eine rote Meldung bleibt. Eine Warnung (das gefragte Video gibt es nicht) bleibt, solange das Video nur bereitsteht:
-       wer über einen Link aus einer App kommt, soll sie lesen können — „Bereit.“ überschrieb sie nach einer Sekunde. */
-    if (meldung.dataset.art === "fehler" || (meldung.dataset.art === "warn" && vid.paused)) return;
+    /* Eine rote Meldung bleibt. Eine Warnung (das gefragte Video gibt es nicht) und der Hinweis auf die neue Fassung
+       bleiben, solange das Video nur bereitsteht: wer über einen Link aus einer App kommt, soll sie lesen können —
+       „Bereit.“ überschrieb sie nach einer Sekunde. */
+    if (meldung.dataset.art === "fehler" || ((meldung.dataset.art === "warn" || meldung.dataset.art === "gut") && vid.paused)) return;
     melde(vid.paused ? bereit() : "Läuft — es lädt beim Abspielen weiter.");
   }));
   vid.addEventListener("error", () => {
@@ -333,9 +347,19 @@
     }
     const videos = (liste && Array.isArray(liste.videos) ? liste.videos : []).filter((v) => v && KENNUNG.test(v.id || ""));
     const gefragt = new URLSearchParams(location.search).get("id");
-    const v = videos.filter((x) => x.id === gefragt)[0] || videos[0];
+    /* Eine alte Kennung führt zur neuen Fassung, wenn die Liste eine Umleitung dafür trägt (umleitungZiel). */
+    const ersetztDurch = umleitungZiel(liste, gefragt, (id) => videos.some((x) => x.id === id));
+    const v = videos.filter((x) => x.id === (ersetztDurch || gefragt))[0] || videos[0];
     if (!v) { melde("Es ist kein Video eingetragen.", "warn"); return; }
-    if (gefragt && v.id !== gefragt) melde("Das gefragte Video gibt es nicht — gezeigt wird „" + (v.titel || v.id) + "“.", "warn");
+    if (ersetztDurch) {
+      melde("Dieses Video wurde durch eine neue Fassung ersetzt.", "gut");
+      /* Die Adresse zeigt danach auf die neue Fassung; kapitel und t bleiben stehen und gelten, soweit sie dort passen. */
+      if (window.history && history.replaceState) {
+        const u = new URL(location.href);
+        u.searchParams.set("id", v.id);
+        try { history.replaceState(history.state, "", u); } catch (e) { /* die Adresse bleibt, die neue Fassung steht trotzdem da */ }
+      }
+    } else if (gefragt && v.id !== gefragt) melde("Das gefragte Video gibt es nicht — gezeigt wird „" + (v.titel || v.id) + "“.", "warn");
     if (v.titel) { $("ab-titel").textContent = v.titel; document.title = v.titel + " · family-projekt.de"; }
     if (v.beschreibung) $("ab-beschreibung").textContent = v.beschreibung;
     laden.href = mit(LADEN, v.id);
@@ -353,7 +377,7 @@
     spieler.hidden = false;
     kapitelBauen(v);
     /* Sprungadresse: die Stelle ist vorgewählt (kein Selbststart). Das gefragte Video muss es sein. */
-    const stelle = !gefragt || v.id === gefragt ? startStelle(new URLSearchParams(location.search)) : 0;
+    const stelle = !gefragt || v.id === gefragt || ersetztDurch ? startStelle(new URLSearchParams(location.search)) : 0;
     const laut = typeof v.dauer === "number" && v.dauer > 0 ? v.dauer : Infinity;
     if (stelle > 0 && stelle < laut) wunsch = stelle;
     if (!meldung.dataset.art) melde("Bereit. Es lädt beim Abspielen, Teil für Teil, jeder mit Prüfsumme.");

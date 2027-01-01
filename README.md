@@ -56,6 +56,7 @@ node tools/video-aufnehmen.mjs <datei.mp4> --id <kennung> --titel "<Titel>" \
      [--vorschau <bild.jpg> | --vorschau-bei <sekunden>] [--kapitel <kapitel.json>]
 node tools/video-aufnehmen.mjs <datei.mp4> --id <kennung> --titel "…" --ersetzen
 node tools/video-aufnehmen.mjs --kapitel-nachtragen <kennung> <kapitel.json>
+node tools/video-aufnehmen.mjs --umleitung <alte-kennung> <neue-kennung>
 node tools/video-aufnehmen.mjs --entfernen <kennung>
 node tools/video-aufnehmen.mjs --liste
 ```
@@ -63,6 +64,10 @@ node tools/video-aufnehmen.mjs --liste
 Eine Kapitelliste ist eine JSON-Datei: `[ { "id": "scannen", "t": 29.5, "titel": "Scannen" }, … ]` — `id` klein mit
 Bindestrich und je Video eindeutig, `t` in Sekunden und aufsteigend, der Titel höchstens 32 Zeichen, höchstens 40 Kapitel.
 Das Werkzeug prüft die Liste, bevor es etwas schreibt.
+
+Mit `--umleitung` führen alte Links zur neuen Fassung, sobald das alte Video von der Seite geht:
+`abspielen.html?id=<alt>` und `index.html?laden=<alt>#video-<alt>` zeigen dann das neue Video und sagen
+„Dieses Video wurde durch eine neue Fassung ersetzt.“
 
 Das Werkzeug zerlegt, rechnet die Prüfsummen, misst Bild, Länge und Ton, legt ein
 Vorschaubild ab und trägt das Video in `videos.json` ein (das neueste oben).

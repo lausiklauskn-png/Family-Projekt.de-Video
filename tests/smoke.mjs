@@ -364,6 +364,60 @@ const imAb = [...abHtml.matchAll(/(?:href|src)="([^"#]+\?v=\d+)"/g)].map((m) => 
 const abFehlt = imAb.filter((u) => !schaleListe.includes(u));
 ok("abspielen.html: jede ?v=-Adresse steht wortgleich im Vorrat (Stil, Skript, Symbole)", imAb.length >= 4 && !abFehlt.length, abFehlt.join(" ") || imAb.join(" "));
 
+kopf("D5 · Umleitung alter Video-Kennungen: eine Stelle, eine Regel");
+const umlLaden = seitenFunktion(ladenQuelle, "umleitungZiel"), umlAb = seitenFunktion(abQ, "umleitungZiel");
+ok("UMLEITUNG: Listenseite und Abspieler tragen dieselbe Funktion umleitungZiel — wortgleich", !!umlLaden && umlLaden === umlAb, (umlLaden || "").length + " ⟷ " + (umlAb || "").length);
+let umleitungZiel = null;
+try { umleitungZiel = vm.runInNewContext("var KENNUNG = " + kennungZeile + ";\n" + umlLaden + "\numleitungZiel;"); } catch (e) { /* unten als ROT gemeldet */ }
+ok("UMLEITUNG: umleitungZiel() lässt sich laden, umleitungPruefen() steht im Werkzeug", typeof umleitungZiel === "function" && typeof werkzeug.umleitungPruefen === "function");
+if (typeof umleitungZiel === "function" && typeof werkzeug.umleitungPruefen === "function") {
+  const da = ["neu-a", "noch-da", "kette-c"];
+  const kennt = (id) => da.includes(id);
+  const L = (u) => ({ videos: da.map((id) => ({ id })), umleitungen: u });
+  ok("UMLEITUNG: eine alte Kennung, die nicht mehr in der Liste steht, führt zu ihrem Ziel (sonst misst die Gegenrichtung nichts)", umleitungZiel(L({ "alt-weg": "neu-a" }), "alt-weg", kennt) === "neu-a");
+  const nie = [
+    ["die alte Kennung steht noch in der Liste", L({ "noch-da": "neu-a" }), "noch-da"],
+    ["das Ziel steht nicht in der Liste", L({ "alt-weg": "gibt-es-nicht" }), "alt-weg"],
+    ["eine Kette (a → b → c, b fehlt): kein zweiter Schritt", L({ "kette-a": "kette-b", "kette-b": "kette-c" }), "kette-a"],
+    ["für die Kennung steht keine Umleitung da", L({ "alt-weg": "neu-a" }), "ganz-anders"],
+    ["alt und neu sind gleich", L({ "alt-weg": "alt-weg" }), "alt-weg"],
+    ["das Ziel ist keine gültige Kennung (fremde Adresse)", L({ "alt-weg": "https://fremd.example/x" }), "alt-weg"],
+    ["das Ziel ist kein Text", L({ "alt-weg": { id: "neu-a" } }), "alt-weg"],
+    ["die gefragte Kennung ist ungültig", L({ "Alt-Weg": "neu-a" }), "Alt-Weg"],
+    ["umleitungen ist eine Liste statt einer Zuordnung", L(["neu-a"]), "0"],
+    ["umleitungen fehlt", { videos: [] }, "alt-weg"],
+    ["ein geerbter Name wie constructor", L({ "alt-weg": "neu-a" }), "constructor"],
+    ["nichts gefragt", L({ "alt-weg": "neu-a" }), null]
+  ];
+  for (const [name, liste, gefragt] of nie) ok("UMLEITUNG: keine Umleitung, wenn " + name, umleitungZiel(liste, gefragt, kennt) === null, String(umleitungZiel(liste, gefragt, kennt)));
+  /* das Werkzeug: strenger beim Eintragen */
+  const P = werkzeug.umleitungPruefen;
+  ok("UMLEITUNG: das Werkzeug nimmt eine Umleitung auf ein Video der Liste an — auch solange die alte Kennung noch da ist (sie ruht dann)",
+    P(L({}), "alt-weg", "neu-a").ok === true && P(L({}), "noch-da", "neu-a").ok === true && werkzeug.umleitungLage(L({ "noch-da": "neu-a" }), "noch-da") === "ruht" && werkzeug.umleitungLage(L({ "alt-weg": "neu-a" }), "alt-weg") === "greift");
+  const abgelehnt = [
+    ["das Ziel steht nicht in der Liste", L({}), "alt-weg", "gibt-es-nicht", 1],
+    ["das Ziel wird selbst umgeleitet (Kette)", L({ "noch-da": "neu-a" }), "alt-weg", "noch-da", 1],
+    ["auf die alte Kennung zeigt schon eine Umleitung (Kette)", L({ "uralt": "alt-weg" }), "alt-weg", "neu-a", 1],
+    ["alt und neu sind gleich", L({}), "neu-a", "neu-a", 2],
+    ["die alte Kennung ist ungültig", L({}), "../alt", "neu-a", 2],
+    ["die neue Kennung ist ungültig", L({}), "alt-weg", "Neu A", 2]
+  ];
+  for (const [name, liste, alt, neu, code] of abgelehnt) { const r = P(liste, alt, neu); ok("UMLEITUNG: das Werkzeug lehnt ab, wenn " + name, r.ok === false && r.code === code && r.grund.length > 0, JSON.stringify(r)); }
+  /* die echte Liste */
+  const echtU = liste.umleitungen;
+  const paare = echtU && typeof echtU === "object" && !Array.isArray(echtU) ? Object.keys(echtU) : [];
+  ok("UMLEITUNG: was in videos.json als umleitungen steht, ist eine Zuordnung aus gültigen Kennungen (oder das Feld fehlt)",
+    echtU === undefined || (paare.length > 0 && JSON.stringify(werkzeug.umleitungenVon(liste)) === JSON.stringify(echtU)), JSON.stringify(echtU));
+  for (const alt of paare) {
+    const lage = werkzeug.umleitungLage(liste, alt), ziel = echtU[alt];
+    ok(`UMLEITUNG: ${alt} → ${ziel}: das Ziel steht in der Liste, keine Kette (${lage})`, ids.has(ziel) && !Object.prototype.hasOwnProperty.call(echtU, ziel) && (lage === "greift" || lage === "ruht"), lage);
+    if (lage === "greift") ok(`UMLEITUNG: ${alt} greift — die Seite führt zu ${ziel}`, umleitungZiel(liste, alt, (id) => ids.has(id)) === ziel);
+  }
+  console.log(`  · ${paare.length} Umleitung(en) in der Liste`);
+}
+ok("UMLEITUNG: beide Seiten sagen denselben Satz: „Dieses Video wurde durch eine neue Fassung ersetzt.“",
+  ladenQuelle.includes('hinweis.textContent = "Dieses Video wurde durch eine neue Fassung ersetzt.";') && abQ.includes('melde("Dieses Video wurde durch eine neue Fassung ersetzt.", "gut");'));
+
 kopf("E · node --check");
 const jsDateien = ["assets/laden.js", "sw.js", ...readdirSync(join(WURZEL, "tools")).filter((n) => /\.m?js$/.test(n)).map((n) => "tools/" + n),
   ...readdirSync(join(WURZEL, "tests")).filter((n) => /\.m?js$/.test(n)).map((n) => "tests/" + n)];
@@ -531,6 +585,37 @@ if (!hatFfmpeg) {
     ok("KAPITEL: --ersetzen mit --kapitel trägt die neue Liste ein", rk13.status === 0 && JSON.stringify(eintragK("probe-k").kapitel) === JSON.stringify(kSoll), rk13.status + " " + rk13.stderr);
     const rk14 = lauf(["--liste"]);
     ok("KAPITEL: --liste nennt, welches Video wie viele Kapitel trägt", rk14.status === 0 && /probe-k\s.*· 2 Kapitel/.test(rk14.stdout) && !/probe-e\s.*Kapitel/.test(rk14.stdout), rk14.stdout);
+    /* Umleitung alter Kennungen (HS-VIDEO 2027-01-01) */
+    const umlVon = () => listeK().umleitungen;
+    const reiheVorU = listeK().videos.map((v) => v.id).join(",");
+    const ru1 = lauf(["--umleitung", "alt-weg", "probe-k"]);
+    ok("UMLEITUNG: --umleitung trägt alt → neu ein und sagt, dass sie greift", ru1.status === 0 && JSON.stringify(umlVon()) === JSON.stringify({ "alt-weg": "probe-k" }) && /alt-weg → probe-k — greift/.test(ru1.stdout), ru1.status + " " + ru1.stdout + ru1.stderr);
+    const ru2 = lauf(["--umleitung", "probe-e", "probe-k"]);
+    ok("UMLEITUNG: eine Umleitung für eine Kennung, die noch in der Liste steht, wird eingetragen und ruht", ru2.status === 0 && umlVon()["probe-e"] === "probe-k" && /ruht/.test(ru2.stdout), ru2.status + " " + ru2.stdout + ru2.stderr);
+    ok("UMLEITUNG: die Zuordnung steht nach der alten Kennung geordnet in der Liste, die Videos bleiben unberührt", Object.keys(umlVon()).join(",") === "alt-weg,probe-e" && listeK().videos.map((v) => v.id).join(",") === reiheVorU, Object.keys(umlVon()).join(",") + " · " + listeK().videos.map((v) => v.id).join(","));
+    const vorU = listeSha();
+    for (const [name, args, code, muster] of [
+      ["das Ziel steht nicht in der Liste", ["--umleitung", "alt-x", "gibt-es-nicht"], 1, /steht nicht in der Liste/],
+      ["Kette: das Ziel wird selbst umgeleitet", ["--umleitung", "alt-x", "probe-e"], 1, /keine Kette/],
+      ["Kette: auf die alte Kennung zeigt schon eine Umleitung", ["--umleitung", "probe-k", "probe-d"], 1, /keine Kette/],
+      ["ungültige Kennung", ["--umleitung", "Alt X", "probe-k"], 2, /ungültige alte Kennung/],
+      ["ohne Ziel", ["--umleitung", "alt-x"], 2, /Wohin\?/]
+    ]) {
+      const r = lauf(args);
+      ok(`UMLEITUNG: --umleitung lehnt ab (${name}): Rückgabe ${code}, die Liste bleibt Byte für Byte`, r.status === code && muster.test(r.stderr) && listeSha() === vorU, r.status + " " + r.stderr);
+    }
+    const ru3 = lauf(["--liste"]);
+    ok("UMLEITUNG: --liste nennt jede Umleitung und ob sie greift oder ruht", /Umleitung: alt-weg → probe-k — greift/.test(ru3.stdout) && /Umleitung: probe-e → probe-k — ruht/.test(ru3.stdout), ru3.stdout);
+    const ru4 = lauf(["--entfernen", "probe-e"]);
+    ok("UMLEITUNG: wird das alte Video entfernt, sagt das Werkzeug, dass die Umleitung jetzt greift", ru4.status === 0 && /Alte Links auf probe-e führen jetzt zu probe-k/.test(ru4.stdout) && umlVon()["probe-e"] === "probe-k", ru4.status + " " + ru4.stdout + ru4.stderr);
+    const ru5 = lauf(["--umleitung-entfernen", "probe-e"]);
+    ok("UMLEITUNG: --umleitung-entfernen nimmt eine Umleitung weg", ru5.status === 0 && JSON.stringify(umlVon()) === JSON.stringify({ "alt-weg": "probe-k" }), ru5.status + " " + ru5.stdout + ru5.stderr);
+    const ru6 = lauf(["--umleitung-entfernen", "nie-da"]);
+    ok("UMLEITUNG: --umleitung-entfernen für eine unbekannte Kennung: Rückgabe 1", ru6.status === 1, String(ru6.status));
+    const ru7 = lauf(["--entfernen", "probe-k"]);
+    ok("UMLEITUNG: wird das ZIEL entfernt, warnt das Werkzeug, dass die Umleitung ins Leere läuft", ru7.status === 0 && /laufen jetzt ins Leere: alt-weg/.test(ru7.stderr), ru7.status + " " + ru7.stdout + ru7.stderr);
+    const ru8 = lauf(["--umleitung-entfernen", "alt-weg"]);
+    ok("UMLEITUNG: ist die letzte Umleitung weg, fällt das Feld aus der Liste", ru8.status === 0 && !("umleitungen" in listeK()), ru8.status + " " + JSON.stringify(umlVon()));
     const r10 = lauf(["--liste"]);
     ok("--liste nennt alle Videos und die Seitengröße", r10.status === 0 && /probe-a/.test(r10.stdout) && /probe-d/.test(r10.stdout) && /Seite:/.test(r10.stdout));
     const r11 = lauf(["--entfernen", "probe-a"]);
