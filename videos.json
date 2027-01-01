@@ -2,13 +2,13 @@
   "fassung": 1,
   "videos": [
     {
-      "id": "familienakte-erklaervideo-entwurf-480p",
-      "titel": "Familienakte · Erklärvideo (Entwurf 2027, 480p)",
-      "beschreibung": "Kleine Fassung für langsames Netz: die App im Stand 2.28.164, Schritt für Schritt mit dem Finger. Überblick in sieben Punkten, dann zehn Kapitel von Familie und Ablegen bis Sicher und Co-Pilot. Nur erfundene Daten. Noch nicht freigegeben.",
-      "dateiname": "familienakte-erklaervideo-entwurf-480p.mp4",
+      "id": "familienakte-erklaervideo-480p",
+      "titel": "Familienakte · Erklärvideo · 480p",
+      "beschreibung": "Kleine Fassung für langsames Netz: die App im Stand 2.28.164, Schritt für Schritt mit dem Finger. Überblick in sieben Punkten, dann zehn Kapitel von Familie und Ablegen bis Sicher und Co-Pilot. Nur erfundene Daten.",
+      "dateiname": "familienakte-erklaervideo-480p.mp4",
       "groesse": 14076571,
       "sha256": "cbd9add62c74e194981ba2d79ce7df229aa28c09d2f97a56b67c0715cee90793",
-      "vorschau": "videos/familienakte-erklaervideo-entwurf-480p/vorschau.jpg",
+      "vorschau": "videos/familienakte-erklaervideo-480p/vorschau.jpg",
       "vorschauFilm": null,
       "breite": 854,
       "hoehe": 480,
@@ -19,7 +19,7 @@
       "ton": "AAC",
       "tonHz": 48000,
       "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T19:26:10.443Z",
+      "aufgenommen": "2027-01-01T21:02:24.091Z",
       "teile": [
         {
           "groesse": 2000000,
@@ -106,16 +106,16 @@
         }
       ],
       "stufe": "480p",
-      "fassungVon": "familienakte-erklaervideo-entwurf"
+      "fassungVon": "familienakte-erklaervideo"
     },
     {
-      "id": "familienakte-erklaervideo-entwurf-1080p",
-      "titel": "Familienakte · Erklärvideo (Entwurf 2027, 1080p)",
-      "beschreibung": "Große Fassung: die App im Stand 2.28.164, Schritt für Schritt mit dem Finger. Überblick in sieben Punkten, dann zehn Kapitel von Familie und Ablegen bis Sicher und Co-Pilot. Nur erfundene Daten. Noch nicht freigegeben.",
-      "dateiname": "familienakte-erklaervideo-entwurf-1080p.mp4",
+      "id": "familienakte-erklaervideo-1080p",
+      "titel": "Familienakte · Erklärvideo · 1080p",
+      "beschreibung": "Große Fassung: die App im Stand 2.28.164, Schritt für Schritt mit dem Finger. Überblick in sieben Punkten, dann zehn Kapitel von Familie und Ablegen bis Sicher und Co-Pilot. Nur erfundene Daten.",
+      "dateiname": "familienakte-erklaervideo-1080p.mp4",
       "groesse": 27515091,
       "sha256": "efa8d1a5944cf2fe7635f66abad8da8b19493fc78ee0c549cb03827ee938936c",
-      "vorschau": "videos/familienakte-erklaervideo-entwurf-1080p/vorschau.jpg",
+      "vorschau": "videos/familienakte-erklaervideo-1080p/vorschau.jpg",
       "vorschauFilm": null,
       "breite": 1920,
       "hoehe": 1080,
@@ -126,7 +126,7 @@
       "ton": "AAC",
       "tonHz": 48000,
       "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T19:26:10.173Z",
+      "aufgenommen": "2027-01-01T21:02:23.865Z",
       "teile": [
         {
           "groesse": 2000000,
@@ -213,16 +213,16 @@
         }
       ],
       "stufe": "1080p",
-      "fassungVon": "familienakte-erklaervideo-entwurf"
+      "fassungVon": "familienakte-erklaervideo"
     },
     {
-      "id": "familienakte-erklaervideo-entwurf",
-      "titel": "Familienakte · Erklärvideo (Entwurf 2027, 720p)",
-      "beschreibung": "Entwurf zum Ansehen: die App im Stand 2.28.164, Schritt für Schritt mit dem Finger. Überblick in sieben Punkten, dann zehn Kapitel von Familie und Ablegen bis Sicher und Co-Pilot. Nur erfundene Daten. Noch nicht freigegeben.",
-      "dateiname": "familienakte-erklaervideo-entwurf-720p.mp4",
+      "id": "familienakte-erklaervideo",
+      "titel": "Familienakte · Erklärvideo",
+      "beschreibung": "Die App im Stand 2.28.164, Schritt für Schritt mit dem Finger. Überblick in sieben Punkten, dann zehn Kapitel von Familie und Ablegen bis Sicher und Co-Pilot. Nur erfundene Daten.",
+      "dateiname": "familienakte-erklaervideo-720p.mp4",
       "groesse": 22175265,
       "sha256": "d99dce6e4169e44342715f94d12c19ccb3aea128f023ea112fb5113ea62a5ce0",
-      "vorschau": "videos/familienakte-erklaervideo-entwurf/vorschau.jpg",
+      "vorschau": "videos/familienakte-erklaervideo/vorschau.jpg",
       "vorschauFilm": null,
       "breite": 1280,
       "hoehe": 720,
@@ -233,7 +233,7 @@
       "ton": "AAC",
       "tonHz": 48000,
       "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T19:26:09.724Z",
+      "aufgenommen": "2027-01-01T21:02:23.584Z",
       "teile": [
         {
           "groesse": 2000000,
@@ -2161,6 +2161,9 @@
     }
   ],
   "umleitungen": {
+    "familienakte-erklaervideo-entwurf": "familienakte-erklaervideo",
+    "familienakte-erklaervideo-entwurf-1080p": "familienakte-erklaervideo-1080p",
+    "familienakte-erklaervideo-entwurf-480p": "familienakte-erklaervideo-480p",
     "notizblock-erklaervideo-entwurf": "notizblock-erklaervideo",
     "notizblock-erklaervideo-entwurf-1080p": "notizblock-erklaervideo-1080p",
     "notizblock-erklaervideo-entwurf-480p": "notizblock-erklaervideo-480p",
