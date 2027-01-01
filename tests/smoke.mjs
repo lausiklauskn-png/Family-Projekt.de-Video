@@ -375,7 +375,7 @@ kopf("D4b · Abschnitt-Modus: ein Kapitel für sich (…&kapitel=<kennung>&absch
   ok("ABSCHNITT: der Modus gilt nur mit abschnitt=1 (genau dieser Wert), beim gefragten Video und mit einem Kapitel, das es kennt",
     /if \(such\.get\("abschnitt"\) === "1" && \(!gefragt \|\| v\.id === gefragt \|\| ersetztDurch\)\) \{\s*const nr = kapitel\.findIndex\(\(k\) => k\.id === such\.get\("kapitel"\)\);\s*if \(nr >= 0\) abschnittAn\(nr, false\);/.test(abQ));
   const vorhalt = Number((abQ.match(/const ABSCHNITT_VORHALT = ([0-9.]+)/) || [])[1]);
-  ok(`ABSCHNITT: der Halt liegt ${vorhalt} s vor dem nächsten Kapitel — mehr als die 0,7 s, die der Übergang zum nächsten Bild früher beginnt, und höchstens 1,5 s`, vorhalt >= 0.8 && vorhalt <= 1.5, String(vorhalt));
+  ok(`ABSCHNITT: der Halt liegt ${vorhalt} s vor dem nächsten Kapitel — mehr als die 1,3 s, die der Übergang zum nächsten Bild früher beginnt (an den fünf Erklärvideos gemessen), und höchstens 2 s`, vorhalt >= 1.35 && vorhalt <= 2, String(vorhalt));
   ok("ABSCHNITT: Titel von Kapitel und Video gehen über textContent in die Seite",
     /abFilm\.textContent = k \? filmTitel : "";/.test(abQ) && /abWeiterTitel\.textContent = naechstes \? naechstes\.titel : "";/.test(abQ) && /\$\("ab-titel"\)\.textContent = k\.titel;/.test(abQ));
   ok("ABSCHNITT: im Modus lädt der Browser vor dem Tipp nicht auf Vorrat (preload=metadata — nur mit abschnitt=1, vor der Quelle gesetzt)",

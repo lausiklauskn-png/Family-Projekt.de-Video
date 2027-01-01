@@ -43,7 +43,7 @@
  * Kamera, die genau das passende Kapitel zeigt") — ebenfalls ZUGESAGT:
  *   abspielen.html?id=<video>&kapitel=<kapitel-kennung>&abschnitt=1
  * Das Kapitel ist vorgewählt (kein Selbststart), ▶ spielt es und hält an seinem
- * Ende: kurz vor dem Beginn des nächsten Kapitels, beim letzten am Ende des
+ * Ende: 1,4 s vor dem Beginn des nächsten Kapitels, beim letzten am Ende des
  * Films. Dann „Nochmal", „Weiter" (das nächste Kapitel, wieder als Abschnitt),
  * „Ganzes Video" (Modus aus, ab hier weiter). Die Ansicht ist knapp: Titel des
  * Kapitels, Video, Bedienung. Ohne abschnitt=1 bleibt alles wie zuvor; kennt die
@@ -323,10 +323,13 @@
 
   /* ── Abschnitt-Modus ──
      Ein Kapitel für sich: abschnitt ist seine Nummer in der Liste (-1: der Modus ist aus). Der Abschnitt reicht
-     vom Beginn des Kapitels bis ABSCHNITT_VORHALT Sekunden vor den Beginn des nächsten. So viel, weil der Übergang
-     zum nächsten Bild in den Filmen rund 0,7 s vor dem eingetragenen Beginn anfängt (an Standbildern gemessen,
-     2027-01-01) — das nächste Bild soll am Ende nicht aufblitzen. Beim letzten Kapitel ist das Ende das Ende des Films. */
-  const ABSCHNITT_VORHALT = 0.9, ABSCHNITT_AUSKLANG = 0.4;
+     vom Beginn des Kapitels bis ABSCHNITT_VORHALT Sekunden vor den Beginn des nächsten — das nächste Bild soll am
+     Ende nicht hereinwischen. 1,4 s, weil der Übergang in den fünf Erklärvideos bis 1,3 s vor dem eingetragenen
+     Beginn anfängt (HS-VIDEO 2 an der echten Seite, 2027-01-01, 30 Bilder je Sekunde: Notizblock bis 1,23 s,
+     Workflow PDF Pro 1,27 s, Private Brain Pro rund 1,3 s, beide Akten 0,97 s). Die ersten 0,9 s stammten aus
+     einer Messung an drei Entwürfen (0,7 s) — am Notizblock wischte beim Halt schon die nächste Karte herein.
+     Beim letzten Kapitel ist das Ende das Ende des Films. */
+  const ABSCHNITT_VORHALT = 1.4, ABSCHNITT_AUSKLANG = 0.4;
   let abschnitt = -1, filmTitel = "", abBild = 0;
   function abVon() { const k = kapitel[abschnitt]; return k ? k.t : 0; }
   function abBis() {

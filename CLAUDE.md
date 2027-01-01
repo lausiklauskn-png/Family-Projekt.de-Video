@@ -584,7 +584,7 @@ die Sprungadressen oben (`&kapitel=`, `&t=`) sind unverändert.
 | | |
 |---|---|
 | Anfang | das Kapitel steht vorgewählt an seinem Beginn, **kein Selbststart**; ▶ spielt es |
-| Ende | es hält **0,9 s vor dem Beginn des nächsten Kapitels** (`ABSCHNITT_VORHALT`); beim letzten Kapitel ist das Ende das Ende des Films. Die letzten 0,4 s klingt der Ton aus, ein Vollbild wird verlassen |
+| Ende | es hält **1,4 s vor dem Beginn des nächsten Kapitels** (`ABSCHNITT_VORHALT`); beim letzten Kapitel ist das Ende das Ende des Films. Die letzten 0,4 s klingt der Ton aus, ein Vollbild wird verlassen |
 | danach | drei Knöpfe, 52 px hoch: **↺ Nochmal** · **Weiter ▸** (das nächste Kapitel, wieder als Abschnitt; klein steht sein Name dabei; fehlt beim letzten) · **Ganzes Video** (Modus aus, es spielt ab hier weiter; am Ende des Films von vorn). Auch ▶ heißt am Ende „↺ Nochmal“ |
 | Ansicht | knapp: klein der Titel des Videos (eine Zeile, gekürzt), groß der Titel des Kapitels, Video, Regler, ▶ · Ton · Vollbild, die drei Knöpfe — darunter die Leiste aller Kapitel, Qualität, Herunterladen. Einleitung, Stopp, ±10 s und „vorgeladen bis“ treten zurück. Die Uhr zählt im Kapitel („0:12 / 0:49“) |
 | wann er gilt | nur mit genau `abschnitt=1`, beim gefragten Video (oder der neuen Fassung einer Umleitung) und mit einem Kapitel, das dieses Video kennt. Sonst zeigt die Seite das ganze Video wie immer, **ohne Fehlermeldung**, und nimmt `abschnitt` aus der Adresse |
@@ -597,15 +597,19 @@ die Sprungadressen oben (`&kapitel=`, `&t=`) sind unverändert.
 - **Verschiebt etwas anderes die Stelle** (Medientasten, ein fremdes Skript): vor dem Kapitel geht es an seinen Anfang zurück, dahinter hält es an seinem Ende.
 - **Stopp gibt es im Abschnitt nicht.** Pause hält das Bild an; ein Teil, der gerade unterwegs ist, lädt noch zu Ende (am Kern gelesen, nicht gemessen). Wer das Laden ganz abbrechen will, verlässt die Seite oder wählt „Ganzes Video“ und dann Stopp.
 
-**Warum 0,9 s.** An Standbildern aus drei Filmen gemessen: der Übergang zum nächsten Bild beginnt rund 0,7 s vor dem eingetragenen
-Beginn des Kapitels und ist rund 0,4 s davor fertig. Hielte der Abspieler genau am Beginn des nächsten, blitzte dessen Bild auf.
-Am echten Film (`workflow-pdf-pro-erklaervideo-entwurf`, Kapitel „Scannen“, Stand vor PR #49) hielt er bei 136,414 s, Soll 136,4 s.
+**Warum 1,4 s — und warum nicht mehr 0,9 s.** Der Übergang zum nächsten Bild beginnt vor dem eingetragenen Beginn des Kapitels.
+HS-VIDEO 2 hat ihn an der echten Seite an den fünf Erklärvideos gemessen (30 Bilder je Sekunde): Notizblock bis 1,23 s (fast jedes
+Kapitel 1,1 bis 1,2 s), Workflow PDF Pro 1,27 s, Private Brain Pro rund 1,3 s, beide Akten 0,97 s. Die erste Fassung hielt 0,9 s
+vorher — nach einer Messung an Standbildern dreier Entwürfe (0,7 s). ⚠ Das war zu knapp: im Notizblock, Kapitel „Rechner“, wischte
+beim Halt (377,2 s) schon die Karte „7 Tresor“ herein. Die Browser-Probe vergleicht seitdem am echten Film das Bild beim Halt mit
+einem Bild davor und einem aus dem nächsten Kapitel (gemessen bei 1,4 s, Notizblock 480p: Abstand zum Bild davor 0,2 bis 1,4,
+zum nächsten Kapitel rund 30). Wer neue Filme mit längeren Übergängen baut, misst neu.
 
 ### Was hier leicht kaputtgeht
 
 - **Der Halt wird Bild für Bild geprüft** (`abWache`, `requestAnimationFrame`), solange es läuft. `timeupdate` allein käme bis zu einer
-  Viertelsekunde zu spät; es bleibt als Rückfall für ein Fenster im Hintergrund. Die Browser-Probe lässt dem Halt 0,2 s Spiel — so viel
-  liegt zwischen den 0,9 s und dem Beginn des Übergangs.
+  Viertelsekunde zu spät; es bleibt als Rückfall für ein Fenster im Hintergrund. Die Browser-Probe lässt dem Halt 0,1 s Spiel — so viel
+  liegt zwischen den 1,4 s und dem Beginn des Übergangs (1,3 s).
 - **Die Spalte der Seite ist im Modus so breit wie das Fenster** (`grid-template-columns: minmax(0, 1fr)` an `.blatt`). Ohne das machte
   die eine gekürzte Zeile mit dem Titel des Videos die ganze Seite breiter — gemessen: 40 Pixel quer bei 360.
 - **Die Leiste aller Kapitel wandert in der Seite** unter die drei Knöpfe (und bei „Ganzes Video“ zurück), nicht nur im Bild: Tastatur
@@ -617,7 +621,7 @@ Am echten Film (`workflow-pdf-pro-erklaervideo-entwurf`, Kapitel „Scannen“, 
 - **Eine ältere `abspielen.html`** ohne die drei Knöpfe kennt den Modus nicht: das Kapitel ist vorgewählt, ▶ spielt das ganze Video. Gemessen.
 - **Lautstärke:** der Ausklang setzt `vid.volume`. Auf iPhone und iPad lässt sich die Lautstärke nicht setzen (gelesen, nicht gemessen) —
   dort endet der Ton ohne Ausklang.
-- Cache `fp-videos-v18`, `stil.css?v=7`, `abspielen.js?v=9`.
+- Cache `fp-videos-v18`, `stil.css?v=7`, `abspielen.js?v=9`; mit dem Halt bei 1,4 s `fp-videos-v20`, `abspielen.js?v=11`.
 
 ### Nur laden, was das Kapitel braucht — und die Grenze
 
@@ -679,7 +683,7 @@ https://lausiklauskn-png.github.io/Family-Projekt.de-Video/videos.json      (von
 | `.stufe`, `.fassungVon` | „720p“, Kennung der Hauptfassung; fehlen ohne Fassungen | siehe „Fassungen“ |
 | `umleitungen` | `{ "<alte Kennung>": "<neue Kennung>" }`; fehlt, wenn es keine gibt | siehe „Umleitung“ — wer die Liste selbst liest, wendet sie selbst an (ein Schritt) |
 
-- **Das Ende eines Kapitels steht nicht in der Liste.** Es ist der Beginn des nächsten, beim letzten `dauer`. (Der Abschnitt-Modus hält 0,9 s früher.)
+- **Das Ende eines Kapitels steht nicht in der Liste.** Es ist der Beginn des nächsten, beim letzten `dauer`. (Der Abschnitt-Modus hält 1,4 s früher.)
 - **Die Datenmenge eines Kapitels lässt sich nur schätzen:** `groesse × (Ende − t) ÷ dauer`. Geladen werden ganze Teile, siehe oben.
 - **Adressen dazu:** `abspielen.html?id=<id>&kapitel=<kapitel-id>&abschnitt=1` (ein Kapitel für sich) · `…&kapitel=<kapitel-id>` und
   `…&t=<sekunden>` (Sprungadressen) · `index.html?laden=<id>#video-<id>` (Herunterladen) · `videos/<id>/teil-NN.bin` (die Teile selbst).

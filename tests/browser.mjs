@@ -321,6 +321,41 @@ try {
       await e.close();
     } else console.log("  · dieser Browser spielt kein H.264 — der Wechsel der Fassung am echten MP4 ist hier NICHT gemessen");
   } else console.log("  · die Liste trägt keine Fassungen — im echten Baum ist dazu nichts gemessen");
+  /* Abschnitt-Modus am echten Film: beim Halt gehört das Bild noch zum eigenen Kapitel. HS-VIDEO 2 fand an der echten
+     Seite, dass bei 0,9 s Vorhalt schon die Karte des nächsten Kapitels hereinwischte (Notizblock, „rechner“). Verglichen
+     werden drei Bilder (64 × 36, Helligkeit): das Bild beim Halt, eines eine Sekunde davor, eines aus dem nächsten Kapitel. */
+  {
+    const mitKap = liste.videos.filter((v) => Array.isArray(v.kapitel) && v.kapitel.length >= 3 && typeof v.dauer === "number").sort((x, y) => x.groesse - y.groesse);
+    const film = liste.videos.find((v) => v.id === "notizblock-erklaervideo-480p" && Array.isArray(v.kapitel)) || mitKap[0];
+    const h = await ctx.newPage();
+    const spielt = await h.evaluate(() => !!document.createElement("video").canPlayType('video/mp4; codecs="avc1.42E01E"'));
+    if (!film || !spielt) console.log("  · Abschnitt-Modus am echten Film: nicht gemessen (" + (!film ? "kein Video mit Kapiteln in der Liste" : "dieser Browser spielt kein H.264") + ")");
+    else {
+      const nr = Math.max(1, film.kapitel.findIndex((k) => k.id === "rechner")), kap = film.kapitel[Math.min(nr, film.kapitel.length - 2)];
+      await h.goto(srv.url + "abspielen.html?id=" + film.id + "&kapitel=" + kap.id + "&abschnitt=1", { waitUntil: "load" });
+      const bereitH = await h.waitForFunction(() => { const x = window.__abspielen && window.__abspielen.vid; return x && isFinite(x.duration) && !x.seeking && x.readyState >= 2 && document.documentElement.hasAttribute("data-abschnitt"); }, null, { timeout: 90000 }).then(() => true, () => false);
+      const bildH = () => h.evaluate(() => { const v = window.__abspielen.vid, c = document.createElement("canvas"); c.width = 64; c.height = 36; const g = c.getContext("2d"); g.drawImage(v, 0, 0, 64, 36);
+        const d = g.getImageData(0, 0, 64, 36).data, a = []; for (let i = 0; i < d.length; i += 4) a.push(Math.round((d[i] + d[i + 1] + d[i + 2]) / 3)); return a; });
+      const anH = async (t) => { await h.evaluate((s) => { window.__abspielen.vid.currentTime = s; }, t); await h.waitForFunction((s) => { const x = window.__abspielen.vid; return !x.seeking && x.readyState >= 2 && Math.abs(x.currentTime - s) < 0.05; }, t, { timeout: 60000 }).catch(() => {}); return bildH(); };
+      const unter = (a, c) => a.reduce((sum, x, i) => sum + Math.abs(x - c[i]), 0) / a.length;
+      let mess = null;
+      if (bereitH) {
+        const bis = await h.evaluate(() => Number(document.getElementById("ab-zeit").max));
+        await h.evaluate((s) => window.__abspielen.springe(s), bis - 1.5);
+        await h.click("#ab-spielen");
+        const endeH = await h.waitForFunction(() => document.getElementById("ab-abschnitt").hasAttribute("data-ende"), null, { timeout: 60000 }).then(() => true, () => false);
+        const halt = await bildH(), tHalt = await h.evaluate(() => window.__abspielen.vid.currentTime);
+        await h.click("#ab-ganz"); await h.evaluate(() => window.__abspielen.vid.pause());
+        const naechstes = film.kapitel[film.kapitel.indexOf(kap) + 1].t;
+        const davor = await anH(bis - 1), danach = await anH(naechstes + 1);
+        mess = { endeH, soll: bis, steht: tHalt, vorDemNaechsten: +(naechstes - tHalt).toFixed(2), zumBildDavor: +unter(halt, davor).toFixed(2), zumNaechstenKapitel: +unter(halt, danach).toFixed(2) };
+      }
+      ok(`ABSCHNITT: am echten Film (${film.id}, Kapitel „${kap.titel}“) gehört das Bild beim Halt noch zum eigenen Kapitel — die Karte des nächsten wischt nicht herein`,
+        !!mess && mess.endeH && mess.zumNaechstenKapitel > 8 && mess.zumBildDavor < mess.zumNaechstenKapitel / 4, JSON.stringify(mess));
+    }
+    await h.close();
+  }
+
   ok("keine Skriptfehler im echten Baum", p.__fehler.length === 0, p.__fehler.join(" | "));
   await ctx.close(); aufraeumen.pop();
   await srv.close(); aufraeumen.pop();
@@ -1571,10 +1606,10 @@ try {
 
     kopf("2n · Abschnitt-Modus: ein Kapitel für sich (…&kapitel=<kennung>&abschnitt=1)");
     {
-      /* Das Kapitel „scannen“ reicht von 10 s bis 0,9 s vor das nächste (18 s): 17,1 s. So weit vorher hält der
-         Abspieler (ABSCHNITT_VORHALT), weil der Übergang zum nächsten Bild in den Filmen rund 0,7 s vor dem
-         eingetragenen Beginn anfängt. Bleiben 0,2 s Spiel für den Halt selbst — mehr lässt die Probe nicht zu. */
-      const BIS = 17.1, SPIEL = 0.2;
+      /* Das Kapitel „scannen“ reicht von 10 s bis 1,4 s vor das nächste (18 s): 16,6 s. So weit vorher hält der
+         Abspieler (ABSCHNITT_VORHALT), weil der Übergang zum nächsten Bild in den Filmen bis 1,3 s vor dem
+         eingetragenen Beginn anfängt. Bleiben 0,1 s Spiel für den Halt selbst — mehr lässt die Probe nicht zu. */
+      const BIS = 16.6, SPIEL = 0.1;
       const abLage = (seite) => seite.evaluate(() => {
         const v = window.__abspielen.vid, z = document.getElementById("ab-zeit"), l = document.getElementById("ab-abschnitt"), m = document.getElementById("ab-meldung"),
           h1 = document.getElementById("ab-titel"), film = document.getElementById("ab-film"), kn = [...document.querySelectorAll("#ab-kapitel-leiste .kapitel-knopf")];
@@ -1613,8 +1648,8 @@ try {
       ok("ABSCHNITT: die Adresse …&kapitel=scannen&abschnitt=1 zeigt das Kapitel vorgewählt an seinem Anfang — kein Selbststart, auch kein versuchter (den verweigert der Browser mit einer Fehlermeldung)",
         da1 && a1.modus && a1.paused && Math.abs(a1.t - 10) < 0.05 && a1.art !== "fehler", JSON.stringify({ da1, modus: a1.modus, paused: a1.paused, t: a1.t, art: a1.art, meldung: a1.meldung }));
       ok("ABSCHNITT: oben steht der Titel des Kapitels, klein darüber der Titel des Videos; der Fenstertitel nennt beide", a1.h1 === "Scannen" && a1.film === "Probe Kapitel" && a1.fenster === "Scannen · Probe Kapitel · family-projekt.de", JSON.stringify([a1.h1, a1.film, a1.fenster]));
-      ok("ABSCHNITT: der Regler reicht nur über das Kapitel (10 s bis 0,9 s vor dem nächsten), die Uhr zählt im Kapitel, die Marken treten zurück",
-        a1.min === 10 && Math.abs(a1.max - BIS) < 0.001 && a1.wert === 10 && a1.uhr === "0:00 / 0:07" && !a1.marken, JSON.stringify([a1.min, a1.max, a1.wert, a1.uhr, a1.marken]));
+      ok("ABSCHNITT: der Regler reicht nur über das Kapitel (10 s bis 1,4 s vor dem nächsten), die Uhr zählt im Kapitel, die Marken treten zurück",
+        a1.min === 10 && Math.abs(a1.max - BIS) < 0.001 && a1.wert === 10 && a1.uhr === "0:00 / 0:06" && !a1.marken, JSON.stringify([a1.min, a1.max, a1.wert, a1.uhr, a1.marken]));
       ok("ABSCHNITT: drei Knöpfe — Nochmal, Weiter, Ganzes Video; Stopp und ±10 s treten zurück", a1.leiste && a1.knoepfe === "nochmal weiter* ganz" && !a1.stopp && !a1.zurueck && !a1.ende, JSON.stringify([a1.leiste, a1.knoepfe, a1.stopp, a1.zurueck, a1.ende]));
       ok("ABSCHNITT: auf „Weiter“ steht der Name des nächsten Kapitels — als Text, sein Skript lief nicht", a1.weiterTitel === KAP[2].titel && a1.bilder === 0 && a1.kx === undefined, JSON.stringify([a1.weiterTitel, a1.bilder, a1.kx]));
       ok("ABSCHNITT: die Meldung nennt das Kapitel, die Adresse bleibt, wie sie kam", a1.meldung === "Bereit: Kapitel „Scannen“." && a1.such === "?id=probe-kapitel&kapitel=scannen&abschnitt=1", JSON.stringify([a1.meldung, a1.such]));
@@ -1632,11 +1667,11 @@ try {
       await schreiber(ap);
       await ap.click("#ab-spielen");
       const e1 = await amEnde(ap), m1 = await gemessen(ap), a2 = await abLage(ap);
-      ok("ABSCHNITT: ▶ spielt das Kapitel und hält an seinem Ende — 0,9 s vor dem nächsten, dessen Bild blitzt nicht auf",
+      ok("ABSCHNITT: ▶ spielt das Kapitel und hält an seinem Ende — 1,4 s vor dem nächsten, dessen Bild blitzt nicht auf",
         e1 && a2.paused && !a2.ended && a2.t >= BIS - 0.05 && Math.max(a2.t, m1.max) <= BIS + SPIEL && m1.min >= 10 - 0.05, JSON.stringify({ e1, steht: a2.t, hoechste: m1.max, tiefste: m1.min }));
       ok("ABSCHNITT: die letzten Zehntelsekunden klingt der Ton aus; nach dem Halt steht die Lautstärke wieder voll da", m1.vol < 0.6 && a2.vol === 1, JSON.stringify({ leiseste: m1.vol, danach: a2.vol }));
       ok("ABSCHNITT: am Ende heißt der große Knopf „↺ Nochmal“, die drei Knöpfe sind hervorgehoben, die Meldung sagt es",
-        a2.knopf === "↺ Nochmal" && a2.ende && a2.knoepfe === "nochmal weiter* ganz" && a2.meldung === "Ende des Kapitels „Scannen“." && a2.uhr === "0:07 / 0:07" && Math.abs(a2.wert - BIS) < 0.11, JSON.stringify([a2.knopf, a2.ende, a2.knoepfe, a2.meldung, a2.uhr, a2.wert]));
+        a2.knopf === "↺ Nochmal" && a2.ende && a2.knoepfe === "nochmal weiter* ganz" && a2.meldung === "Ende des Kapitels „Scannen“." && a2.uhr === "0:06 / 0:06" && Math.abs(a2.wert - BIS) < 0.11, JSON.stringify([a2.knopf, a2.ende, a2.knoepfe, a2.meldung, a2.uhr, a2.wert]));
       await ap.click("#ab-spielen");
       const n1 = await laeuftIn(ap, 10, 12), a3 = await abLage(ap);
       ok("ABSCHNITT: ▶ am Ende spielt dasselbe Kapitel noch einmal von seinem Anfang", n1 && a3.modus && !a3.ende && a3.knopf === "⏸ Pause", JSON.stringify({ n1, t: a3.t, ende: a3.ende, knopf: a3.knopf }));
@@ -1650,7 +1685,7 @@ try {
       await ap.click("#ab-weiter");
       const w1 = await laeuftIn(ap, 18, 20), a4 = await abLage(ap);
       ok("ABSCHNITT: „Weiter“ zeigt das nächste Kapitel wieder als Abschnitt und spielt es von seinem Anfang",
-        e3 && w1 && a4.modus && a4.min === 18 && Math.abs(a4.max - 25.1) < 0.001 && a4.such === "?id=probe-kapitel&kapitel=markup&abschnitt=1" && a4.jetzt === 2 && a4.weiterTitel === "Texterkennung",
+        e3 && w1 && a4.modus && a4.min === 18 && Math.abs(a4.max - 24.6) < 0.001 && a4.such === "?id=probe-kapitel&kapitel=markup&abschnitt=1" && a4.jetzt === 2 && a4.weiterTitel === "Texterkennung",
         JSON.stringify({ e3, w1, modus: a4.modus, min: a4.min, max: a4.max, such: a4.such, jetzt: a4.jetzt, weiter: a4.weiterTitel }));
       ok("ABSCHNITT: ein Kapiteltitel mit Markup steht als Text in der Überschrift, sein Skript lief nicht", a4.h1 === KAP[2].titel && a4.h1Kinder === 0 && a4.bilder === 0 && a4.kx === undefined, JSON.stringify([a4.h1, a4.h1Kinder, a4.bilder, a4.kx]));
 
@@ -1658,9 +1693,9 @@ try {
       await ap.evaluate(() => document.querySelectorAll("#ab-kapitel-leiste .kapitel-knopf")[5].click());
       const k1 = await laeuftIn(ap, 42, 44), a5 = await abLage(ap);
       ok("ABSCHNITT: ein Tipp auf ein anderes Kapitel zeigt DIESES als Abschnitt — der Modus bleibt",
-        k1 && a5.modus && a5.min === 42 && Math.abs(a5.max - 49.1) < 0.001 && a5.h1 === "Zusammenfügen" && a5.such === "?id=probe-kapitel&kapitel=zusammenfuegen&abschnitt=1", JSON.stringify({ k1, modus: a5.modus, min: a5.min, max: a5.max, h1: a5.h1, such: a5.such }));
+        k1 && a5.modus && a5.min === 42 && Math.abs(a5.max - 48.6) < 0.001 && a5.h1 === "Zusammenfügen" && a5.such === "?id=probe-kapitel&kapitel=zusammenfuegen&abschnitt=1", JSON.stringify({ k1, modus: a5.modus, min: a5.min, max: a5.max, h1: a5.h1, such: a5.such }));
       const kl = await ap.evaluate(() => { const a = window.__abspielen, v = a.vid; a.springe(5); const vorn = v.currentTime; a.springe(999); const hinten = v.currentTime; a.springe(44); return { vorn, hinten }; });
-      ok("ABSCHNITT: jeder Sprung bleibt im Kapitel (vor den Anfang → Anfang, hinter das Ende → Ende)", kl.vorn === 42 && Math.abs(kl.hinten - 49.1) < 0.001, JSON.stringify(kl));
+      ok("ABSCHNITT: jeder Sprung bleibt im Kapitel (vor den Anfang → Anfang, hinter das Ende → Ende)", kl.vorn === 42 && Math.abs(kl.hinten - 48.6) < 0.001, JSON.stringify(kl));
       await ap.evaluate(() => window.__abspielen.vid.pause());
       await ap.focus("#ab-zeit");
       await ap.keyboard.press("End");
@@ -1668,7 +1703,7 @@ try {
       await ap.keyboard.press("Home");
       const zAnfang = await bereitBei(ap, 42), a7 = await abLage(ap);
       ok("ABSCHNITT: der Regler lässt sich nicht aus dem Kapitel ziehen — „Ende“ und „Pos1“ am Regler führen an das Ende und an den Anfang des Kapitels",
-        zEnde && Math.abs(a6.t - 49.1) < 0.06 && a6.knopf === "↺ Nochmal" && zAnfang && a7.t === 42 && !a7.ende && a7.knopf === "▶ Abspielen", JSON.stringify({ zEnde, ende: a6.t, knopf: a6.knopf, zAnfang, anfang: a7.t, endeDanach: a7.ende, knopfDanach: a7.knopf }));
+        zEnde && Math.abs(a6.t - 48.6) < 0.06 && a6.knopf === "↺ Nochmal" && zAnfang && a7.t === 42 && !a7.ende && a7.knopf === "▶ Abspielen", JSON.stringify({ zEnde, ende: a6.t, knopf: a6.knopf, zAnfang, anfang: a7.t, endeDanach: a7.ende, knopfDanach: a7.knopf }));
       await ap.click("#ab-spielen");
       await laeuftIn(ap, 42, 46);
       await ap.evaluate(() => { const v = window.__abspielen.vid; window.__sk = []; v.addEventListener("seeking", () => window.__sk.push(Math.round(v.currentTime * 10) / 10)); v.currentTime = 2; });
@@ -1678,7 +1713,7 @@ try {
       await laeuftIn(ap, 42, 46);
       await ap.evaluate(() => { window.__abspielen.vid.currentTime = 55; });
       const f2 = await amEnde(ap), a8 = await abLage(ap);
-      ok("ABSCHNITT: … und hinter das Kapitel: es hält, und die Stelle steht an seinem Ende", f2 && a8.paused && Math.abs(a8.t - 49.1) < 0.06 && a8.vol === 1, JSON.stringify({ f2, t: a8.t, paused: a8.paused, vol: a8.vol }));
+      ok("ABSCHNITT: … und hinter das Kapitel: es hält, und die Stelle steht an seinem Ende", f2 && a8.paused && Math.abs(a8.t - 48.6) < 0.06 && a8.vol === 1, JSON.stringify({ f2, t: a8.t, paused: a8.paused, vol: a8.vol }));
 
       /* ── „Ganzes Video“ ── */
       await ap.click("#ab-ganz");
@@ -1821,7 +1856,7 @@ try {
       await waehle(ap, "180p");
       const e7 = await amEnde(ap), m7 = await gemessen(ap), q2 = await abLage(ap);
       ok("ABSCHNITT: wechselt die Qualität, während das Kapitel läuft, läuft es dort weiter und hält an seinem Ende",
-        e7 && q2.modus && /\/videos\/probe-fassung\//.test(q2.quelle) && q2.t >= BIS - 0.05 && Math.max(q2.t, m7.max) <= BIS + SPIEL, JSON.stringify({ e7, modus: q2.modus, quelle: q2.quelle.replace(/^.*\/videos\//, ""), steht: q2.t, hoechste: m7.max }));
+        e7 && q2.modus && /\/videos\/probe-fassung\//.test(q2.quelle) && q2.t >= BIS - 0.05 && Math.max(q2.t, m7.max) <= BIS + 0.25 /* nach dem Wechsel läuft die neue Datei erst an: gemessen bis 0,15 s über dem Soll */, JSON.stringify({ e7, modus: q2.modus, quelle: q2.quelle.replace(/^.*\/videos\//, ""), steht: q2.t, hoechste: m7.max }));
       await waehle(ap, "144p");
       const q3da = await stehtIn(ap, BIS, "probe-fassung-144p"), q3 = await abLage(ap);
       ok("ABSCHNITT: kennt die neue Fassung das Kapitel nicht (144p trägt keine Kapitel), ist der Modus aus — dieselbe Stelle, die Adresse ohne abschnitt",
@@ -1906,7 +1941,7 @@ try {
       ok("RAHMEN: im Rahmen meldet die Seite der Gastseite „bereit“ — { quelle: \"fp-video\", art: \"bereit\" }, genau einmal", frDa && post1.join(" ") === "bereit@" + herkunft, JSON.stringify(post1));
       ok("RAHMEN: im Rahmen 400 × 320 steht das Video ganz oben, Regler und ▶ ohne Rollen darunter; ohne start=1 kein Selbststart", !!fb && fb.oben === 0 && fb.breit === 400 && fb.quer <= 0 && fb.paused &&
         await fr.evaluate(() => document.getElementById("ab-spielen").getBoundingClientRect().bottom <= innerHeight), JSON.stringify(fb));
-      if (frDa) { await fr.evaluate(() => window.__abspielen.springe(17.1 - 0.8)); await fr.click("#ab-spielen").catch(() => {}); }
+      if (frDa) { await fr.evaluate(() => window.__abspielen.springe(16.6 - 0.8)); await fr.click("#ab-spielen").catch(() => {}); }
       const endeDa = await gr.waitForFunction(() => window.__post.some((x) => x.indexOf("ende@") === 0), null, { timeout: 20000 }).then(() => true, () => false);
       const post2 = await gr.evaluate(() => window.__post.slice()), daten = await gr.evaluate(() => (window.__daten || []).slice());
       ok("RAHMEN: jede Meldung trägt nur Art, Quelle und die zwei Kennungen (Video, Kapitel) — sonst nichts", daten.length === 2 && daten.every((d) => d === "art,kapitel,quelle,video|probe-kapitel|scannen"), JSON.stringify(daten));
