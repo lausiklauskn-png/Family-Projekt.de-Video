@@ -2,6 +2,99 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "notizblock-erklaervideo-entwurf-480p",
+      "titel": "Notizblock · Erklärvideo (Entwurf 2027, 480p)",
+      "beschreibung": "Kleine Fassung für langsames Netz. Die App im Stand 1.0.4, Schritt für Schritt mit dem Finger: Notizen, Kalender, Einkauf, das Mikrofon über anderen Apps (nur Android, Leiste und fremde Apps nachgestellt), Notizblatt, Portemonnaie, Rechner, Tresor. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "notizblock-erklaervideo-entwurf-480p.mp4",
+      "groesse": 11435775,
+      "sha256": "339f8a7f2bdb80027f19da9ffd3cbe337575fc4968f917875033e5b29e39e7b6",
+      "vorschau": "videos/notizblock-erklaervideo-entwurf-480p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 854,
+      "hoehe": 480,
+      "dauer": 408.833,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 116988,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T17:22:18.543Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "7a6f4d59856690a12c38ba2c1e998c9bccd69b268ab6bccbf171f95cdc0a4197"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "5b4e376963aa0faa4bd117b431951fa2e2c2c9629bd198bbbbf972f4ce441052"
+        },
+        {
+          "groesse": 5435775,
+          "sha256": "b0a8d4379daeaee599009ba5192a51bb9daa1b021721d382bd9ffa8b9f558394"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.9,
+          "titel": "Überblick"
+        },
+        {
+          "id": "notizen",
+          "t": 23.533,
+          "titel": "Notizen"
+        },
+        {
+          "id": "kalender",
+          "t": 68.7,
+          "titel": "Kalender"
+        },
+        {
+          "id": "einkauf",
+          "t": 102.9,
+          "titel": "Einkauf"
+        },
+        {
+          "id": "mikrofon",
+          "t": 144.7,
+          "titel": "Mikrofon"
+        },
+        {
+          "id": "notizblatt",
+          "t": 275.6,
+          "titel": "Notizblatt"
+        },
+        {
+          "id": "portemonnaie",
+          "t": 321.7,
+          "titel": "Portemonnaie"
+        },
+        {
+          "id": "rechner",
+          "t": 352.233,
+          "titel": "Rechner"
+        },
+        {
+          "id": "tresor",
+          "t": 378.1,
+          "titel": "Tresor"
+        },
+        {
+          "id": "schluss",
+          "t": 402.333,
+          "titel": "Schluss"
+        }
+      ],
+      "stufe": "480p",
+      "fassungVon": "notizblock-erklaervideo-entwurf"
+    },
+    {
       "id": "notizblock-erklaervideo-entwurf-1080p",
       "titel": "Notizblock · Erklärvideo (Entwurf 2027, 1080p)",
       "beschreibung": "Große Fassung. Die App im Stand 1.0.4, Schritt für Schritt mit dem Finger: Notizen, Kalender, Einkauf, das Mikrofon über anderen Apps (nur Android, Leiste und fremde Apps nachgestellt), Notizblatt, Portemonnaie, Rechner, Tresor. Nur erfundene Daten. Noch nicht freigegeben.",
