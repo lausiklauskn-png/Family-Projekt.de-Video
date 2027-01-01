@@ -1357,6 +1357,27 @@ try {
       ok("keine Skriptfehler bei den Fassungen auf der Listenseite", fl.__fehler.length === 0, fl.__fehler.join(" | "));
       await fl.close();
 
+      /* Eine angehaltene Ladeschau steht noch in der Karte: ein Wechsel der Fassung schließt sie. */
+      {
+        const fsch = await oeffne(c2, s2.url);
+        const tSchau = tor();
+        s2.stoerung.set(teil("probe-fassung", f180.teile.length - 1), tSchau);
+        await klick(fsch, "probe-fassung", "laden-bilder");
+        const schauAn = await fsch.waitForFunction(() => document.documentElement.classList.contains("ls-an") && (document.querySelector('article.video[data-id="probe-fassung"]') || { getAttribute() {} }).getAttribute("data-lage") === "laedt", null, { timeout: 30000 }).then(() => true, () => false);
+        await klick(fsch, "probe-fassung", "stopp");
+        await warteLage(fsch, "probe-fassung", ["angehalten"], 15000).catch(() => {});
+        const vorSchau = await fsch.evaluate(() => ({ schau: document.documentElement.classList.contains("ls-an"), zurueck: !document.querySelector('article.video[data-id="probe-fassung"] [data-knopf="zurueck"]').hidden }));
+        ok("FASSUNG: Vorbedingung — nach Stopp steht die angehaltene Schau noch in der Karte", schauAn && vorSchau.schau && vorSchau.zurueck, JSON.stringify({ schauAn, vorSchau }));
+        await waehle(fsch, "240p");
+        const nachSchau = await fsch.evaluate(() => { const a = document.querySelector('article.video[data-id^="probe-fassung"]');
+          return { schau: document.documentElement.classList.contains("ls-an"), id: a.getAttribute("data-id"), lage: a.getAttribute("data-lage"), zurueck: !a.querySelector('[data-knopf="zurueck"]').hidden, meldung: a.querySelector('[data-feld="meldung"]').textContent }; });
+        ok("FASSUNG: ein Wechsel schließt eine angehaltene Schau — die neue Karte steht da wie frisch, und sie sagt, dass die Teile freigegeben sind",
+          !nachSchau.schau && nachSchau.id === "probe-fassung-240p" && nachSchau.lage === null && !nachSchau.zurueck && /Die geladenen Teile der Fassung 180p sind freigegeben/.test(nachSchau.meldung), JSON.stringify(nachSchau));
+        tSchau.auf(); s2.stoerung.delete(teil("probe-fassung", f180.teile.length - 1));
+        ok("keine Skriptfehler beim Wechsel mit angehaltener Schau", fsch.__fehler.length === 0, fsch.__fehler.join(" | "));
+        await fsch.close();
+      }
+
       /* Adressen: ?laden=<fassung> und der Anker #video-<fassung> wählen die Fassung in ihrer Karte. */
       const la = await oeffne(c2, s2.url + "index.html?laden=probe-fassung-240p#video-probe-fassung-240p");
       await warteLage(la, "probe-fassung-240p", ["fertig", "fehler"], 30000).catch(() => {});
