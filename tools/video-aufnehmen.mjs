@@ -4,12 +4,14 @@
  *   node tools/video-aufnehmen.mjs <datei.mp4> --id <kennung> --titel "<Titel>"
  *        [--beschreibung "<ein, zwei Sätze>"] [--dateiname <name.mp4>]
  *        [--vorschau <bild.jpg> | --vorschau-bei <sekunden>] [--ersetzen] [--ohne-film] [--anlauf]
- *        [--kapitel <datei.json>] [--ohne-kapitel]
+ *        [--kapitel <datei.json>] [--ohne-kapitel] [--fassung-von <hauptkennung>]
  *   node tools/video-aufnehmen.mjs --entfernen <kennung>
  *   node tools/video-aufnehmen.mjs --film-nachtragen <kennung>
  *   node tools/video-aufnehmen.mjs --kapitel-nachtragen <kennung> <datei.json>
  *   node tools/video-aufnehmen.mjs --umleitung <alte-kennung> <neue-kennung>
  *   node tools/video-aufnehmen.mjs --umleitung-entfernen <alte-kennung>
+ *   node tools/video-aufnehmen.mjs --fassung-nachtragen <kennung> <hauptkennung>
+ *   node tools/video-aufnehmen.mjs --fassung-loesen <kennung>
  *   node tools/video-aufnehmen.mjs --liste
  *
  * Was es tut:
@@ -46,6 +48,17 @@
  *     mehr in der Liste steht und das Ziel darin steht: dann führen alte Links
  *     (abspielen.html?id=…, index.html?laden=…#video-…) zur neuen Fassung. Genau
  *     ein Schritt, keine Kette. Das Ziel muss beim Eintragen in der Liste stehen.
+ *   · --fassung-von <hauptkennung> nimmt das Video als weitere FASSUNG eines
+ *     vorhandenen auf (dasselbe Video in einer anderen Stufe, z. B. 480p neben
+ *     720p); --fassung-nachtragen tut dasselbe für einen Eintrag, der schon da
+ *     ist. Das Werkzeug schreibt zwei Felder: `stufe` („720p“: die kurze Seite
+ *     des GEMESSENEN Bildes) an jede Fassung und `fassungVon` an jede weitere.
+ *     Die Seiten zeigen eine Familie in EINER Karte und bieten im Abspieler die
+ *     Wahl „1080p · 720p · 480p“ mit Dateigröße an. Geprüft wird VOR dem
+ *     Schreiben: die Hauptfassung steht in der Liste, keine Kette, das Bild ist
+ *     gemessen, jede Stufe nur einmal, gleiche Länge (± 1 s: derselbe Schnitt),
+ *     höchstens 6 Fassungen. --fassung-loesen macht daraus wieder einen eigenen
+ *     Eintrag. Eine Hauptfassung mit Fassungen lässt sich nicht entfernen.
  *
  * Grenzen, die es selbst prüft (GitHub Pages):
  *   · eine Seite darf höchstens 1 GB groß sein → über 1 000 000 000 Bytes bricht es ab
@@ -152,6 +165,89 @@ export function umleitungLage(d, alt) {
   if (!Object.prototype.hasOwnProperty.call(u, alt)) return "keine";
   if (videos.some((v) => v.id === alt)) return "ruht";
   return videos.some((v) => v.id === u[alt]) ? "greift" : "leer";
+}
+
+/* Fassungen (HS-VIDEO 2027-01-01: „eine Auswahl 1080p · 720p · 480p mit Dateigröße … je Video EINE Karte mit den
+   Fassungen darin statt drei Karten“). Dasselbe Video in mehreren Stufen. Zwei Felder verbinden sie: `stufe` an
+   jeder Fassung, `fassungVon` (die Kennung der Hauptfassung) an jeder weiteren. Die Grenze und die Form der Stufe
+   stehen ebenso in assets/laden.js und assets/abspielen.js (fassungenVon); die Smoke-Probe vergleicht sie.
+   Die Stufe wird nie genannt, sondern gerechnet: die kurze Seite des gemessenen Bildes (1920 × 1080 → „1080p“,
+   auch hochkant). Ohne gemessenes Bild keine Stufe. */
+export const FASSUNGEN_MAX = 6;
+export const STUFE = /^[1-9][0-9]{2,3}p$/;
+export const FASSUNG_LAENGE_SPIEL = 1;   /* Sekunden: so weit dürfen die Längen auseinanderliegen und sind noch derselbe Schnitt */
+export function stufeAus(breite, hoehe) {
+  if (!Number.isInteger(breite) || !Number.isInteger(hoehe) || breite <= 0 || hoehe <= 0) return null;
+  const s = Math.min(breite, hoehe) + "p";
+  return STUFE.test(s) ? s : null;
+}
+function laengeGemessen(x) { return typeof x === "number" && Number.isFinite(x) && x > 0; }
+export function gleicheLaenge(a, b) { return laengeGemessen(a) && laengeGemessen(b) && Math.abs(a - b) <= FASSUNG_LAENGE_SPIEL; }
+/* Darf „id“ eine Fassung von „hauptId“ sein? Gibt { ok: true, stufe, hauptStufe, laengeWeichtAb } oder
+   { ok: false, grund, code }. Schreibt nichts. `mass` ist die Messung eines Videos, das gerade erst aufgenommen
+   wird (sonst gilt der Eintrag aus der Liste). `strengeLaenge` (Vorgabe): eine andere Länge ist ein Fehler. Beim
+   Ersetzen einer Fassung, die schon zur Familie gehört, ist sie nur eine Warnung — sonst ließe sich ein neuer
+   Schnitt nie Fassung für Fassung nachziehen. */
+export function fassungPruefen(d, id, hauptId, mass, strengeLaenge = true) {
+  const nein = (grund, code = 1) => ({ ok: false, grund, code });
+  if (typeof id !== "string" || !KENNUNG.test(id)) return nein("ungültige Kennung: " + id, 2);
+  if (typeof hauptId !== "string" || !KENNUNG.test(hauptId)) return nein("ungültige Kennung der Hauptfassung: " + hauptId, 2);
+  if (id === hauptId) return nein("ein Video kann nicht seine eigene Fassung sein", 2);
+  const videos = d && Array.isArray(d.videos) ? d.videos : [];
+  const haupt = videos.find((v) => v.id === hauptId);
+  if (!haupt) return nein(`die Hauptfassung „${hauptId}“ steht nicht in der Liste`);
+  if (haupt.fassungVon !== undefined) return nein(`„${hauptId}“ ist selbst eine Fassung (von „${haupt.fassungVon}“) — keine Kette; nenne die Hauptfassung direkt`);
+  const eigene = videos.filter((v) => v.fassungVon === id);
+  if (eigene.length) return nein(`„${id}“ ist selbst Hauptfassung (von ${eigene.map((v) => v.id).join(", ")}) — keine Kette; löse diese Fassungen erst (--fassung-loesen)`);
+  const m = mass || videos.find((v) => v.id === id);
+  if (!m) return nein("kein Video mit der Kennung " + id);
+  const stufe = stufeAus(m.breite, m.hoehe), hauptStufe = stufeAus(haupt.breite, haupt.hoehe);
+  if (!stufe) return nein(`das Bild von „${id}“ ist nicht gemessen (ffprobe fehlte) oder seine kurze Seite liegt nicht zwischen 100 und 9999 Pixeln — ohne gemessenes Bild keine Stufe`);
+  if (!hauptStufe) return nein(`das Bild der Hauptfassung „${hauptId}“ ist nicht gemessen oder seine kurze Seite liegt nicht zwischen 100 und 9999 Pixeln — ohne gemessenes Bild keine Stufe`);
+  const andere = videos.filter((v) => v.fassungVon === hauptId && v.id !== id);
+  if (andere.length + 2 > FASSUNGEN_MAX) return nein(`„${hauptId}“ hätte dann ${andere.length + 2} Fassungen — höchstens ${FASSUNGEN_MAX}`);
+  const belegt = [[hauptId, hauptStufe]].concat(andere.map((v) => [v.id, v.stufe])).find((x) => x[1] === stufe);
+  if (belegt) return nein(`die Stufe ${stufe} gibt es bei „${hauptId}“ schon (${belegt[0]}) — jede Stufe nur einmal`);
+  const laengeWeichtAb = !gleicheLaenge(m.dauer, haupt.dauer);
+  if (laengeWeichtAb && strengeLaenge) {
+    if (!laengeGemessen(m.dauer) || !laengeGemessen(haupt.dauer)) return nein("die Länge ist nicht gemessen (ffprobe fehlte) — ohne sie lässt sich nicht prüfen, ob es derselbe Schnitt ist");
+    return nein(`„${id}“ ist ${m.dauer} s lang, die Hauptfassung „${hauptId}“ ${haupt.dauer} s — das ist nicht derselbe Schnitt (erlaubt: ± ${FASSUNG_LAENGE_SPIEL} s)`);
+  }
+  return { ok: true, stufe, hauptStufe, laengeWeichtAb };
+}
+/* Die Familien der Liste, so wie die Felder sie nennen: [{ haupt, hauptId, glieder: [Einträge, höchste Stufe zuerst], probleme: [Text] }].
+   Ein Problem ist alles, was das Werkzeug nie schreiben würde. Bei manchen zeigen die Seiten jeden Eintrag für sich
+   (Hauptfassung fehlt, Kette, Stufe fehlt oder doppelt, zu viele); eine andere Länge oder eine Stufe, die nicht zum
+   gemessenen Bild passt, sehen die Seiten nicht — das meldet nur --liste und die Smoke-Probe. */
+export function familienVon(d) {
+  const videos = d && Array.isArray(d.videos) ? d.videos : [];
+  const hauptIds = [...new Set(videos.filter((v) => v.fassungVon !== undefined).map((v) => String(v.fassungVon)))];
+  return hauptIds.map((hauptId) => {
+    const haupt = videos.find((v) => v.id === hauptId), weitere = videos.filter((v) => String(v.fassungVon) === hauptId);
+    const glieder = (haupt ? [haupt] : []).concat(weitere), probleme = [];
+    if (!haupt) probleme.push(`die Hauptfassung „${hauptId}“ steht nicht in der Liste`);
+    else if (haupt.fassungVon !== undefined) probleme.push(`die Hauptfassung „${hauptId}“ ist selbst eine Fassung (Kette)`);
+    if (glieder.length > FASSUNGEN_MAX) probleme.push(`${glieder.length} Fassungen — höchstens ${FASSUNGEN_MAX}`);
+    const gesehen = new Map();
+    for (const v of glieder) {
+      const soll = stufeAus(v.breite, v.hoehe);
+      if (typeof v.stufe !== "string" || !STUFE.test(v.stufe)) probleme.push(`${v.id}: die Stufe fehlt oder ist ungültig`);
+      else if (v.stufe !== soll) probleme.push(`${v.id}: die Stufe ${v.stufe} passt nicht zum gemessenen Bild (${soll || "nicht gemessen"})`);
+      else if (gesehen.has(v.stufe)) probleme.push(`${v.id}: die Stufe ${v.stufe} trägt schon ${gesehen.get(v.stufe)}`);
+      else gesehen.set(v.stufe, v.id);
+      if (haupt && v !== haupt && !gleicheLaenge(v.dauer, haupt.dauer)) probleme.push(`${v.id}: ${v.dauer} s lang, die Hauptfassung ${haupt.dauer} s — ein anderer Schnitt`);
+    }
+    glieder.sort((a, b) => (parseInt(b.stufe, 10) || 0) - (parseInt(a.stufe, 10) || 0));
+    return { haupt: haupt || null, hauptId, glieder, probleme };
+  });
+}
+function mbText(bytes) { return (bytes / 1e6).toFixed(1) + " MB"; }
+function familieZeile(glieder) { return glieder.map((v) => v.stufe + " (" + v.id + ", " + mbText(v.groesse) + ")").join(" · "); }
+/* Die zwei Felder stehen immer am Ende des Eintrags, in dieser Reihenfolge — so bleibt ein Unterschied in der Liste lesbar. */
+function fassungFelder(v, stufe, hauptId) {
+  delete v.stufe; delete v.fassungVon;
+  if (stufe) v.stufe = stufe;
+  if (hauptId) v.fassungVon = hauptId;
 }
 
 export function kapitelZeile(kapitel) { return kapitel.map((k) => uhr(k.t) + " " + k.titel + " [" + k.id + "]").join(" · "); }
@@ -393,16 +489,72 @@ function umleitungEntfernen(alt, wurzel = WURZEL) {
   console.log(`✓ Umleitung entfernt: ${alt} (zeigte auf ${ziel})`);
 }
 
+/* Für einen Eintrag, der schon da ist: als Fassung eines anderen eintragen. Nur die zwei Felder
+   (und die Stufe der Hauptfassung) ändern sich; die Videodateien fasst das hier nicht an. */
+function fassungNachtragen(id, hauptId, wurzel = WURZEL) {
+  if (!hauptId) fehler("Fassung wovon? node tools/video-aufnehmen.mjs --fassung-nachtragen <kennung> <hauptkennung>", 2);
+  const d = listeLesen(join(wurzel, "videos.json"));
+  const p = fassungPruefen(d, id, hauptId);
+  if (!p.ok) fehler("Fassung: " + p.grund + " — nichts geschrieben.", p.code);
+  const v = d.videos.find((x) => x.id === id), haupt = d.videos.find((x) => x.id === hauptId);
+  const vorher = v.fassungVon;
+  fassungFelder(v, p.stufe, hauptId);
+  fassungFelder(haupt, p.hauptStufe, null);
+  /* wechselte die Fassung die Familie, verliert die alte Hauptfassung ihre Stufe, wenn sie jetzt allein steht */
+  if (vorher !== undefined && vorher !== hauptId) alleinStehende(d, vorher);
+  listeSchreiben(d, join(wurzel, "videos.json"));
+  const fam = familienVon(d).find((f) => f.hauptId === hauptId);
+  console.log(`✓ Fassung: ${id} (${p.stufe}) gehört jetzt zu ${hauptId} (${p.hauptStufe})` + (vorher !== undefined && vorher !== hauptId ? ` — vorher zu ${vorher}` : ""));
+  console.log(`  Die Seiten zeigen EINE Karte mit der Wahl: ${familieZeile(fam.glieder)}`);
+  console.log("  Jetzt prüfen: node tests/smoke.mjs");
+}
+
+/* Hat eine Hauptfassung keine weitere Fassung mehr, fällt ihre Stufe weg: sie ist wieder ein Eintrag wie jeder andere. */
+function alleinStehende(d, hauptId) {
+  const haupt = d.videos.find((x) => x.id === hauptId);
+  if (!haupt || haupt.fassungVon !== undefined || d.videos.some((x) => x.fassungVon === hauptId)) return false;
+  if (haupt.stufe === undefined) return false;
+  fassungFelder(haupt, null, null);
+  return true;
+}
+
+function fassungLoesen(id, wurzel = WURZEL) {
+  if (!KENNUNG.test(String(id))) fehler("ungültige Kennung: " + id, 2);
+  const d = listeLesen(join(wurzel, "videos.json"));
+  const v = d.videos.find((x) => x.id === id);
+  if (!v) fehler("kein Video mit der Kennung " + id);
+  if (v.fassungVon === undefined) {
+    const eigene = d.videos.filter((x) => x.fassungVon === id).map((x) => x.id);
+    if (eigene.length) fehler(`„${id}“ ist die Hauptfassung. Gelöst werden die weiteren Fassungen, jede einzeln: ${eigene.map((x) => "--fassung-loesen " + x).join(" · ")}`);
+    fehler(`„${id}“ ist keine Fassung eines anderen Videos`);
+  }
+  const hauptId = String(v.fassungVon);
+  fassungFelder(v, null, null);
+  const allein = alleinStehende(d, hauptId);
+  listeSchreiben(d, join(wurzel, "videos.json"));
+  console.log(`✓ Fassung gelöst: ${id} ist wieder ein eigener Eintrag (war eine Fassung von ${hauptId}).`);
+  if (allein) console.log(`  ${hauptId} hat keine weitere Fassung mehr und steht wieder wie ein einzelnes Video da.`);
+}
+
 function entfernen(id, wurzel = WURZEL) {
   if (!KENNUNG.test(id)) fehler("ungültige Kennung: " + id, 2);
   const d = listeLesen(join(wurzel, "videos.json"));
+  /* Eine Hauptfassung mit Fassungen geht nicht still: die Fassungen stünden ohne sie da. */
+  const fassungen = d.videos.filter((v) => v.fassungVon === id).map((v) => v.id);
+  if (fassungen.length) {
+    fehler(`„${id}“ ist die Hauptfassung von ${fassungen.length === 1 ? "einer weiteren Fassung" : fassungen.length + " weiteren Fassungen"} (${fassungen.join(", ")}). ` +
+      "Erst diese entfernen oder mit --fassung-loesen lösen — nichts entfernt.");
+  }
+  const war = d.videos.find((v) => v.id === id);
   const vorher = d.videos.length;
   d.videos = d.videos.filter((v) => v.id !== id);
   const ordner = join(wurzel, "videos", id);
   if (d.videos.length === vorher && !existsSync(ordner)) fehler("kein Video mit der Kennung " + id);
   if (existsSync(ordner)) rmSync(ordner, { recursive: true });
+  const hauptAllein = war && war.fassungVon !== undefined && alleinStehende(d, String(war.fassungVon));
   listeSchreiben(d, join(wurzel, "videos.json"));
   console.log("✓ entfernt: " + id + " — von der Seite weg, in der Git-Historie bleibt es.");
+  if (hauptAllein) console.log(`  ${war.fassungVon} hat keine weitere Fassung mehr und steht wieder wie ein einzelnes Video da.`);
   /* Was das für alte Links heißt: greift jetzt eine Umleitung, oder laufen welche ins Leere? */
   const u = umleitungenVon(d);
   if (Object.prototype.hasOwnProperty.call(u, id)) {
@@ -431,6 +583,9 @@ function aufnehmen(a) {
   if (a.kapitel !== undefined && a["ohne-kapitel"]) fehler("--kapitel und --ohne-kapitel zusammen — eins von beiden", 2);
   /* Ein ersetztes Video hat andere Zeiten: die alten Kapitel passen nicht mehr. Still
      wegfallen sollen sie aber auch nicht — also neu mitgeben oder ausdrücklich verzichten. */
+  /* Fassungen: --fassung-von nennt die Hauptfassung. Ohne den Schalter bleibt ein ersetztes Video, was es war. */
+  const hauptId = a["fassung-von"] !== undefined ? a["fassung-von"] : (alt && alt.fassungVon !== undefined ? String(alt.fassungVon) : null);
+  const eigeneFassungen = d.videos.filter((v) => v.fassungVon === id);
   const alteKapitel = alt && Array.isArray(alt.kapitel) ? alt.kapitel.length : 0;
   if (alteKapitel && a.kapitel === undefined && !a["ohne-kapitel"]) {
     fehler(`„${id}“ hat ${alteKapitel} Kapitel. Mit dem neuen Video ändern sich die Zeiten: mit --kapitel <datei.json> die neue Liste mitgeben oder mit --ohne-kapitel ausdrücklich darauf verzichten.`);
@@ -456,6 +611,19 @@ function aufnehmen(a) {
     if (!p.ok) fehler("Kapitelliste: " + p.grund + " — nichts geschrieben.");
     kapitel = p.kapitel;
   }
+  /* Auch die Fassung wird VOR dem Schreiben geprüft — gegen das gemessene Bild und die gemessene Länge. */
+  let fassung = null, stufe = null;
+  if (hauptId !== null) {
+    fassung = fassungPruefen(d, id, hauptId, m, a["fassung-von"] !== undefined);
+    if (!fassung.ok) fehler("Fassung: " + fassung.grund + " — nichts geschrieben.", fassung.code);
+    stufe = fassung.stufe;
+  } else if (eigeneFassungen.length) {
+    /* Die Hauptfassung wird ersetzt: ihre Stufe kommt aus dem neuen Bild und darf keiner Fassung gleichen. */
+    stufe = stufeAus(m.breite, m.hoehe);
+    if (!stufe) fehler(`Fassung: „${id}“ ist die Hauptfassung von ${eigeneFassungen.map((v) => v.id).join(", ")}; das Bild des neuen Videos ist nicht gemessen oder seine kurze Seite liegt nicht zwischen 100 und 9999 Pixeln — ohne gemessenes Bild keine Stufe. Nichts geschrieben.`);
+    const gleich = eigeneFassungen.find((v) => v.stufe === stufe);
+    if (gleich) fehler(`Fassung: das neue Video hat die Stufe ${stufe} — die trägt schon die Fassung ${gleich.id}. Jede Stufe nur einmal. Nichts geschrieben.`);
+  }
 
   if (existsSync(ordner)) rmSync(ordner, { recursive: true });
   mkdirSync(ordner, { recursive: true });
@@ -479,8 +647,14 @@ function aufnehmen(a) {
     teile: z.teile
   };
   if (kapitel.length) eintrag.kapitel = kapitel;
+  fassungFelder(eintrag, stufe, hauptId);
   d.videos = d.videos.filter((v) => v.id !== id);
   d.videos.push(eintrag);
+  if (fassung) {
+    fassungFelder(d.videos.find((v) => v.id === hauptId), fassung.hauptStufe, null);
+    /* wechselte ein ersetztes Video die Familie, steht die alte Hauptfassung vielleicht wieder allein */
+    if (alt && alt.fassungVon !== undefined && alt.fassungVon !== hauptId) alleinStehende(d, String(alt.fassungVon));
+  }
   listeSchreiben(d);
 
   console.log(`✓ ${id}: ${z.teile.length} Teile · ${(z.groesse / 1e6).toFixed(1)} MB · sha256 ${z.sha256}`);
@@ -490,6 +664,13 @@ function aufnehmen(a) {
   if (Object.prototype.hasOwnProperty.call(ua, id)) console.log(`  Hinweis: für ${id} steht eine Umleitung nach ${ua[id]} in der Liste. Sie ruht, solange dieses Video da ist.`);
   if (kapitel.length) console.log(`  ${kapitel.length} Kapitel: ${kapitelZeile(kapitel)}`);
   else if (alteKapitel) console.log(`  ohne Kapitel (--ohne-kapitel): die ${alteKapitel} alten sind weg.`);
+  const fam = familienVon(d).find((f) => f.hauptId === (hauptId || id));
+  if (fam) {
+    console.log(`  ${hauptId ? "Fassung " + stufe + " von " + hauptId : "Hauptfassung " + stufe} — die Seiten zeigen EINE Karte mit der Wahl: ${familieZeile(fam.glieder)}`);
+    /* Ein neuer Schnitt kommt Fassung für Fassung: bis alle nachgezogen sind, sagt das Werkzeug, welche noch die alte Länge haben. */
+    const anders = fam.glieder.filter((v) => fam.haupt && v !== fam.haupt && !gleicheLaenge(v.dauer, fam.haupt.dauer)).map((v) => v.id);
+    if (anders.length) console.warn(`⚠ andere Länge als die Hauptfassung ${fam.hauptId} (${fam.haupt.dauer} s): ${anders.join(", ")} — das ist ein anderer Schnitt. Diese Fassungen ebenfalls ersetzen; bis dahin meldet node tests/smoke.mjs es als ROT.`);
+  }
   if (jetzt > SEITE_WARNUNG) console.warn("⚠ die Seite nähert sich der Grenze von 1 GB.");
   console.log("  Jetzt prüfen: node tests/smoke.mjs");
 }
@@ -499,7 +680,13 @@ if (istDirekt) {
   const a = argumente(process.argv.slice(2));
   if (a.liste) {
     const dl = listeLesen();
-    for (const v of dl.videos) console.log(`${v.id}  ${(v.groesse / 1e6).toFixed(1)} MB  ${v.titel}` + (Array.isArray(v.kapitel) && v.kapitel.length ? `  · ${v.kapitel.length} Kapitel` : ""));
+    const familien = familienVon(dl);
+    for (const v of dl.videos) {
+      const fam = familien.find((f) => f.hauptId === v.id || (v.fassungVon !== undefined && f.hauptId === String(v.fassungVon)));
+      const alsFassung = !fam ? "" : v.fassungVon !== undefined ? `  · Fassung ${v.stufe} von ${v.fassungVon}` : `  · Hauptfassung ${v.stufe} (${fam.glieder.length} Fassungen)`;
+      console.log(`${v.id}  ${(v.groesse / 1e6).toFixed(1)} MB  ${v.titel}` + (Array.isArray(v.kapitel) && v.kapitel.length ? `  · ${v.kapitel.length} Kapitel` : "") + alsFassung);
+    }
+    for (const f of familien) for (const text of f.probleme) console.log(`⚠ Fassungen von ${f.hauptId}: ${text}`);
     const ul = umleitungenVon(dl);
     for (const k of Object.keys(ul)) console.log(`Umleitung: ${k} → ${ul[k]} — ${LAGE_TEXT[umleitungLage(dl, k)]}`);
     console.log(`Seite: ${(seitenGroesse() / 1e6).toFixed(1)} MB von 1 000 MB`);
@@ -508,7 +695,9 @@ if (istDirekt) {
   else if (a["kapitel-nachtragen"]) kapitelNachtragen(a["kapitel-nachtragen"], a.frei[0] || a.kapitel);
   else if (a.umleitung) umleitungSetzen(a.umleitung, a.frei[0]);
   else if (a["umleitung-entfernen"]) umleitungEntfernen(a["umleitung-entfernen"]);
+  else if (a["fassung-nachtragen"]) fassungNachtragen(a["fassung-nachtragen"], a.frei[0]);
+  else if (a["fassung-loesen"]) fassungLoesen(a["fassung-loesen"]);
   else aufnehmen(a);
 }
 
-export { entfernen, filmNachtragen, kapitelNachtragen, umleitungSetzen, umleitungEntfernen, relative, basename };
+export { entfernen, filmNachtragen, kapitelNachtragen, umleitungSetzen, umleitungEntfernen, fassungNachtragen, fassungLoesen, relative, basename };

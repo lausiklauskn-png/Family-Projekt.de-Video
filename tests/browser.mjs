@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Probe im echten Browser: Laden, Prüfsummen, Fehler und Weiterladen, Abspielen,
- * Kapitel und Sprungadressen, Umleitung alter Kennungen, Offline, ⟳, Installieren, Bewegung.
+ * Kapitel und Sprungadressen, Umleitung alter Kennungen, Fassungen (eine Karte, Wahl der Qualität),
+ * Offline, ⟳, Installieren, Bewegung.
  *
  *   node tests/browser.mjs
  *
@@ -199,14 +200,18 @@ try {
   /* ════ 1 · der echte Baum ════ */
   kopf("1 · der echte Baum: das echte Video, Teil für Teil");
   const liste = JSON.parse(readFileSync(join(WURZEL, "videos.json"), "utf8"));
-  const echt = liste.videos[0];
+  /* Fassungen desselben Videos stehen in EINER Karte, die Hauptfassung ist vorgewählt. Geladen wird deshalb das
+     Video, das die erste Karte zeigt: der erste Eintrag oder, ist er eine Fassung, seine Hauptfassung. */
+  const erster = liste.videos[0];
+  const echt = erster.fassungVon !== undefined ? liste.videos.find((v) => v.id === erster.fassungVon) || erster : erster;
+  const kartenSoll = liste.videos.filter((v) => v.fassungVon === undefined).length;
   const srv = await starteServer(WURZEL);
   aufraeumen.push(() => srv.close());
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
   aufraeumen.push(() => ctx.close());
   const p = await oeffne(ctx, srv.url);
   const nKarten = await p.$$eval("article.video", (a) => a.length);
-  ok(`so viele Karten wie Videos in der Liste (${liste.videos.length})`, nKarten === liste.videos.length, nKarten);
+  ok(`so viele Karten wie Videos in der Liste — Fassungen desselben Videos stehen in einer (${kartenSoll} Karten aus ${liste.videos.length} Einträgen)`, nKarten === kartenSoll, nKarten);
   const nTeile = await p.$$eval(`${karteSel(echt.id)} .streifen .feld`, (a) => a.length);
   ok(`der Streifen hat ${echt.teile.length} Felder`, nTeile === echt.teile.length, nTeile);
 
@@ -224,7 +229,7 @@ try {
     const z = await sichtbareZeilen(p);
     const falsch = z.filter((x) => x.zeilen !== x.soll);
     ok(`bei ${breite} px: jedes Feld der Daten hat so viele Zeilen wie Angaben (keine Angabe bricht mittendrin um)`,
-      z.length === 5 * liste.videos.length && falsch.length === 0, JSON.stringify(falsch.length ? falsch : z));
+      z.length === 5 * kartenSoll && falsch.length === 0, JSON.stringify(falsch.length ? falsch : z));
     const q = await querlauf(p);
     ok(`bei ${breite} px: kein waagerechtes Rollen`, q <= 0, q + " px");
   }
@@ -277,6 +282,40 @@ try {
     }
     if (!kannH264) console.log("  · dieser Browser spielt kein H.264 — die Sprungadresse am echten MP4 ist hier NICHT gemessen");
   } else console.log("  · kein Video der Liste trägt Kapitel — im echten Baum ist dazu nichts gemessen");
+  /* Fassungen im echten Baum: jede Familie der Liste steht in einer Karte mit ihrer Wahl; im Abspieler wechselt die
+     Qualität an derselben Stelle. Wie oben NACH dem Laden, und am echten MP4 nur, wenn der Browser H.264 spielt. */
+  const mbDe = (b) => (b / 1e6).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " MB";
+  const familien = liste.videos.filter((v) => v.fassungVon === undefined && liste.videos.some((x) => x.fassungVon === v.id))
+    .map((h) => [h, ...liste.videos.filter((x) => x.fassungVon === h.id)].sort((a, b) => parseInt(b.stufe, 10) - parseInt(a.stufe, 10)));
+  if (familien.length) {
+    const wahlAuf = await p.evaluate(() => [...document.querySelectorAll("article.video")].map((a) => ({ id: a.getAttribute("data-id"),
+      wahl: [...a.querySelectorAll(".fassung-wahl .fassung-knopf")].map((b) => [b.querySelector(".fassung-stufe").textContent, b.querySelector(".fassung-groesse").textContent, b.getAttribute("aria-pressed")].join(" | ")) })));
+    const falscheWahl = familien.filter((f) => { const haupt = f.find((v) => v.fassungVon === undefined), k = wahlAuf.find((x) => x.id === haupt.id);
+      return !k || k.wahl.join(" ; ") !== f.map((v) => [v.stufe, mbDe(v.groesse), String(v === haupt)].join(" | ")).join(" ; "); }).map((f) => f.find((v) => v.fassungVon === undefined).id);
+    ok(`FASSUNG: jede der ${familien.length} Familien der Liste steht in EINER Karte — die Wahl nennt jede Stufe mit ihrer Dateigröße, die Hauptfassung ist gedrückt`, falscheWahl.length === 0, JSON.stringify(falscheWahl));
+    const einzeln = wahlAuf.filter((x) => !familien.some((f) => f.some((v) => v.id === x.id)) && x.wahl.length);
+    ok("FASSUNG: ein Video ohne Fassungen trägt keine Wahl", einzeln.length === 0, JSON.stringify(einzeln));
+    const fam = familien[0], haupt = fam.find((v) => v.fassungVon === undefined), andere = fam.find((v) => v !== haupt);
+    const kannH264 = await p.evaluate(() => !!document.createElement("video").canPlayType('video/mp4; codecs="avc1.42E01E"'));
+    if (kannH264) {
+      const STELLE = Math.min(20, Math.floor(haupt.dauer / 2));
+      const e = await ctx.newPage();
+      await e.goto(srv.url + "abspielen.html?id=" + haupt.id + "&t=" + STELLE, { waitUntil: "load" });
+      const steht = (seite, soll) => seite.waitForFunction((t) => { const x = window.__abspielen && window.__abspielen.vid; return x && isFinite(x.duration) && x.duration > 0 && !x.seeking && x.readyState >= 2 && Math.abs(x.currentTime - t) < 0.05; }, soll, { timeout: 90000 }).then(() => true, () => false);
+      const vorher = await steht(e, STELLE);
+      const breiteVor = await e.evaluate(() => window.__abspielen.vid.videoWidth);
+      await e.evaluate((stufe) => [...document.querySelectorAll("#ab-fassung-wahl .fassung-knopf")].find((b) => b.querySelector(".fassung-stufe").textContent === stufe).click(), andere.stufe);
+      await e.waitForFunction((id) => (window.__abspielen.vid.currentSrc || "").indexOf("/videos/" + id + "/") >= 0, andere.id, { timeout: 30000 }).catch(() => {});
+      const nachher = await steht(e, STELLE);
+      const st = await e.evaluate(() => { const x = window.__abspielen.vid; return { t: x.currentTime, paused: x.paused, breite: x.videoWidth, such: location.search, laden: document.getElementById("ab-laden").getAttribute("href"),
+        ladenText: document.getElementById("ab-laden").textContent, gedrueckt: [...document.querySelectorAll('#ab-fassung-wahl .fassung-knopf[aria-pressed="true"] .fassung-stufe')].map((x) => x.textContent).join(",") }; });
+      ok(`FASSUNG: am echten MP4 — ${haupt.id}: Wechsel von ${haupt.stufe} auf ${andere.stufe} bleibt an derselben Stelle (${STELLE} s), ohne Selbststart`,
+        vorher && nachher && st.paused && st.breite === andere.breite && breiteVor === haupt.breite && st.gedrueckt === andere.stufe, JSON.stringify({ vorher, nachher, breiteVor, st }));
+      ok("FASSUNG: am echten MP4 — Adresse und „Herunterladen“ nennen danach die gewählte Fassung",
+        new URLSearchParams(st.such).get("id") === andere.id && st.laden === `index.html?laden=${andere.id}#video-${andere.id}` && st.ladenText.includes(andere.stufe + " · " + mbDe(andere.groesse)), JSON.stringify(st));
+      await e.close();
+    } else console.log("  · dieser Browser spielt kein H.264 — der Wechsel der Fassung am echten MP4 ist hier NICHT gemessen");
+  } else console.log("  · die Liste trägt keine Fassungen — im echten Baum ist dazu nichts gemessen");
   ok("keine Skriptfehler im echten Baum", p.__fehler.length === 0, p.__fehler.join(" | "));
   await ctx.close(); aufraeumen.pop();
   await srv.close(); aufraeumen.pop();
@@ -675,6 +714,20 @@ try {
     const KN = vk ? vk.teile.length : 0, HALB = Math.floor(KN / 2);
     ok(`probe-kapitel liegt in vielen Teilen (${KN}) und trägt ${KAP.length} Kapitel`, KN >= 16 && !!vk && Array.isArray(vk.kapitel) && vk.kapitel.length === KAP.length,
       JSON.stringify(vk && vk.kapitel && vk.kapitel.length));
+    /* Eine Familie: dasselbe Video in drei Stufen (Fassungen), für Abschnitt 2m. Auch sie entsteht vor dem ersten
+       Abspielen. Die Hauptfassung (180p) und die größte tragen dieselben Kapitel, die kleinste keine. */
+    const fasFilm = { "probe-fassung": kfilm };
+    for (const [id, bild, rate] of [["probe-fassung-240p", "426x240", "500k"], ["probe-fassung-144p", "256x144", "150k"]]) {
+      fasFilm[id] = join(tmp, id + ".webm");
+      execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=" + bild + ":rate=25", "-t", "60",
+        "-c:v", "libvpx-vp9", "-b:v", rate, "-deadline", "realtime", "-cpu-used", "8", "-g", "25", "-an", "-cues_to_front", "1", fasFilm[id]]);
+    }
+    const rf = [
+      lauf([fasFilm["probe-fassung"], "--id", "probe-fassung", "--titel", "Probe Fassung 180p", "--teil", "100000", "--ohne-film", "--kapitel", kapDatei]),
+      lauf([fasFilm["probe-fassung-240p"], "--id", "probe-fassung-240p", "--titel", "Probe Fassung 240p", "--teil", "100000", "--ohne-film", "--kapitel", kapDatei, "--fassung-von", "probe-fassung"]),
+      lauf([fasFilm["probe-fassung-144p"], "--id", "probe-fassung-144p", "--titel", "Probe Fassung 144p", "--teil", "100000", "--ohne-film", "--fassung-von", "probe-fassung"])
+    ];
+    ok("Werkzeug nimmt probe-fassung und zwei weitere Fassungen auf (--fassung-von)", rf.every((r) => r.status === 0), rf.map((r) => r.stderr).join(" "));
 
     kopf("2j · Abspielen über den Service-Worker: Zeit, Pause, Springen, Teil für Teil");
     {
@@ -1183,6 +1236,307 @@ try {
       const n4 = await ersetztAuf(l4);
       ok("UMLEITUNG: eine Kennung, die noch in der Liste steht, lädt auf der Listenseite sich selbst — kein Satz", !!eigen && eigen.lage === "fertig" && n4.length === 0, JSON.stringify({ lage: eigen && eigen.lage, n4 }));
       await l4.close();
+    }
+
+    kopf("2m · Fassungen: eine Karte je Video, Wahl der Qualität, Wechsel an derselben Stelle");
+    {
+      const lst = () => JSON.parse(readFileSync(join(kopie, "videos.json"), "utf8"));
+      const F = (id) => lst().videos.find((v) => v.id === id);
+      const f180 = F("probe-fassung"), f240 = F("probe-fassung-240p"), f144 = F("probe-fassung-144p");
+      ok("FASSUNG: Vorbedingung — das Werkzeug hat die drei Einträge verbunden (stufe aus dem gemessenen Bild, fassungVon an den zwei weiteren)",
+        !!f180 && !!f240 && !!f144 && f180.stufe === "180p" && f180.fassungVon === undefined && f240.stufe === "240p" && f240.fassungVon === "probe-fassung" && f144.stufe === "144p" && f144.fassungVon === "probe-fassung",
+        JSON.stringify([f180, f240, f144].map((v) => v && [v.id, v.stufe, v.fassungVon])));
+      ok("FASSUNG: Vorbedingung — die drei Dateien sind verschieden groß (sonst misst die Dateigröße an den Knöpfen nichts)", new Set([f180.groesse, f240.groesse, f144.groesse]).size === 3, [f180.groesse, f240.groesse, f144.groesse].join(" "));
+      const GROESSEN = [f240, f180, f144].map((v) => mbDe(v.groesse)).join(" ");
+      const mmssT = (x) => Math.floor(x / 60) + ":" + String(Math.floor(x % 60)).padStart(2, "0");
+      const kartenSoll2 = lst().videos.filter((v) => v.fassungVon === undefined && Array.isArray(v.teile) && v.teile.length > 0).length;
+      const tor = () => { let auf; const offen = new Promise((r) => { auf = r; }); return { art: "tor", mal: Infinity, offen, auf }; };
+      const hinterTor = (v, t) => { for (let i = 0; i < v.teile.length; i++) s2.stoerung.set(teil(v.id, i), t); };
+      const ohneTor = (v) => { for (let i = 0; i < v.teile.length; i++) s2.stoerung.delete(teil(v.id, i)); };
+
+      /* ── Listenseite ── */
+      const wahlIn = (seite) => seite.evaluate(() => {
+        const karten = [...document.querySelectorAll("article.video")].filter((a) => /^probe-fassung/.test(a.getAttribute("data-id")));
+        const a = karten[0];
+        if (!a) return { karten: 0 };
+        const rahmen = a.querySelector('[data-feld="fassungen"]'), wahl = a.querySelector('[data-feld="fassung-wahl"]'), k = [...wahl.children];
+        const f = (n) => a.querySelector(`[data-feld="${n}"]`);
+        return { karten: karten.length, alle: document.querySelectorAll("article.video").length, id: a.getAttribute("data-id"), anker: a.id,
+          sichtbar: !rahmen.hidden && rahmen.getClientRects().length > 0, rolle: wahl.getAttribute("role"), name: wahl.getAttribute("aria-label"),
+          stufen: k.map((b) => b.querySelector(".fassung-stufe").textContent).join(" "), groessen: k.map((b) => b.querySelector(".fassung-groesse").textContent).join(" "),
+          gedrueckt: k.map((b) => b.getAttribute("aria-pressed")).join(","), art: k.map((b) => b.tagName + "/" + b.type).join(","), aus: k.map((b) => b.disabled).join(","),
+          hoch: k.map((b) => Math.round(b.getBoundingClientRect().height)), fokus: k.indexOf(document.activeElement),
+          titel: f("titel").textContent, bild: f("bild").textContent, datei: f("datei").textContent, teile: a.querySelectorAll(".streifen .feld").length,
+          sha: f("sha256").textContent, dateiname: f("dateiname").textContent, meldung: f("meldung").textContent, meldungArt: f("meldung").getAttribute("data-art"),
+          lage: a.getAttribute("data-lage"), gewechselt: a.hasAttribute("data-gewechselt"), oben: Math.round(a.getBoundingClientRect().top),
+          taucht: a.getAnimations().some((x) => x.animationName === "auftauchen" && x.playState === "running"),
+          listeMeldung: document.getElementById("liste-meldung").textContent };
+      });
+      const waehle = (seite, stufe) => seite.evaluate((st) => {
+        [...document.querySelectorAll('article.video[data-id^="probe-fassung"] .fassung-knopf')].find((b) => b.querySelector(".fassung-stufe").textContent === st).click();
+      }, stufe);
+      const fl = await oeffne(c2, s2.url);
+      const w0 = await wahlIn(fl);
+      ok("FASSUNG: die drei Fassungen stehen in EINER Karte — gezeigt wird die Hauptfassung", w0.karten === 1 && w0.id === "probe-fassung" && w0.titel === "Probe Fassung 180p" && w0.teile === f180.teile.length, JSON.stringify(w0));
+      ok(`FASSUNG: die Liste zählt Karten, nicht Einträge (${kartenSoll2} Videos)`, w0.alle === kartenSoll2 && w0.listeMeldung.startsWith(kartenSoll2 + " Videos zum Herunterladen"), JSON.stringify([w0.alle, w0.listeMeldung]));
+      ok("FASSUNG: in der Karte steht die Wahl — ein Knopf je Stufe, die höchste zuerst, darunter die Dateigröße", w0.sichtbar && w0.stufen === "240p 180p 144p" && w0.groessen === GROESSEN && w0.art === "BUTTON/button,BUTTON/button,BUTTON/button", JSON.stringify([w0.sichtbar, w0.stufen, w0.groessen, w0.art]));
+      ok("FASSUNG: für Vorleser eine benannte Gruppe („Qualität“), die gewählte Fassung ist gedrückt (aria-pressed)", w0.rolle === "group" && w0.name === "Qualität" && w0.gedrueckt === "false,true,false", JSON.stringify([w0.rolle, w0.name, w0.gedrueckt]));
+      ok("FASSUNG: jeder Knopf der Wahl ist mindestens 44 px hoch (1280 px)", w0.hoch.length === 3 && w0.hoch.every((h) => h >= 44), JSON.stringify(w0.hoch));
+      const ohneWahl = await fl.evaluate(() => { const a = document.querySelector('article.video[data-id="probe-a"]'), r = a.querySelector('[data-feld="fassungen"]'); return { verborgen: r.hidden && r.getClientRects().length === 0, knoepfe: r.querySelectorAll("button").length }; });
+      ok("FASSUNG: ein Video ohne Fassungen trägt keine Wahl — die Karte ist wie zuvor", ohneWahl.verborgen && ohneWahl.knoepfe === 0, JSON.stringify(ohneWahl));
+
+      await waehle(fl, "240p");
+      const w1 = await wahlIn(fl);
+      ok("FASSUNG: ein Tipp auf 240p — die Karte gehört jetzt dieser Datei: Kennung, Titel, Bild, Größe, Teile, Prüfsumme, Dateiname",
+        w1.karten === 1 && w1.id === "probe-fassung-240p" && w1.anker === "video-probe-fassung-240p" && w1.titel === "Probe Fassung 240p" && w1.bild === "426 × 240" && w1.datei === mbDe(f240.groesse) &&
+        w1.teile === f240.teile.length && w1.sha === f240.sha256 && w1.dateiname === f240.dateiname, JSON.stringify(w1));
+      ok("FASSUNG: … gedrückt ist jetzt 240p, und es bleibt bei einer Karte und derselben Zahl in der Liste", w1.gedrueckt === "true,false,false" && w1.alle === kartenSoll2 && w1.listeMeldung === w0.listeMeldung, JSON.stringify([w1.gedrueckt, w1.alle, w1.listeMeldung]));
+      ok("FASSUNG: die gewechselte Karte taucht nicht noch einmal auf (keine Einblend-Bewegung)", w1.gewechselt && !w1.taucht, JSON.stringify([w1.gewechselt, w1.taucht]));
+      /* Tastatur: die Knöpfe sind gewöhnliche Knöpfe; nach dem Wechsel steht der Fokus auf dem gedrückten. */
+      await fl.focus('article.video[data-id="probe-fassung-240p"] .fassung-wahl .fassung-knopf:nth-child(3)');
+      await fl.keyboard.press("Enter");
+      const w2 = await wahlIn(fl);
+      ok("FASSUNG: Tastatur — Enter auf 144p wählt sie, der Fokus steht danach auf dem gedrückten Knopf", w2.id === "probe-fassung-144p" && w2.gedrueckt === "false,false,true" && w2.fokus === 2, JSON.stringify([w2.id, w2.gedrueckt, w2.fokus]));
+
+      /* Hell und dunkel: Stufe und Größe sind auf jedem Knopf lesbar, auch auf dem gedrückten. */
+      const kontraste = (seite, wo) => seite.evaluate((sel) => {
+        const zahl = (c) => { const m = c.match(/-?\d*\.?\d+(e-?\d+)?/g).map(Number), a = m[3] === undefined ? 1 : m[3]; return /^color\(/.test(c) ? [m[0] * 255, m[1] * 255, m[2] * 255, a] : [m[0], m[1], m[2], a]; };
+        const hell = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+        const ueber = (v, h) => [0, 1, 2].map((i) => v[i] * v[3] + h[i] * (1 - v[3]));
+        const kontrast = (a, b) => { const x = hell(a), y = hell(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+        const seiteFarbe = zahl(getComputedStyle(document.body).backgroundColor);
+        const out = [];
+        for (const b of document.querySelectorAll(sel)) {
+          /* der Knopf liegt in der Karte (falls es eine gibt), die Karte auf der Seite */
+          const karte = b.closest("article.video");
+          const unter = karte ? ueber(zahl(getComputedStyle(karte).backgroundColor), seiteFarbe) : seiteFarbe.slice(0, 3);
+          const grund = ueber(zahl(getComputedStyle(b).backgroundColor), unter);
+          out.push(kontrast(zahl(getComputedStyle(b).color), grund), kontrast(zahl(getComputedStyle(b.querySelector(".fassung-groesse")).color), grund));
+        }
+        return out;
+      }, wo);
+      const ruheF = (seite) => seite.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || (a.effect && a.effect.getTiming().iterations === Infinity)), null, { timeout: 15000 }).catch(() => {});
+      for (const [thema, name] of [["light", "hell"], ["dark", "dunkel"]]) {
+        await fl.emulateMedia({ colorScheme: thema });
+        await ruheF(fl);
+        const k = await kontraste(fl, 'article.video[data-id="probe-fassung-144p"] .fassung-knopf');
+        ok(`FASSUNG: ${name} — Stufe und Größe sind auf jedem Knopf der Karte gut lesbar, auch auf dem gedrückten (Kontrast ≥ 4,5)`, k.length === 6 && k.every((x) => x >= 4.5), JSON.stringify(k.map((x) => +x.toFixed(1))));
+      }
+      await fl.emulateMedia({ colorScheme: "light" });
+      await fl.setViewportSize({ width: 360, height: 900 });
+      await fl.waitForTimeout(50);
+      const w3 = await wahlIn(fl), q3 = await querlauf(fl);
+      ok("FASSUNG: bei 360 px — jeder Knopf der Wahl ist mindestens 44 px hoch, nichts rollt waagerecht", w3.hoch.every((h) => h >= 44) && q3 <= 0, JSON.stringify([w3.hoch, q3]));
+      await fl.setViewportSize({ width: 1280, height: 900 });
+
+      /* Laden: die gewählte Fassung — und während des Ladens bleibt die Wahl stehen. */
+      const letzter144 = f144.teile.length - 1, t144 = tor();
+      s2.stoerung.set(teil("probe-fassung-144p", letzter144), t144);
+      await klick(fl, "probe-fassung-144p", "laden");
+      await fl.waitForFunction((n) => { const a = document.querySelector('article.video[data-id="probe-fassung-144p"]'); return a && [...a.querySelectorAll(".streifen .feld")].filter((x) => x.getAttribute("data-lage") === "ok").length === n; }, letzter144, { timeout: 60000 }).catch(() => {});
+      const w4 = await wahlIn(fl);
+      await waehle(fl, "240p");
+      const w4b = await wahlIn(fl);
+      ok("FASSUNG: während des Ladens sind die Knöpfe der Wahl aus — ein Tipp wechselt nichts", w4.lage === "laedt" && w4.aus === "true,true,true" && w4b.id === "probe-fassung-144p" && w4b.lage === "laedt", JSON.stringify([w4.lage, w4.aus, w4b.id, w4b.lage]));
+      const w4c = await fl.evaluate(() => { const b = document.querySelector('article.video[data-id^="probe-fassung"] .fassung-knopf'); b.disabled = false; b.click(); b.disabled = true;
+        const a = document.querySelector('article.video[data-id^="probe-fassung"]'); return { id: a.getAttribute("data-id"), lage: a.getAttribute("data-lage") }; });
+      ok("FASSUNG: auch ein frei gemachter Knopf wechselt während des Ladens nichts (zweite Sicherung)", w4c.id === "probe-fassung-144p" && w4c.lage === "laedt", JSON.stringify(w4c));
+      t144.auf();
+      await warteLage(fl, "probe-fassung-144p", ["fertig", "fehler"], 30000).catch(() => {});
+      s2.stoerung.delete(teil("probe-fassung-144p", letzter144));
+      const w5 = await wahlIn(fl);
+      ok("FASSUNG: die gewählte Fassung lädt bis „fertig“, danach ist die Wahl wieder frei", w5.lage === "fertig" && w5.aus === "false,false,false", JSON.stringify([w5.lage, w5.aus, w5.meldung]));
+      const [dlF] = await Promise.all([fl.waitForEvent("download", { timeout: 60000 }), klick(fl, "probe-fassung-144p", "speichern")]);
+      ok("FASSUNG: gespeichert wird die gewählte Datei — Name und Bytes der 144p-Fassung", dlF.suggestedFilename() === f144.dateiname && (await shaDatei(await dlF.path())) === f144.sha256 && f144.sha256 === sha(readFileSync(fasFilm["probe-fassung-144p"])), dlF.suggestedFilename());
+      await waehle(fl, "180p");
+      const w6 = await wahlIn(fl), l6 = await karteLage(fl, "probe-fassung");
+      ok("FASSUNG: ein Wechsel mit geladenem Video gibt es frei — und die Karte sagt es", w6.id === "probe-fassung" && w6.meldungArt === "warn" && /Die geladenen Teile der Fassung 144p sind freigegeben/.test(w6.meldung) &&
+        !!l6 && l6.hatBlob === false && l6.speichernAus === true && l6.lage === null && l6.streifen.every((x) => x === null), JSON.stringify([w6.meldung, l6]));
+      await Promise.all([fl.waitForURL(/abspielen\.html\?id=probe-fassung$/, { timeout: 15000 }).catch(() => {}), klick(fl, "probe-fassung", "abspielen")]);
+      ok("FASSUNG: „▶ Abspielen“ führt zur gewählten Fassung", /abspielen\.html\?id=probe-fassung$/.test(fl.url()), fl.url());
+      ok("keine Skriptfehler bei den Fassungen auf der Listenseite", fl.__fehler.length === 0, fl.__fehler.join(" | "));
+      await fl.close();
+
+      /* Adressen: ?laden=<fassung> und der Anker #video-<fassung> wählen die Fassung in ihrer Karte. */
+      const la = await oeffne(c2, s2.url + "index.html?laden=probe-fassung-240p#video-probe-fassung-240p");
+      await warteLage(la, "probe-fassung-240p", ["fertig", "fehler"], 30000).catch(() => {});
+      const w7 = await wahlIn(la);
+      ok("FASSUNG: index.html?laden=<fassung> wählt sie in ihrer Karte und lädt sie von selbst bis „fertig“", w7.karten === 1 && w7.id === "probe-fassung-240p" && w7.lage === "fertig" && w7.gedrueckt === "true,false,false", JSON.stringify([w7.karten, w7.id, w7.lage, w7.gedrueckt, w7.meldung]));
+      const [dlA] = await Promise.all([la.waitForEvent("download", { timeout: 60000 }), klick(la, "probe-fassung-240p", "speichern")]);
+      ok("FASSUNG: … und gespeichert werden die Bytes der 240p-Fassung", (await shaDatei(await dlA.path())) === f240.sha256 && f240.sha256 === sha(readFileSync(fasFilm["probe-fassung-240p"])));
+      await la.close();
+      const lb = await oeffne(c2, s2.url + "index.html#video-probe-fassung-144p");
+      const w8 = await wahlIn(lb);
+      ok("FASSUNG: nur der Anker #video-<fassung> — die Fassung ist gewählt, die Karte steht im Fenster, nichts lädt", w8.karten === 1 && w8.id === "probe-fassung-144p" && w8.gedrueckt === "false,false,true" && w8.lage === null && w8.oben >= -20 && w8.oben < 450, JSON.stringify([w8.id, w8.gedrueckt, w8.lage, w8.oben]));
+      await lb.close();
+      /* Umleitung auf eine Fassung: die alte Kennung führt in die Karte, zur gewählten Stufe. */
+      const ruF = lauf(["--umleitung", "alt-fassung", "probe-fassung-240p"]);
+      const lc = await oeffne(c2, s2.url + "index.html?laden=alt-fassung#video-alt-fassung");
+      await warteLage(lc, "probe-fassung-240p", ["fertig", "fehler"], 30000).catch(() => {});
+      const w9 = await wahlIn(lc), n9 = await lc.evaluate(() => [...document.querySelectorAll('article.video [data-feld="ersetzt"]')].map((n) => n.closest("article.video").getAttribute("data-id") + ": " + n.textContent)), adr9 = await lc.evaluate(() => location.search + location.hash);
+      ok("FASSUNG: eine Umleitung auf eine Fassung führt in die Karte — die Stufe ist gewählt, der Satz steht da, sie lädt",
+        ruF.status === 0 && w9.karten === 1 && w9.id === "probe-fassung-240p" && w9.lage === "fertig" && n9.join() === "probe-fassung-240p: Dieses Video wurde durch eine neue Fassung ersetzt." && adr9 === "?laden=probe-fassung-240p#video-probe-fassung-240p",
+        JSON.stringify([ruF.status, ruF.stderr, w9.id, w9.lage, n9, adr9]));
+      await lc.close();
+
+      /* ── Abspieler ── */
+      const wahlAb = (seite) => seite.evaluate(() => {
+        const r = document.getElementById("ab-fassungen"), w = document.getElementById("ab-fassung-wahl"), k = w ? [...w.children] : [], v = window.__abspielen.vid;
+        const m = document.getElementById("ab-meldung"), l = document.getElementById("ab-laden"), z = document.getElementById("ab-zeit"), kn = [...document.querySelectorAll("#ab-kapitel-leiste .kapitel-knopf")];
+        return { sichtbar: !!r && !r.hidden && r.getClientRects().length > 0, rolle: w && w.getAttribute("role"), name: w && (document.getElementById(w.getAttribute("aria-labelledby")) || {}).textContent,
+          stufen: k.map((b) => b.querySelector(".fassung-stufe").textContent).join(" "), groessen: k.map((b) => b.querySelector(".fassung-groesse").textContent).join(" "),
+          gedrueckt: k.map((b) => b.getAttribute("aria-pressed")).join(","), art: k.map((b) => b.tagName + "/" + b.type).join(","), hoch: k.map((b) => Math.round(b.getBoundingClientRect().height)),
+          t: v.currentTime, paused: v.paused, d: v.duration, rs: v.readyState, seeking: v.seeking, breite: v.videoWidth, quelle: (v.currentSrc || "").replace(/^.*\/videos\//, ""),
+          such: location.search, titel: document.getElementById("ab-titel").textContent, laden: l.getAttribute("href"), ladenText: l.textContent,
+          meldung: m.textContent, meldungArt: m.getAttribute("data-art"), warte: !document.getElementById("ab-warte").hidden,
+          regler: Number(z.value), reglerMax: Number(z.max), uhr: document.getElementById("ab-uhr").textContent, knopf: document.getElementById("ab-spielen").textContent,
+          kapitel: kn.length, kapitelDa: !document.getElementById("ab-kapitel").hidden, jetzt: kn.findIndex((b) => b.getAttribute("aria-current") === "true"),
+          marke: kn.length ? kn[0].__marke === 1 : false, eigenerRegler: document.getElementById("ab-zeitbalken").hasAttribute("data-kapitel"), fokusId: document.activeElement ? document.activeElement.id || document.activeElement.className : "" };
+      });
+      const waehleAb = (seite, stufe) => seite.evaluate((st) => { [...document.querySelectorAll("#ab-fassung-wahl .fassung-knopf")].find((b) => b.querySelector(".fassung-stufe").textContent === st).click(); }, stufe);
+      const stehtBei = (seite, soll, id) => seite.waitForFunction(([t, kennung]) => { const v = window.__abspielen && window.__abspielen.vid;
+        return v && (v.currentSrc || "").indexOf("/videos/" + kennung + "/") >= 0 && isFinite(v.duration) && v.duration > 0 && !v.seeking && v.readyState >= 2 && Math.abs(v.currentTime - t) < 0.05; }, [soll, id], { timeout: 30000 }).then(() => true, () => false);
+      const fp = await c2.newPage();
+      const fFehler = []; fp.on("pageerror", (e) => fFehler.push(String(e)));
+      await fp.goto(s2.url + "abspielen.html?id=probe-fassung", { waitUntil: "load" });
+      const da0 = await stehtBei(fp, 0, "probe-fassung");
+      const b0 = await wahlAb(fp);
+      ok("FASSUNG: im Abspieler steht die Wahl — 240p · 180p · 144p mit Dateigröße, gedrückt ist die Fassung aus der Adresse", da0 && b0.sichtbar && b0.stufen === "240p 180p 144p" && b0.groessen === GROESSEN && b0.gedrueckt === "false,true,false" && b0.art === "BUTTON/button,BUTTON/button,BUTTON/button", JSON.stringify(b0));
+      ok("FASSUNG: im Abspieler — eine benannte Gruppe („Qualität“), jeder Knopf mindestens 44 px hoch", b0.rolle === "group" && b0.name === "Qualität" && b0.hoch.every((h) => h >= 44), JSON.stringify([b0.rolle, b0.name, b0.hoch]));
+      ok("FASSUNG: „Herunterladen“ nennt die gewählte Fassung mit Stufe und Größe und führt zu ihr", b0.ladenText === "⬇ Herunterladen: 180p · " + mbDe(f180.groesse) + " (ganze Datei, geprüft)" && b0.laden === "index.html?laden=probe-fassung#video-probe-fassung", JSON.stringify([b0.ladenText, b0.laden]));
+      await fp.focus("#ab-voll");
+      const tabFolge = [];
+      for (let i = 0; i < 4; i++) { await fp.keyboard.press("Tab"); tabFolge.push(await fp.evaluate(() => { const a = document.activeElement; return a.id || (a.querySelector(".fassung-stufe") || {}).textContent || a.tagName; })); }
+      ok("FASSUNG: Tastatur — nach „Vollbild“ kommen die drei Knöpfe der Wahl, dann „Herunterladen“", tabFolge.join(" ") === "240p 180p 144p ab-laden", tabFolge.join(" "));
+
+      /* Wechsel im Stehen: die Stelle bleibt, kein Selbststart. Die neue Fassung liegt hinter einem Tor — so ist
+         der Augenblick messbar, in dem der Spieler ihre Länge noch nicht kennt. */
+      await fp.evaluate(() => window.__abspielen.springe(20));
+      await stehtBei(fp, 20, "probe-fassung");
+      await fp.evaluate(() => { document.querySelector("#ab-kapitel-leiste .kapitel-knopf").__marke = 1; });
+      const t240 = tor(); hinterTor(f240, t240);
+      await waehleAb(fp, "240p");
+      const b1 = await wahlAb(fp);
+      ok("FASSUNG: Wechsel im Stehen — sofort gilt die neue Fassung: Quelle, gedrückter Knopf, Titel, Adresse, „Herunterladen“",
+        b1.quelle === "probe-fassung-240p/abspielen.mp4" && b1.gedrueckt === "true,false,false" && b1.titel === "Probe Fassung 240p" && new URLSearchParams(b1.such).get("id") === "probe-fassung-240p" &&
+        b1.laden === "index.html?laden=probe-fassung-240p#video-probe-fassung-240p" && b1.ladenText === "⬇ Herunterladen: 240p · " + mbDe(f240.groesse) + " (ganze Datei, geprüft)", JSON.stringify(b1));
+      ok("FASSUNG: Wechsel im Stehen — bis die neue Fassung da ist, springt der Regler nicht auf null: er steht an der Stelle (0:20, mit der Länge aus der Liste)",
+        b1.rs === 0 && Math.abs(b1.regler - 20) < 0.11 && Math.abs(b1.reglerMax - f240.dauer) < 0.11 && b1.uhr === "0:20 / " + mmssT(f240.dauer) && b1.paused && b1.knopf === "▶ Weiter", JSON.stringify([b1.rs, b1.regler, b1.reglerMax, b1.uhr, b1.paused, b1.knopf]));
+      ok("FASSUNG: dieselben Kapitel — die Leiste bleibt stehen, wie sie ist (dieselben Knöpfe), das Kapitel der Stelle bleibt hervorgehoben", b1.kapitel === KAP.length && b1.marke && b1.jetzt === 2 && b1.kapitelDa, JSON.stringify([b1.kapitel, b1.marke, b1.jetzt]));
+      ok("FASSUNG: die Meldung nennt die Qualität und die Stelle", b1.meldung === "Qualität 240p (" + mbDe(f240.groesse) + ") — weiter bei 0:20." && b1.meldungArt === "gut", JSON.stringify([b1.meldung, b1.meldungArt]));
+      t240.auf();
+      const da1 = await stehtBei(fp, 20, "probe-fassung-240p");
+      ohneTor(f240);
+      await fp.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await fp.waitForTimeout(300);
+      const b2 = await wahlAb(fp);
+      ok("FASSUNG: Wechsel im Stehen — die neue Fassung steht an derselben Stelle (20 s), kein Selbststart; es ist wirklich die andere Datei (426 px breit)",
+        da1 && Math.abs(b2.t - 20) < 0.05 && b2.paused && b2.breite === 426 && b2.jetzt === 2, JSON.stringify([da1, b2.t, b2.paused, b2.breite, b2.jetzt]));
+      ok("FASSUNG: … und die Meldung zur Qualität bleibt stehen, solange das Video nur bereitsteht", b2.meldung === b1.meldung && b2.meldungArt === "gut", JSON.stringify([b2.meldung, b2.meldungArt]));
+
+      /* Wechsel im Lauf: es läuft an der Stelle weiter — nicht vom Anfang. Die kleinste Fassung trägt keine Kapitel. */
+      await fp.click("#ab-ton").catch(() => {});
+      await fp.click("#ab-spielen");
+      await fp.waitForFunction(() => { const v = window.__abspielen.vid; return !v.paused && v.currentTime > 21; }, null, { timeout: 20000 }).catch(() => {});
+      const t144b = tor(); hinterTor(f144, t144b);
+      const stelle = await fp.evaluate(() => { const v = window.__abspielen.vid; window.__spielt = []; v.addEventListener("playing", () => window.__spielt.push([(v.currentSrc || "").replace(/^.*\/videos\//, ""), v.currentTime])); return v.currentTime; });
+      await waehleAb(fp, "144p");
+      const b3 = await wahlAb(fp);
+      ok("FASSUNG: Wechsel im Lauf — bis der Teil der neuen Fassung geprüft da ist, stehen die Punkte; angehalten ist nichts", stelle > 21 && b3.quelle === "probe-fassung-144p/abspielen.mp4" && b3.warte && b3.paused === false && b3.rs === 0, JSON.stringify([stelle, b3.quelle, b3.warte, b3.paused, b3.rs]));
+      t144b.auf();
+      const laeuftDort = await fp.waitForFunction((ab) => { const v = window.__abspielen.vid; return !v.paused && !v.seeking && v.readyState >= 3 && v.currentTime > ab + 0.3; }, stelle, { timeout: 30000 }).then(() => true, () => false);
+      ohneTor(f144);
+      const b4 = await wahlAb(fp), spielt = await fp.evaluate(() => window.__spielt);
+      ok("FASSUNG: Wechsel im Lauf — die neue Fassung läuft an derselben Stelle weiter, nicht vom Anfang",
+        laeuftDort && b4.breite === 256 && spielt.length > 0 && spielt.every((x) => x[0] === "probe-fassung-144p/abspielen.mp4" && x[1] >= stelle - 0.5), JSON.stringify({ laeuftDort, stelle, breite: b4.breite, spielt }));
+      ok("FASSUNG: eine Fassung ohne Kapitel — die Leiste geht, der Regler ist wieder der des Browsers", !b4.kapitelDa && b4.kapitel === 0 && !b4.eigenerRegler && b4.gedrueckt === "false,false,true", JSON.stringify([b4.kapitelDa, b4.kapitel, b4.eigenerRegler, b4.gedrueckt]));
+      await waehleAb(fp, "180p");
+      const zurueck = await fp.waitForFunction((ab) => { const v = window.__abspielen.vid; return (v.currentSrc || "").indexOf("/videos/probe-fassung/") >= 0 && !v.paused && !v.seeking && v.readyState >= 3 && v.currentTime > ab; }, stelle, { timeout: 30000 }).then(() => true, () => false);
+      const b5 = await wahlAb(fp);
+      ok("FASSUNG: zurück zu einer Fassung mit Kapiteln — die Leiste steht wieder da, das laufende Kapitel ist hervorgehoben", zurueck && b5.kapitelDa && b5.kapitel === KAP.length && b5.eigenerRegler && b5.jetzt >= 2 && b5.gedrueckt === "false,true,false", JSON.stringify([zurueck, b5.kapitelDa, b5.kapitel, b5.eigenerRegler, b5.jetzt, b5.gedrueckt]));
+      /* Die Pfeiltasten der Leiste wechseln nach dem Neubau genau EIN Kapitel weiter (die Zuhörer hängen nur einmal). */
+      await fp.evaluate(() => window.__abspielen.vid.pause());
+      await fp.focus("#ab-kapitel-leiste .kapitel-knopf:nth-child(2)");
+      await fp.keyboard.press("ArrowRight");
+      const pfeil = await fp.evaluate(() => [...document.querySelectorAll("#ab-kapitel-leiste .kapitel-knopf")].indexOf(document.activeElement));
+      ok("FASSUNG: nach dem Neubau der Leiste wechselt der Pfeil genau ein Kapitel weiter", pfeil === 2, String(pfeil));
+      await fp.click("#ab-stopp");
+      const b6 = await wahlAb(fp);
+      ok("FASSUNG: Stopp nach einem Wechsel — angehalten und am Anfang, die gewählte Fassung bleibt", b6.paused && b6.t === 0 && b6.gedrueckt === "false,true,false" && new URLSearchParams(b6.such).get("id") === "probe-fassung", JSON.stringify([b6.paused, b6.t, b6.gedrueckt, b6.such]));
+      /* Am Ende angekommen: ein Wechsel beginnt von vorn. */
+      await fp.evaluate(() => { const v = window.__abspielen.vid; v.currentTime = v.duration - 0.4; return v.play().catch(() => {}); });
+      const zuEnde = await fp.waitForFunction(() => window.__abspielen.vid.ended, null, { timeout: 20000 }).then(() => true, () => false);
+      await waehleAb(fp, "240p");
+      const da7 = await stehtBei(fp, 0, "probe-fassung-240p");
+      const b7 = await wahlAb(fp);
+      ok("FASSUNG: am Ende angekommen beginnt ein Wechsel von vorn, ohne Selbststart", zuEnde && da7 && b7.paused && b7.t === 0 && b7.meldung === "Qualität 240p (" + mbDe(f240.groesse) + ").", JSON.stringify([zuEnde, da7, b7.paused, b7.t, b7.meldung]));
+
+      /* Hell und dunkel, schmal */
+      for (const [thema, name] of [["light", "hell"], ["dark", "dunkel"]]) {
+        await fp.emulateMedia({ colorScheme: thema });
+        await ruheF(fp);
+        const k = await kontraste(fp, "#ab-fassung-wahl .fassung-knopf");
+        ok(`FASSUNG: ${name} — Stufe und Größe sind im Abspieler auf jedem Knopf gut lesbar, auch auf dem gedrückten (Kontrast ≥ 4,5)`, k.length === 6 && k.every((x) => x >= 4.5), JSON.stringify(k.map((x) => +x.toFixed(1))));
+      }
+      await fp.emulateMedia({ colorScheme: "light" });
+      await fp.setViewportSize({ width: 360, height: 800 });
+      await fp.waitForTimeout(50);
+      const b8 = await wahlAb(fp), q8 = await querlauf(fp);
+      ok("FASSUNG: bei 360 px — im Abspieler ist jeder Knopf der Wahl mindestens 44 px hoch, nichts rollt waagerecht", b8.hoch.every((h) => h >= 44) && q8 <= 0, JSON.stringify([b8.hoch, q8]));
+      ok("keine Skriptfehler bei den Fassungen im Abspieler", fFehler.length === 0, fFehler.join(" | "));
+      await fp.close();
+
+      /* Eine gemerkte Stelle, die noch aussteht: Stopp vergisst sie auch nach einem Wechsel. Beide Tipps in EINEM Zug —
+         dazwischen kann kein Teil ankommen. */
+      const fs = await c2.newPage();
+      await fs.goto(s2.url + "abspielen.html?id=probe-fassung&t=30", { waitUntil: "load" });
+      await stehtBei(fs, 30, "probe-fassung");
+      await fs.evaluate(() => { [...document.querySelectorAll("#ab-fassung-wahl .fassung-knopf")].find((b) => b.querySelector(".fassung-stufe").textContent === "144p").click(); document.getElementById("ab-stopp").click(); });
+      const da9 = await stehtBei(fs, 0, "probe-fassung-144p");
+      await fs.waitForTimeout(300);
+      const b9 = await wahlAb(fs);
+      ok("FASSUNG: Stopp gleich nach einem Wechsel vergisst die gemerkte Stelle — die neue Fassung bleibt am Anfang stehen", da9 && b9.paused && b9.t < 0.1 && b9.quelle === "probe-fassung-144p/abspielen.mp4", JSON.stringify([da9, b9.paused, b9.t, b9.quelle]));
+      /* Sprungadresse mit einer Fassung: Kennung und Kapitel gelten wie bei jedem Video. */
+      await fs.goto(s2.url + "abspielen.html?id=probe-fassung-240p&kapitel=texterkennung", { waitUntil: "load" });
+      const da10 = await stehtBei(fs, 26, "probe-fassung-240p");
+      const b10 = await wahlAb(fs);
+      ok("FASSUNG: Sprungadresse auf eine Fassung — ?id=<fassung>&kapitel= zeigt sie, gedrückt und an der Stelle", da10 && b10.gedrueckt === "true,false,false" && b10.jetzt === 3 && b10.paused && b10.titel === "Probe Fassung 240p", JSON.stringify([da10, b10.gedrueckt, b10.jetzt, b10.paused, b10.titel]));
+      /* Ohne Fassungen: wie zuvor. */
+      await fs.goto(s2.url + "abspielen.html?id=probe-b", { waitUntil: "load" });
+      await fs.waitForFunction(() => !document.getElementById("spieler").hidden, null, { timeout: 20000 }).catch(() => {});
+      const b11 = await wahlAb(fs);
+      ok("FASSUNG: ein Video ohne Fassungen — keine Wahl, „Herunterladen“ heißt wie zuvor", !b11.sichtbar && b11.stufen === "" && b11.ladenText === "⬇ Herunterladen (ganze Datei, geprüft)", JSON.stringify([b11.sichtbar, b11.stufen, b11.ladenText]));
+      /* Eine ältere abspielen.html ohne die Wahl trifft auf das neue Skript. */
+      const neuHtmlF = readFileSync(join(kopie, "abspielen.html"), "utf8");
+      const altHtmlF = neuHtmlF.replace(/<section class="fassungen"[\s\S]*?<\/section>\s*/, "");
+      ok("FASSUNG: Vorbedingung — die ältere Seite trägt die Wahl nicht", !/ab-fassung/.test(altHtmlF) && altHtmlF !== neuHtmlF);
+      writeFileSync(join(kopie, "abspielen-alt2.html"), altHtmlF);
+      const sFehler = []; fs.on("pageerror", (e) => sFehler.push(String(e)));
+      await fs.goto(s2.url + "abspielen-alt2.html?id=probe-fassung&t=12", { waitUntil: "load" });
+      const da12 = await stehtBei(fs, 12, "probe-fassung");
+      await fs.click("#ab-spielen").catch(() => {});
+      const spielt12 = await fs.waitForFunction(() => window.__abspielen.vid.currentTime > 12.3, null, { timeout: 20000 }).then(() => true, () => false);
+      ok("FASSUNG: eine ältere Seite ohne die Wahl läuft mit dem neuen Skript weiter (Stelle vorgewählt, ▶ spielt, kein Skriptfehler)", da12 && spielt12 && sFehler.length === 0, JSON.stringify({ da12, spielt12, sFehler }));
+
+      /* Eine Liste, die von Hand verdorben ist (zwei Fassungen mit derselben Stufe): ganz oder gar nicht — jeder Eintrag steht für sich. */
+      const heil = readFileSync(join(kopie, "videos.json"), "utf8");
+      { const j = JSON.parse(heil); j.videos.find((v) => v.id === "probe-fassung-144p").stufe = "240p"; writeFileSync(join(kopie, "videos.json"), JSON.stringify(j, null, 2) + "\n"); }
+      const lv = await oeffne(c2, s2.url);
+      const v1 = await lv.evaluate(() => ({ karten: [...document.querySelectorAll("article.video")].filter((a) => /^probe-fassung/.test(a.getAttribute("data-id"))).map((a) => a.getAttribute("data-id") + ":" + a.querySelectorAll(".fassung-knopf").length).sort().join(" "),
+        alle: document.querySelectorAll("article.video").length }));
+      ok("FASSUNG: eine verdorbene Familie (zwei gleiche Stufen) — auf der Listenseite steht jeder Eintrag für sich, ohne Wahl", v1.karten === "probe-fassung-144p:0 probe-fassung-240p:0 probe-fassung:0" && v1.alle === kartenSoll2 + 2, JSON.stringify(v1));
+      await lv.close();
+      await fs.goto(s2.url + "abspielen.html?id=probe-fassung-240p", { waitUntil: "load" });
+      const da13 = await stehtBei(fs, 0, "probe-fassung-240p");
+      const b13 = await wahlAb(fs);
+      ok("FASSUNG: eine verdorbene Familie — im Abspieler keine Wahl, das Video läuft trotzdem", da13 && !b13.sichtbar && b13.stufen === "" && b13.d > 59, JSON.stringify([da13, b13.sichtbar, b13.stufen, b13.d]));
+      /* Ein unvollständiger Eintrag (die Größe fehlt): die Listenseite zeigt ihn gar nicht, im Abspieler steht er nicht in der Wahl. */
+      { const j = JSON.parse(heil); delete j.videos.find((v) => v.id === "probe-fassung-144p").groesse; writeFileSync(join(kopie, "videos.json"), JSON.stringify(j, null, 2) + "\n"); }
+      await fs.goto(s2.url + "abspielen.html?id=probe-fassung", { waitUntil: "load" });
+      const da14 = await stehtBei(fs, 0, "probe-fassung");
+      const b14 = await wahlAb(fs);
+      ok("FASSUNG: ein unvollständiger Eintrag (ohne Größe) steht im Abspieler nicht in der Wahl — die übrigen zwei Fassungen schon", da14 && b14.sichtbar && b14.stufen === "240p 180p" && b14.gedrueckt === "false,true", JSON.stringify([da14, b14.sichtbar, b14.stufen, b14.groessen, b14.gedrueckt]));
+      writeFileSync(join(kopie, "videos.json"), heil);
+      await fs.close();
     }
 
     kopf("2f · der Vorrat des Service-Workers");

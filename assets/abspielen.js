@@ -30,7 +30,14 @@
  *   abspielen.html?id=<video>&t=<sekunden>                die Sekunde ist vorgewählt
  * Stehen beide da, gilt das Kapitel; kennt die Seite es nicht, gilt t; sonst
  * beginnt das Video von vorn — ohne Fehlermeldung. Vorgewählt heißt: die Stelle
- * steht, der Knopf ist hervorgehoben, ▶ startet dort. Kein Selbststart. */
+ * steht, der Knopf ist hervorgehoben, ▶ startet dort. Kein Selbststart.
+ *
+ * Fassungen (HS-VIDEO 2027-01-01: „eine Auswahl 1080p · 720p · 480p mit
+ * Dateigröße, Wechsel an derselben Stelle, und „Herunterladen“ für die gewählte
+ * Fassung"): verbindet videos.json mehrere Einträge als Fassungen desselben
+ * Videos (`fassungVon`, `stufe`, vom Werkzeug geschrieben), steht über
+ * „Herunterladen" eine Wahl. Jede Fassung ist ein eigener Eintrag mit eigener
+ * Kennung; ?id= nennt, welche gezeigt wird. Ohne Fassungen bleibt die Seite wie zuvor. */
 (function () {
   "use strict";
   const KENNUNG = /^[a-z0-9][a-z0-9-]{1,59}$/;
@@ -42,6 +49,8 @@
   /* Fehlt eines dieser vier (eine ältere abspielen.html, die der Browser noch hält),
      läuft die Seite wie ohne Kapitel weiter. */
   const kapRahmen = $("ab-kapitel"), kapLeiste = $("ab-kapitel-leiste"), balken = $("ab-zeitbalken"), marken = $("ab-marken");
+  /* Ebenso die Wahl der Fassung: fehlt sie in der Seite, läuft alles wie ohne Fassungen. */
+  const fasRahmen = $("ab-fassungen"), fasWahl = $("ab-fassung-wahl");
 
   const M = document.documentElement.dataset;
   const QUELLE = M.videoQuelle || "";
@@ -78,6 +87,30 @@
     return typeof ziel === "string" && KENNUNG.test(ziel) && ziel !== gefragt && kennt(ziel) ? ziel : null;
   }
 
+  /* Fassungen eines Videos (HS-VIDEO 2027-01-01: „eine Auswahl 1080p · 720p · 480p mit Dateigröße“): dasselbe
+     Video in mehreren Stufen. videos.json verbindet sie mit zwei Feldern, geschrieben vom Werkzeug: `stufe`
+     („720p“) an jeder Fassung und `fassungVon` (die Kennung der Hauptfassung) an jeder weiteren. Gibt die
+     Familie zu einer Kennung zurück, die höchste Stufe zuerst — oder [], wenn der Eintrag allein steht oder
+     irgendetwas nicht stimmt: dann bleibt jeder Eintrag für sich, wie ohne die Felder. Ganz oder gar nicht.
+     Diese Funktion steht wortgleich in laden.js und abspielen.js. */
+  var FASSUNGEN_MAX = 6, STUFE = /^[1-9][0-9]{2,3}p$/;
+  function fassungenVon(videos, id) {
+    var v = videos.filter(function (x) { return x.id === id; })[0];
+    if (!v) return [];
+    var hauptId = v.fassungVon === undefined ? v.id : v.fassungVon;
+    var haupt = videos.filter(function (x) { return x.id === hauptId; })[0];
+    if (!haupt || haupt.fassungVon !== undefined) return [];
+    var familie = [haupt].concat(videos.filter(function (x) { return x.fassungVon === haupt.id; }));
+    if (familie.length < 2 || familie.length > FASSUNGEN_MAX) return [];
+    var stufen = {};
+    for (var i = 0; i < familie.length; i++) {
+      var s = familie[i].stufe;
+      if (typeof s !== "string" || !STUFE.test(s) || stufen[s]) return [];
+      stufen[s] = true;
+    }
+    return familie.sort(function (a, b) { return parseInt(b.stufe, 10) - parseInt(a.stufe, 10); });
+  }
+
   /* ── Kapitel ──
      Dieselben zwei Grenzen und dieselbe Kennungs-Regel stehen in
      tools/video-aufnehmen.mjs; die Smoke-Probe vergleicht sie. Ganz oder gar nicht:
@@ -111,7 +144,7 @@
     return i;
   }
 
-  let kapitel = [], kapKnoepfe = [], kapJetzt = -2, listenDauer = 0, videoKennung = "";
+  let kapitel = [], kapKnoepfe = [], kapJetzt = -2, listenDauer = 0, videoKennung = "", kapHorcht = false;
   /* Eine gemerkte Stelle in Sekunden (-1: keine): ein Sprung, bevor der Spieler die
      Länge kennt. Ausgeführt wird er bei loadedmetadata. */
   let wunsch = -1;
@@ -204,6 +237,9 @@
       kapKnoepfe.push(b);
     });
     kapRahmen.hidden = false;
+    /* Die Zuhörer hängen nur einmal an der Leiste — nach einem Wechsel der Fassung wird sie nur neu gefüllt. */
+    if (kapHorcht) { markenSetzen(); raender(); return; }
+    kapHorcht = true;
     /* Pfeile wechseln das Kapitel, Pos1 und Ende springen an den Rand; die Leiste ist EIN Halt in der Tab-Folge. */
     kapLeiste.addEventListener("keydown", (e) => {
       const i = kapKnoepfe.indexOf(document.activeElement);
@@ -223,24 +259,40 @@
     raender();
   }
 
+  /* Die Leiste leeren: Knöpfe, Marken und der eigene Regler gehen, die Zuhörer bleiben (kapHorcht). */
+  function kapitelLeeren() {
+    kapitel = []; kapKnoepfe = []; kapJetzt = -2;
+    if (kapLeiste) { kapLeiste.textContent = ""; kapLeiste.removeAttribute("data-mehr"); }
+    if (kapRahmen) kapRahmen.hidden = true;
+    if (marken) { marken.textContent = ""; marken.hidden = true; }
+    if (balken) { balken.removeAttribute("data-kapitel"); balken.style.removeProperty("--gespielt"); }
+  }
+
+  /* Länge und Stelle, wie die Seite sie zeigt. Solange eine gemerkte Stelle aussteht (Wechsel der Fassung,
+     Sprungadresse, Tipp auf ein Kapitel vor dem ersten Bild), ist sie die Stelle; und bis der Spieler die
+     Länge selbst kennt, gilt dann die gemessene aus der Liste. So springt der Regler beim Wechsel der
+     Fassung nicht kurz auf null. Ohne gemerkte Stelle ist alles wie zuvor. */
+  function laengeJetzt() { return isFinite(vid.duration) && vid.duration > 0 ? vid.duration : wunsch >= 0 ? listenDauer : 0; }
+  function stelleJetzt() { const d = laengeJetzt(); return wunsch >= 0 ? (d ? Math.min(wunsch, d) : wunsch) : vid.currentTime; }
+
   let ziehen = false;
   function zeichne() {
-    const d = isFinite(vid.duration) ? vid.duration : 0;
+    const d = laengeJetzt(), t = stelleJetzt();
     zeit.max = String(d);
-    if (!ziehen) zeit.value = String(vid.currentTime);
-    uhr.textContent = mmss(vid.currentTime) + " / " + mmss(d);
+    if (!ziehen) zeit.value = String(t);
+    uhr.textContent = mmss(t) + " / " + mmss(d);
     vorrat.textContent = "vorgeladen bis " + mmss(vorgeladenBis());
-    spielen.textContent = vid.paused ? (vid.currentTime > 0 && !vid.ended ? "▶ Weiter" : "▶ Abspielen") : "⏸ Pause";
+    spielen.textContent = vid.paused ? (t > 0 && !vid.ended ? "▶ Weiter" : "▶ Abspielen") : "⏸ Pause";
     spielen.setAttribute("aria-pressed", vid.paused ? "false" : "true");
     ton.textContent = vid.muted ? "🔇 Ton aus" : "🔊 Ton an";
-    stelleZeigen(ziehen ? Number(zeit.value) : vid.currentTime);
+    stelleZeigen(ziehen ? Number(zeit.value) : t);
   }
   /* Kapitel und gefüllter Balken folgen der Stelle — beim Ziehen dem Regler, bei einer gemerkten Stelle dem Ziel. */
   function stelleZeigen(t) {
     if (!kapitel.length) return;
-    const d = isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 0;
+    const d = laengeJetzt();
     if (balken) balken.style.setProperty("--gespielt", d ? String(Math.max(0, Math.min(1, t / d))) : "0");
-    kapitelZeigen(wunsch >= 0 ? wunsch : t);
+    kapitelZeigen(t);
   }
   function springe(s) {
     const d = isFinite(vid.duration) ? vid.duration : 0;
@@ -287,8 +339,13 @@
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     else if (z.requestFullscreen) z.requestFullscreen().catch(() => {});
   });
-  zeit.addEventListener("input", () => { ziehen = true; uhr.textContent = mmss(Number(zeit.value)) + " / " + mmss(vid.duration); stelleZeigen(Number(zeit.value)); });
-  zeit.addEventListener("change", () => { ziehen = false; springe(Number(zeit.value)); });
+  zeit.addEventListener("input", () => { ziehen = true; uhr.textContent = mmss(Number(zeit.value)) + " / " + mmss(laengeJetzt()); stelleZeigen(Number(zeit.value)); });
+  /* Steht eine gemerkte Stelle aus und der Spieler kennt die Länge noch nicht, verschiebt der Regler die gemerkte Stelle. */
+  zeit.addEventListener("change", () => {
+    ziehen = false;
+    if (wunsch >= 0 && vid.readyState < 1) { wunsch = Number(zeit.value); zeichne(); }
+    else springe(Number(zeit.value));
+  });
   vid.addEventListener("click", () => spielen.click());
 
   ["timeupdate", "progress", "durationchange", "loadedmetadata", "play", "pause", "ended", "seeked", "volumechange"]
@@ -322,6 +379,63 @@
     else if (e.key === "ArrowLeft") springe(vid.currentTime - 10);
     else if (e.key === "ArrowRight") springe(vid.currentTime + 10);
   });
+
+  /* ── Fassungen ──
+     Die Wahl steht über „Herunterladen“: ein Knopf je Stufe mit der Dateigröße, der gewählte ist gedrückt.
+     Der Wechsel bleibt an derselben Stelle: lief das Video, läuft es dort weiter; stand es, steht es dort. */
+  let familie = [], fasKnoepfe = [], listeVideos = [];
+  function mb(bytes) { return (bytes / 1e6).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " MB"; }
+  /* Was zum gezeigten Video gehört: Titel, Beschreibung, Vorschaubild, wohin „Herunterladen“ führt. */
+  function videoZeigen(v) {
+    if (v.titel) { $("ab-titel").textContent = v.titel; document.title = v.titel + " · family-projekt.de"; }
+    if (v.beschreibung) $("ab-beschreibung").textContent = v.beschreibung;
+    laden.href = mit(LADEN, v.id);
+    if (v.vorschau && /^[a-z0-9./_-]+$/i.test(v.vorschau)) vid.poster = QUELLE + v.vorschau;
+    listenDauer = typeof v.dauer === "number" && isFinite(v.dauer) && v.dauer > 0 ? v.dauer : 0;
+  }
+  function fassungZeigen(v) {
+    fasKnoepfe.forEach((b, i) => b.setAttribute("aria-pressed", familie[i] === v ? "true" : "false"));
+    laden.textContent = "⬇ Herunterladen: " + v.stufe + " · " + mb(v.groesse) + " (ganze Datei, geprüft)";
+  }
+  function fassungBauen(v) {
+    if (!fasRahmen || !fasWahl) return;
+    /* Nur Einträge mit Teilen und Größe kommen in die Wahl — die Listenseite zeigt unvollständige gar nicht. */
+    familie = fassungenVon(listeVideos.filter((x) => Array.isArray(x.teile) && x.teile.length > 0 && typeof x.groesse === "number" && x.groesse > 0), v.id);
+    if (!familie.length) return;
+    familie.forEach((x) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "fassung-knopf";
+      const st = document.createElement("span"); st.className = "fassung-stufe"; st.textContent = x.stufe;
+      const gr = document.createElement("span"); gr.className = "fassung-groesse"; gr.textContent = mb(x.groesse);
+      b.appendChild(st); b.appendChild(gr);
+      b.addEventListener("click", () => fassungWaehlen(x));
+      fasWahl.appendChild(b);
+      fasKnoepfe.push(b);
+    });
+    fasRahmen.hidden = false;
+    fassungZeigen(v);
+  }
+  function fassungWaehlen(x) {
+    if (!x || x.id === videoKennung) return;
+    /* Die Stelle: eine gemerkte, die noch aussteht, zählt vor der Uhr des Spielers. Am Ende angekommen heißt: von vorn. */
+    const stelle = vid.ended ? 0 : stelleJetzt();
+    const lief = !vid.paused && !vid.ended;
+    videoZeigen(x);
+    /* Dieselben Kapitel (der Regelfall: derselbe Schnitt): die Leiste bleibt stehen, wie sie ist. */
+    if (JSON.stringify(kapitelAus(x)) !== JSON.stringify(kapitel)) { kapitelLeeren(); kapitelBauen(x); }
+    fassungZeigen(x);
+    videoKennung = x.id;
+    wunsch = stelle > 0 ? stelle : -1;
+    vid.src = mit(WEG, x.id);
+    /* Die Adresse nennt die gewählte Fassung; kapitel und t bleiben stehen. */
+    if (window.history && history.replaceState) {
+      const u = new URL(location.href);
+      u.searchParams.set("id", x.id);
+      try { history.replaceState(history.state, "", u); } catch (e) { /* die Adresse bleibt, die Fassung ist trotzdem gewählt */ }
+    }
+    melde("Qualität " + x.stufe + " (" + mb(x.groesse) + ")" + (stelle > 0.5 ? " — weiter bei " + mmss(stelle) + "." : "."), "gut");
+    if (lief) spiele(); else zeichne();
+  }
 
   function gesteuert() {
     if (navigator.serviceWorker.controller) return Promise.resolve(true);
@@ -360,10 +474,7 @@
         try { history.replaceState(history.state, "", u); } catch (e) { /* die Adresse bleibt, die neue Fassung steht trotzdem da */ }
       }
     } else if (gefragt && v.id !== gefragt) melde("Das gefragte Video gibt es nicht — gezeigt wird „" + (v.titel || v.id) + "“.", "warn");
-    if (v.titel) { $("ab-titel").textContent = v.titel; document.title = v.titel + " · family-projekt.de"; }
-    if (v.beschreibung) $("ab-beschreibung").textContent = v.beschreibung;
-    laden.href = mit(LADEN, v.id);
-    if (v.vorschau && /^[a-z0-9./_-]+$/i.test(v.vorschau)) vid.poster = QUELLE + v.vorschau;
+    videoZeigen(v);
 
     try { await navigator.serviceWorker.register(SW); } catch (e) { /* unten benannt */ }
     if (!(await gesteuert())) {
@@ -376,6 +487,8 @@
     vid.src = mit(WEG, v.id);
     spieler.hidden = false;
     kapitelBauen(v);
+    listeVideos = videos;
+    fassungBauen(v);
     /* Sprungadresse: die Stelle ist vorgewählt (kein Selbststart). Das gefragte Video muss es sein. */
     const stelle = !gefragt || v.id === gefragt || ersetztDurch ? startStelle(new URLSearchParams(location.search)) : 0;
     const laut = typeof v.dauer === "number" && v.dauer > 0 ? v.dauer : Infinity;
