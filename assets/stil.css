@@ -493,3 +493,41 @@ dl { margin: 0; }
 .fassung-knopf:disabled { opacity: .42; cursor: default; }
 /* Eine Karte, die nur ihre Fassung gewechselt hat, taucht nicht noch einmal auf. */
 .video[data-gewechselt] { animation: none; }
+
+/* ── Abschnitt-Modus (abspielen.html?…&kapitel=<kennung>&abschnitt=1, Klaus 2027-01-01: „in den Apps auf jeder
+   Seite eine kleine Kamera, die genau das passende Kapitel zeigt“) ──
+   Die Ansicht ist knapp: der Titel des Kapitels, das Video, die Bedienung. Das Video steht ohne Rollen im
+   Fenster, auch bei 360 Pixeln und in einem eingebetteten Rahmen. Der Rest der Seite bleibt darunter.
+   html[data-abschnitt] setzt abspielen.js, solange der Modus gilt. */
+.abschnitt-film { margin: 0 0 2px; font-family: var(--f-zahl); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--leise);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Drei gleich breite Knöpfe in EINER Zeile, auch bei 360 Pixeln; ein langer Name bricht im Knopf um. */
+.abschnitt-leiste { display: flex; gap: 8px; min-width: 0; }
+.abschnitt-knopf {
+  flex: 1 1 0; display: grid; align-content: center; justify-items: center; gap: 1px;
+  min-height: 52px; min-width: 0; padding: 6px 8px; text-align: center;
+  border-radius: 12px; border: 1px solid var(--linie); background: var(--karte); color: var(--text);
+  font: 700 15px/1.2 var(--f-text); cursor: pointer; transition: border-color .2s, background-color .2s;
+}
+.abschnitt-naechstes { max-width: 100%; font-family: var(--f-zahl); font-size: 12px; font-weight: 400; color: var(--leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.abschnitt-naechstes:empty { display: none; }
+.abschnitt-knopf:hover, .abschnitt-knopf:active { border-color: var(--akzent); }
+/* Am Ende des Kapitels treten die drei Knöpfe hervor; der naheliegende ist gefüllt. */
+.abschnitt-leiste[data-ende] .abschnitt-knopf { border-color: var(--akzent); }
+.abschnitt-leiste[data-ende] .abschnitt-knopf[data-haupt] { background: color-mix(in srgb, var(--akzent) 16%, var(--karte)); box-shadow: inset 0 -3px 0 var(--akzent); }
+/* Die Spalte ist so breit wie das Fenster, nie so breit wie ihre längste Zeile: der Filmtitel steht in EINER Zeile
+   und wird gekürzt (…), statt die ganze Seite breiter zu machen (gemessen: 40 Pixel quer bei 360). */
+html[data-abschnitt] .blatt { padding-top: 12px; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+html[data-abschnitt] .einstieg { order: 0; }
+html[data-abschnitt] .spieler { order: 1; }
+html[data-abschnitt] #ab-meldung { order: 2; }
+html[data-abschnitt] .kleingedruckt { order: 3; }
+html[data-abschnitt] .einleitung { display: none; }
+html[data-abschnitt] h1 { font-size: clamp(22px, 5.4vw, 32px); }
+html[data-abschnitt] #ab-zurueck, html[data-abschnitt] #ab-vor, html[data-abschnitt] #ab-stopp, html[data-abschnitt] #ab-vorrat { display: none; }
+html[data-abschnitt] .einstieg h1 { margin: 0; }
+html[data-abschnitt] .spieler { gap: 10px; }
+/* Die drei Knöpfe der Bedienung teilen sich eine Zeile. */
+html[data-abschnitt] .spieler > .knoepfe { flex-wrap: nowrap; gap: 8px; }
+html[data-abschnitt] .spieler > .knoepfe button { flex: 1 1 0; min-width: 0; padding: 11px 6px; font-size: 15px; white-space: nowrap; }
+@media (max-width: 350px) { html[data-abschnitt] .spieler > .knoepfe button { padding: 11px 2px; font-size: 13.5px; } }
