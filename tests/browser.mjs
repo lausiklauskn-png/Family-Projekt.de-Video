@@ -212,6 +212,9 @@ try {
   const p = await oeffne(ctx, srv.url);
   const nKarten = await p.$$eval("article.video", (a) => a.length);
   ok(`so viele Karten wie Videos in der Liste — Fassungen desselben Videos stehen in einer (${kartenSoll} Karten aus ${liste.videos.length} Einträgen)`, nKarten === kartenSoll, nKarten);
+  /* Fehlt diese Karte, stolperte die Probe früher zwei Zeilen weiter, ohne zu sagen, woran (Gegenprobe: „aus falschem Grund“). */
+  const ersteKarte = await p.$$eval("article.video", (a) => a.length ? a[0].getAttribute("data-id") : "");
+  ok(`FASSUNG: die erste Karte zeigt die Hauptfassung ihrer Familie (${echt.id}), nicht irgendeine Fassung`, ersteKarte === echt.id, ersteKarte);
   const nTeile = await p.$$eval(`${karteSel(echt.id)} .streifen .feld`, (a) => a.length);
   ok(`der Streifen hat ${echt.teile.length} Felder`, nTeile === echt.teile.length, nTeile);
 
@@ -304,7 +307,9 @@ try {
       const steht = (seite, soll) => seite.waitForFunction((t) => { const x = window.__abspielen && window.__abspielen.vid; return x && isFinite(x.duration) && x.duration > 0 && !x.seeking && x.readyState >= 2 && Math.abs(x.currentTime - t) < 0.05; }, soll, { timeout: 90000 }).then(() => true, () => false);
       const vorher = await steht(e, STELLE);
       const breiteVor = await e.evaluate(() => window.__abspielen.vid.videoWidth);
-      await e.evaluate((stufe) => [...document.querySelectorAll("#ab-fassung-wahl .fassung-knopf")].find((b) => b.querySelector(".fassung-stufe").textContent === stufe).click(), andere.stufe);
+      /* Steht die Wahl gar nicht da, ist das der Befund — kein Stolpern über einen Knopf, den es nicht gibt. */
+      const knopfDa = await e.evaluate((stufe) => { const b = [...document.querySelectorAll("#ab-fassung-wahl .fassung-knopf")].find((x) => x.querySelector(".fassung-stufe").textContent === stufe); if (!b) return false; b.click(); return true; }, andere.stufe);
+      ok(`FASSUNG: am echten MP4 — ${haupt.id}: im Abspieler steht die Wahl mit dem Knopf ${andere.stufe}`, knopfDa);
       await e.waitForFunction((id) => (window.__abspielen.vid.currentSrc || "").indexOf("/videos/" + id + "/") >= 0, andere.id, { timeout: 30000 }).catch(() => {});
       const nachher = await steht(e, STELLE);
       const st = await e.evaluate(() => { const x = window.__abspielen.vid; return { t: x.currentTime, paused: x.paused, breite: x.videoWidth, such: location.search, laden: document.getElementById("ab-laden").getAttribute("href"),

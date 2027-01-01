@@ -485,7 +485,7 @@ const FAELLE = [
   { name: "FASSUNG: vorgewählt ist der erste Eintrag der Liste statt der Hauptfassung",
     datei: "assets/laden.js",
     ersetze: [["var k = karteMitWahl(familie, familie.filter(function (x) { return x.fassungVon === undefined; })[0] || v);", "var k = karteMitWahl(familie, v);"]],
-    proben: ["browser"], erwartet: /FASSUNG: jede der \d+ Familien der Liste steht in EINER Karte|FASSUNG: die drei Fassungen stehen in EINER Karte — gezeigt wird die Hauptfassung/ },
+    proben: ["browser"], erwartet: /FASSUNG: die erste Karte zeigt die Hauptfassung ihrer Familie|FASSUNG: jede der \d+ Familien der Liste steht in EINER Karte|FASSUNG: die drei Fassungen stehen in EINER Karte — gezeigt wird die Hauptfassung/ },
   { name: "FASSUNG: die Liste zählt Einträge statt Karten",
     datei: "assets/laden.js",
     ersetze: [['(karten.length === 1 ? "1 Video" : karten.length + " Videos")', '(gute.length === 1 ? "1 Video" : gute.length + " Videos")']],
