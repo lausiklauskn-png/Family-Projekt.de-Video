@@ -5,6 +5,13 @@
  * Teil wird nach dem Laden mit seiner Größe UND seiner SHA-256-Prüfsumme
  * verglichen. Erst wenn alle stimmen, wird zusammengesetzt und gespeichert.
  *
+ * Fassungen (HS-VIDEO 2027-01-01: „je Video EINE Karte mit den Fassungen darin
+ * statt drei Karten"): verbindet die Liste mehrere Einträge als Fassungen
+ * desselben Videos (`fassungVon`, `stufe`, vom Werkzeug geschrieben), stehen sie
+ * in einer Karte, mit einer Wahl „1080p · 720p · 480p" samt Dateigröße. Jede
+ * Fassung bleibt ein eigener Eintrag mit eigener Kennung: ?laden=<kennung> und
+ * #video-<kennung> gelten weiter. Ohne die Felder bleibt jeder Eintrag eine Karte.
+ *
  * Alle Texte aus der Liste gehen über textContent, nie über innerHTML. */
 (function () {
   "use strict";
@@ -79,6 +86,30 @@
     if (!u || typeof u !== "object" || Array.isArray(u) || !Object.prototype.hasOwnProperty.call(u, gefragt)) return null;
     var ziel = u[gefragt];
     return typeof ziel === "string" && KENNUNG.test(ziel) && ziel !== gefragt && kennt(ziel) ? ziel : null;
+  }
+
+  /* Fassungen eines Videos (HS-VIDEO 2027-01-01: „eine Auswahl 1080p · 720p · 480p mit Dateigröße“): dasselbe
+     Video in mehreren Stufen. videos.json verbindet sie mit zwei Feldern, geschrieben vom Werkzeug: `stufe`
+     („720p“) an jeder Fassung und `fassungVon` (die Kennung der Hauptfassung) an jeder weiteren. Gibt die
+     Familie zu einer Kennung zurück, die höchste Stufe zuerst — oder [], wenn der Eintrag allein steht oder
+     irgendetwas nicht stimmt: dann bleibt jeder Eintrag für sich, wie ohne die Felder. Ganz oder gar nicht.
+     Diese Funktion steht wortgleich in laden.js und abspielen.js. */
+  var FASSUNGEN_MAX = 6, STUFE = /^[1-9][0-9]{2,3}p$/;
+  function fassungenVon(videos, id) {
+    var v = videos.filter(function (x) { return x.id === id; })[0];
+    if (!v) return [];
+    var hauptId = v.fassungVon === undefined ? v.id : v.fassungVon;
+    var haupt = videos.filter(function (x) { return x.id === hauptId; })[0];
+    if (!haupt || haupt.fassungVon !== undefined) return [];
+    var familie = [haupt].concat(videos.filter(function (x) { return x.fassungVon === haupt.id; }));
+    if (familie.length < 2 || familie.length > FASSUNGEN_MAX) return [];
+    var stufen = {};
+    for (var i = 0; i < familie.length; i++) {
+      var s = familie[i].stufe;
+      if (typeof s !== "string" || !STUFE.test(s) || stufen[s]) return [];
+      stufen[s] = true;
+    }
+    return familie.sort(function (a, b) { return parseInt(b.stufe, 10) - parseInt(a.stufe, 10); });
   }
 
   /* Der Vorschaufilm: nur ein Pfad unter videos/<kennung>/, mit Größe und SHA-256 aus dem Werkzeug. */
@@ -159,6 +190,53 @@
     return k;
   }
 
+  /* Eine Karte je Video. Trägt die Liste Fassungen (fassungenVon), stehen sie in der Karte zur Wahl:
+     ein Knopf je Stufe mit der Dateigröße, der gewählte ist gedrückt (aria-pressed). Ohne Fassungen
+     (familie = []) ist es die Karte wie bisher. */
+  function karteMitWahl(familie, v) {
+    var k = karteBauen(v);
+    k.familie = familie;
+    var rahmen = k.felder.fassungen, wahl = k.felder["fassung-wahl"];
+    if (!familie.length || !rahmen || !wahl) return k;
+    k.wahl = familie.map(function (x) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "fassung-knopf";
+      b.setAttribute("aria-pressed", x === v ? "true" : "false");
+      var st = document.createElement("span"); st.className = "fassung-stufe"; st.textContent = x.stufe;
+      var gr = document.createElement("span"); gr.className = "fassung-groesse"; gr.textContent = mb(x.groesse);
+      b.appendChild(st); b.appendChild(gr);
+      b.addEventListener("click", function () { fassungWaehlen(k, x); });
+      wahl.appendChild(b);
+      return b;
+    });
+    rahmen.hidden = false;
+    return k;
+  }
+
+  /* Eine andere Fassung wählen: die Karte wird für sie neu gebaut — Titel, Daten, Teile und Prüfsumme
+     gehören dann zur gewählten Datei. Während eines Ladens bleibt die Wahl stehen (die Knöpfe sind dann
+     aus). Was von der alten Fassung im Speicher lag, wird freigegeben, und die Karte sagt es. */
+  function fassungWaehlen(k, x) {
+    var i = karten.indexOf(k);
+    if (laeuft || i < 0 || !x || x === k.v) return k;
+    if (k.schau) schauZu(k);
+    var hatte = k.puffer.some(Boolean) || !!k.blob;
+    var imFokus = k.wahl ? k.wahl.indexOf(document.activeElement) : -1;
+    var neu = karteMitWahl(k.familie, x);
+    neu.el.setAttribute("data-gewechselt", "");   /* taucht nicht noch einmal auf (stil.css) */
+    var hinweis = k.el.querySelector('[data-feld="ersetzt"]');
+    if (hinweis) neu.el.insertBefore(hinweis, neu.el.firstChild);
+    k.el.parentNode.replaceChild(neu.el, k.el);
+    karten[i] = neu;
+    k.puffer = []; k.blob = null;
+    if (hatte) {
+      melde(neu, "Die geladenen Teile der Fassung " + k.v.stufe + " sind freigegeben, weil eine andere Fassung gewählt wurde. " +
+        "Es wird immer nur ein Video im Speicher gehalten.", "warn");
+    }
+    if (imFokus >= 0 && neu.wahl) neu.wahl[k.familie.indexOf(x)].focus();
+    return neu;
+  }
+
   /* Es wird immer nur ein Video im Speicher gehalten. */
   function freigeben(k, grund) {
     if (!k.puffer.some(Boolean) && !k.blob) return;
@@ -179,6 +257,7 @@
   function alleKnoepfe(an) {
     karten.forEach(function (k) {
       if (k.felder.abspielen) k.felder.abspielen.disabled = !an;
+      if (k.wahl) k.wahl.forEach(function (b) { b.disabled = !an; });   /* während eines Ladens wird keine Fassung gewechselt */
       if (k !== laeuft) { k.felder.laden.disabled = !an; artKnoepfe(k, { disabled: !an }); }
     });
   }
@@ -426,16 +505,23 @@
     var videos = d && Array.isArray(d.videos) ? d.videos : [];
     var gute = videos.filter(gueltig);
     var schlecht = videos.length - gute.length;
-    gute.forEach(function (v, i) {
-      var k = karteBauen(v);
-      k.el.style.setProperty("--i", String(i));    /* Karten erscheinen nacheinander */
+    /* Fassungen desselben Videos stehen in EINER Karte, die Hauptfassung ist vorgewählt. Die Karte steht dort,
+       wo die erste ihrer Fassungen in der Liste steht. Ohne die Felder bleibt jeder Eintrag eine eigene Karte. */
+    var mitWahl = !!vorlage.content.querySelector('[data-feld="fassung-wahl"]');
+    var gesetzt = {};
+    gute.forEach(function (v) {
+      if (gesetzt[v.id]) return;
+      var familie = mitWahl ? fassungenVon(gute, v.id) : [];
+      familie.forEach(function (x) { gesetzt[x.id] = true; });
+      var k = karteMitWahl(familie, familie.filter(function (x) { return x.fassungVon === undefined; })[0] || v);
+      k.el.style.setProperty("--i", String(karten.length));    /* Karten erscheinen nacheinander */
       karten.push(k); listeEl.appendChild(k.el);
     });
     if (!gute.length) {
       listeMeldung.textContent = "Gerade liegt hier kein Video zum Herunterladen.";
       listeMeldung.setAttribute("data-art", "warn");
     } else {
-      listeMeldung.textContent = (gute.length === 1 ? "1 Video" : gute.length + " Videos") + " zum Herunterladen, das neueste oben." +
+      listeMeldung.textContent = (karten.length === 1 ? "1 Video" : karten.length + " Videos") + " zum Herunterladen, das neueste oben." +
         (schlecht ? " " + schlecht + " Eintrag/Einträge in der Liste sind unvollständig und werden nicht gezeigt." : "");
       if (schlecht) listeMeldung.setAttribute("data-art", "warn"); else listeMeldung.removeAttribute("data-art");
     }
@@ -443,8 +529,13 @@
     /* index.html?laden=<kennung> (aus dem Abspieler: „Herunterladen“) startet das schlichte Laden.
        Eine alte Kennung — in ?laden= oder im Anker #video-… — führt zur neuen Fassung (umleitungZiel). */
     try {
-      var kennt = function (id) { return karten.some(function (x) { return x.v.id === id; }); };
-      var karteVon = function (id) { return karten.filter(function (x) { return x.v.id === id; })[0]; };
+      var traegt = function (x, id) { return x.v.id === id || x.familie.some(function (f) { return f.id === id; }); };
+      var kennt = function (id) { return karten.some(function (x) { return traegt(x, id); }); };
+      /* Die Karte zu einer Kennung. Steht die Kennung als Fassung in einer Karte, wird sie dort gewählt. */
+      var karteVon = function (id) {
+        var k = karten.filter(function (x) { return traegt(x, id); })[0];
+        return k && k.v.id !== id ? fassungWaehlen(k, k.familie.filter(function (f) { return f.id === id; })[0]) : k;
+      };
       var gewuenscht = new URLSearchParams(location.search).get("laden");
       var anker = (/^#video-(.+)$/.exec(location.hash) || [])[1] || "";
       var ladenNeu = umleitungZiel(d, gewuenscht, kennt), ankerNeu = umleitungZiel(d, anker, kennt);
@@ -469,6 +560,10 @@
       if (gewuenscht && KENNUNG.test(gewuenscht)) {
         var ziel = karteVon(gewuenscht);
         if (ziel) { try { ziel.el.scrollIntoView({ block: "start" }); } catch (e) {} laden(ziel, false); }
+      } else if (KENNUNG.test(anker)) {
+        /* Der Anker allein nennt eine Fassung, die in einer Karte mit anderen steht: sie wird gewählt und gezeigt. */
+        var mitFassungen = karten.filter(function (x) { return x.familie.length && traegt(x, anker); })[0];
+        if (mitFassungen) { try { karteVon(anker).el.scrollIntoView({ block: "start" }); } catch (e) {} }
       }
     } catch (e) {}
   }

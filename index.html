@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=1">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="assets/stil.css?v=5">
+<link rel="stylesheet" href="assets/stil.css?v=6">
 </head>
 <body>
 <header class="kopf">
@@ -36,6 +36,7 @@
 
   <footer class="kleingedruckt">
     <p><b>So funktioniert es.</b> Jeder Teil wird nach dem Laden mit seiner SHA-256-Prüfsumme verglichen. Kommt ein Teil nicht richtig an, wird er bis zu dreimal neu geholt; danach geht es mit „Weiter laden“ genau an dieser Stelle weiter. Gespeichert wird nur, wenn alle Teile stimmen.</p>
+    <p><b>Qualität.</b> Manche Videos gibt es in mehreren Stufen, zum Beispiel 1080p, 720p und 480p. Dann steht die Wahl in der Karte, mit der Dateigröße. Die kleinere Datei lädt schneller, die größere ist schärfer.</p>
     <p><b>Arbeitsspeicher.</b> Beim Zusammensetzen braucht das Gerät kurz so viel freien Speicher, wie das Video groß ist. Es wird immer nur ein Video zugleich im Speicher gehalten.</p>
     <p><b>Als App.</b> Über „Installieren“ (oder Chrome ⋮ → „App installieren“) liegt die Seite als eigene App auf dem Startbildschirm bzw. Desktop. Die Videos selbst werden dabei nicht mitgespeichert, sie kommen erst beim Laden aus dem Netz.</p>
     <p><a href="https://family-projekt.de/" rel="noopener">family-projekt.de</a> · <a href="https://family-projekt.de/impressum.html" rel="noopener">Impressum &amp; Datenschutz</a></p>
@@ -49,6 +50,10 @@
       <p class="beschreibung" data-feld="beschreibung"></p>
     </header>
     <div class="vorschau" data-feld="vorschau"></div>
+    <div class="fassungen" data-feld="fassungen" hidden>
+      <h3 class="kapitel-kopf">Qualität</h3>
+      <div class="fassung-wahl" role="group" aria-label="Qualität" data-feld="fassung-wahl"></div>
+    </div>
     <dl class="klappe" aria-label="Daten des Videos">
       <div><dt>Bild</dt><dd data-feld="bild"></dd></div>
       <div><dt>Länge</dt><dd data-feld="laenge"></dd></div>
@@ -84,6 +89,6 @@
   </article>
 </template>
 
-<script src="assets/laden.js?v=10"></script>
+<script src="assets/laden.js?v=11"></script>
 </body>
 </html>

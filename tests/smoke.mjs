@@ -418,6 +418,95 @@ if (typeof umleitungZiel === "function" && typeof werkzeug.umleitungPruefen === 
 ok("UMLEITUNG: beide Seiten sagen denselben Satz: „Dieses Video wurde durch eine neue Fassung ersetzt.“",
   ladenQuelle.includes('hinweis.textContent = "Dieses Video wurde durch eine neue Fassung ersetzt.";') && abQ.includes('melde("Dieses Video wurde durch eine neue Fassung ersetzt.", "gut");'));
 
+kopf("D6 · Fassungen: eine Regel auf beiden Seiten, das Werkzeug schreibt die Felder");
+const fasLaden = seitenFunktion(ladenQuelle, "fassungenVon"), fasAb = seitenFunktion(abQ, "fassungenVon");
+ok("FASSUNG: Listenseite und Abspieler tragen dieselbe Funktion fassungenVon — wortgleich", !!fasLaden && fasLaden === fasAb, (fasLaden || "").length + " ⟷ " + (fasAb || "").length);
+const fasGrenze = (q) => (q.match(/var FASSUNGEN_MAX = (\d+), STUFE = (\/[^\n]+\/);/) || []).slice(1);
+const gL = fasGrenze(ladenQuelle), gA = fasGrenze(abQ);
+ok("FASSUNG: beide Seiten und das Werkzeug haben dieselbe Grenze (höchstens 6 Fassungen) und dieselbe Form der Stufe",
+  gL.length === 2 && gL.join(" ") === gA.join(" ") && Number(gL[0]) === werkzeug.FASSUNGEN_MAX && gL[1] === String(werkzeug.STUFE) && werkzeug.FASSUNGEN_MAX === 6,
+  gL.join(" ") + " ⟷ " + gA.join(" ") + " ⟷ " + werkzeug.FASSUNGEN_MAX + " " + String(werkzeug.STUFE));
+let fassungenVon = null;
+try { fassungenVon = vm.runInNewContext("var FASSUNGEN_MAX = " + gL[0] + ", STUFE = " + gL[1] + ";\n" + fasLaden + "\nfassungenVon;"); } catch (e) { /* unten als ROT gemeldet */ }
+ok("FASSUNG: fassungenVon() lässt sich laden, fassungPruefen() und familienVon() stehen im Werkzeug", typeof fassungenVon === "function" && typeof werkzeug.fassungPruefen === "function" && typeof werkzeug.familienVon === "function");
+if (typeof fassungenVon === "function" && typeof werkzeug.fassungPruefen === "function" && typeof werkzeug.familienVon === "function") {
+  const V = (id, stufe, von) => { const v = { id }; if (stufe !== undefined) v.stufe = stufe; if (von !== undefined) v.fassungVon = von; return v; };
+  const reihe = (a) => Array.from(a).map((v) => v.id).join(" ");
+  const gutF = [V("film-480p", "480p", "film"), V("film", "720p"), V("allein"), V("film-1080p", "1080p", "film")];
+  ok("FASSUNG: eine Familie — von jeder ihrer Kennungen aus dieselbe Reihe, die höchste Stufe zuerst (sonst misst die Gegenrichtung nichts)",
+    ["film", "film-480p", "film-1080p"].every((id) => reihe(fassungenVon(gutF, id)) === "film-1080p film film-480p"), ["film", "film-480p", "film-1080p"].map((id) => reihe(fassungenVon(gutF, id))).join(" | "));
+  ok("FASSUNG: die Stufen stehen nach ihrer Zahl geordnet, nicht nach dem Alphabet (2160p · 1080p · 720p · 480p)",
+    reihe(fassungenVon([V("a", "720p"), V("a-480p", "480p", "a"), V("a-2160p", "2160p", "a"), V("a-1080p", "1080p", "a")], "a")) === "a-2160p a-1080p a a-480p");
+  ok("FASSUNG: sechs Fassungen gehen durch", fassungenVon([V("a", "720p")].concat(["100p", "200p", "300p", "400p", "500p"].map((st) => V("a-" + st, st, "a"))), "a").length === 6);
+  const nieF = [
+    ["der Eintrag keine Fassungen hat", gutF, "allein"],
+    ["die Kennung nicht in der Liste steht", gutF, "gibt-es-nicht"],
+    ["die Hauptfassung nicht in der Liste steht", [V("a-480p", "480p", "a"), V("a-1080p", "1080p", "a")], "a-480p"],
+    ["die Hauptfassung selbst eine Fassung ist (Kette)", [V("a", "720p", "b"), V("b", "1080p"), V("c", "480p", "a")], "c"],
+    ["ein Eintrag auf sich selbst zeigt", [V("a", "720p", "a"), V("b", "480p", "a")], "b"],
+    ["einer Fassung die Stufe fehlt", [V("a", "720p"), V("a-480p", undefined, "a")], "a"],
+    ["der Hauptfassung die Stufe fehlt", [V("a"), V("a-480p", "480p", "a")], "a-480p"],
+    ["eine Stufe keine gültige Form hat (720 ohne p)", [V("a", "720p"), V("a-480p", "480", "a")], "a"],
+    ["eine Stufe keine gültige Form hat (HD)", [V("a", "720p"), V("a-hd", "HD", "a")], "a"],
+    ["eine Stufe eine Zahl statt Text ist", [V("a", "720p"), V("a-480p", 480, "a")], "a"],
+    ["eine Stufe zwei Ziffern hat (72p)", [V("a", "720p"), V("a-72p", "72p", "a")], "a"],
+    ["zwei Fassungen dieselbe Stufe tragen", [V("a", "720p"), V("a-b", "480p", "a"), V("a-c", "480p", "a")], "a"],
+    ["es sieben Fassungen sind", [V("a", "720p")].concat(["100p", "200p", "300p", "400p", "500p", "600p"].map((st) => V("a-" + st, st, "a"))), "a"],
+    ["fassungVon kein Text ist (null)", [V("a", "720p"), V("a-480p", "480p", null)], "a-480p"]
+  ];
+  for (const [name, l, id] of nieF) ok("FASSUNG: jeder Eintrag steht für sich, wenn " + name, fassungenVon(l, id).length === 0, reihe(fassungenVon(l, id)));
+  /* das Werkzeug: die Stufe wird gerechnet, nie genannt */
+  const SA = werkzeug.stufeAus;
+  ok("FASSUNG: die Stufe ist die kurze Seite des gemessenen Bildes — auch hochkant; ohne Messung keine",
+    SA(1920, 1080) === "1080p" && SA(1080, 1920) === "1080p" && SA(854, 480) === "480p" && SA(1280, 720) === "720p" && SA(160, 90) === null && SA(null, 720) === null && SA(1280.5, 720) === null && SA(0, 0) === null,
+    [SA(1920, 1080), SA(1080, 1920), SA(854, 480), SA(160, 90), SA(null, 720)].join(" "));
+  const E = (id, b, h, dauer, mehr) => Object.assign({ id, breite: b, hoehe: h, dauer }, mehr || {});
+  const LF = (dazu) => ({ videos: [E("film", 1280, 720, 60), E("film-480p", 854, 480, 60.4), E("film-1080p", 1920, 1080, 60, { stufe: "1080p", fassungVon: "film" }),
+    E("anderer-schnitt", 640, 360, 75), E("ohne-bild", null, null, 60), E("winzig", 160, 90, 60), E("ohne-laenge", 640, 360, null), E("noch-480p", 854, 480, 60), E("frei", 426, 240, 60)].concat(dazu || []) });
+  const PF = werkzeug.fassungPruefen;
+  const gutP = PF(LF(), "film-480p", "film");
+  ok("FASSUNG: das Werkzeug nimmt eine Fassung an und rechnet beide Stufen (480p zu 720p; 0,4 s Unterschied ist derselbe Schnitt)",
+    gutP.ok === true && gutP.stufe === "480p" && gutP.hauptStufe === "720p" && gutP.laengeWeichtAb === false, JSON.stringify(gutP));
+  const neuP = PF(LF(), "film-360p", "film", { breite: 640, hoehe: 360, dauer: 59.5 });
+  ok("FASSUNG: ein Video, das gerade erst aufgenommen wird, prüft das Werkzeug an seiner Messung", neuP.ok === true && neuP.stufe === "360p", JSON.stringify(neuP));
+  const voll = LF(["200p", "300p", "400p", "500p"].map((st) => E("film-" + st, 1000, parseInt(st, 10), 60, { stufe: st, fassungVon: "film" })));
+  const abgelehntF = [
+    ["die Hauptfassung nicht in der Liste steht", LF(), "film-480p", "gibt-es-nicht", 1, /steht nicht in der Liste/],
+    ["die Hauptfassung selbst eine Fassung ist (Kette)", LF(), "film-480p", "film-1080p", 1, /keine Kette/],
+    ["das Video selbst Hauptfassung ist (Kette)", LF(), "film", "frei", 1, /keine Kette/],
+    ["das Video nicht in der Liste steht", LF(), "gibt-es-nicht", "film", 1, /kein Video/],
+    ["das Bild nicht gemessen ist", LF(), "ohne-bild", "film", 1, /nicht gemessen/],
+    ["die kurze Seite unter 100 Pixeln liegt", LF(), "winzig", "film", 1, /zwischen 100 und 9999/],
+    ["die Stufe in der Familie schon vergeben ist", LF([E("film-480p-b", 854, 480, 60, { stufe: "480p", fassungVon: "film" })]), "noch-480p", "film", 1, /jede Stufe nur einmal/],
+    ["die Stufe der Hauptfassung gleicht", LF(), "noch-480p", "film-480p", 1, /jede Stufe nur einmal/],
+    ["die Länge um mehr als 1 s abweicht (ein anderer Schnitt)", LF(), "anderer-schnitt", "film", 1, /nicht derselbe Schnitt/],
+    ["die Länge nicht gemessen ist", LF(), "ohne-laenge", "film", 1, /Länge ist nicht gemessen/],
+    ["es die siebte Fassung wäre", voll, "frei", "film", 1, /höchstens 6/],
+    ["Video und Hauptfassung dieselbe Kennung haben", LF(), "film", "film", 2, /eigene Fassung/],
+    ["die Kennung ungültig ist", LF(), "Film 480", "film", 2, /ungültige Kennung/],
+    ["die Kennung der Hauptfassung ungültig ist", LF(), "film-480p", "../film", 2, /ungültige Kennung der Hauptfassung/]
+  ];
+  for (const [name, l, id, haupt, code, muster] of abgelehntF) { const r = PF(l, id, haupt); ok("FASSUNG: das Werkzeug lehnt ab, wenn " + name, r.ok === false && r.code === code && muster.test(r.grund), JSON.stringify(r)); }
+  const mild = PF(LF(), "anderer-schnitt", "film", undefined, false);
+  ok("FASSUNG: beim Ersetzen einer Fassung, die schon dazugehört, ist eine andere Länge nur eine Warnung (ein neuer Schnitt kommt Fassung für Fassung)", mild.ok === true && mild.laengeWeichtAb === true, JSON.stringify(mild));
+  /* die echte Liste */
+  const famEcht = werkzeug.familienVon(liste);
+  for (const f of famEcht) {
+    ok(`FASSUNG: ${f.hauptId} — ${f.glieder.map((v) => v.stufe).join(" · ")}: die Felder stimmen (Stufe = gemessenes Bild, jede nur einmal, gleiche Länge, keine Kette)`, f.probleme.length === 0, f.probleme.join(" · "));
+    ok(`FASSUNG: ${f.hauptId} — die Seiten zeigen genau diese Familie in einer Karte`, f.glieder.every((v) => reihe(fassungenVon(videos, v.id)) === f.glieder.map((x) => x.id).join(" ")), reihe(fassungenVon(videos, f.hauptId)));
+  }
+  const inFamilie = new Set(famEcht.flatMap((f) => f.glieder.map((v) => v.id)));
+  const verwaist = videos.filter((v) => (v.stufe !== undefined || v.fassungVon !== undefined) && !inFamilie.has(v.id)).map((v) => v.id);
+  ok("FASSUNG: kein Eintrag der Liste trägt eine Stufe, ohne zu einer Familie zu gehören", verwaist.length === 0, verwaist.join(" "));
+  console.log(`  · ${famEcht.length} Familie(n) in der Liste, ${inFamilie.size} von ${videos.length} Einträgen gehören dazu — die Listenseite zeigt ${videos.filter((v) => v.fassungVon === undefined).length} Karten`);
+}
+ok("FASSUNG: die Karten-Vorlage trägt die Wahl verborgen (sie erscheint nur mit Fassungen) — als benannte Gruppe",
+  /<div class="fassungen" data-feld="fassungen" hidden>/.test(html) && /<div class="fassung-wahl" role="group" aria-label="Qualität" data-feld="fassung-wahl"><\/div>/.test(html));
+ok("FASSUNG: abspielen.html trägt die Wahl verborgen — als benannte Gruppe über „Herunterladen“",
+  /<section class="fassungen" id="ab-fassungen" aria-labelledby="ab-fassungen-kopf" hidden>/.test(abHtml) && /id="ab-fassung-wahl" role="group" aria-labelledby="ab-fassungen-kopf"/.test(abHtml) &&
+  abHtml.indexOf('id="ab-fassungen"') < abHtml.indexOf('id="ab-laden"'));
+ok("FASSUNG: Stufe und Größe gehen auf beiden Seiten über textContent auf den Knopf", /st\.textContent = x\.stufe;/.test(ladenQuelle) && /st\.textContent = x\.stufe;/.test(abQ) && /gr\.textContent = mb\(x\.groesse\);/.test(ladenQuelle) && /gr\.textContent = mb\(x\.groesse\);/.test(abQ));
+
 kopf("E · node --check");
 const jsDateien = ["assets/laden.js", "sw.js", ...readdirSync(join(WURZEL, "tools")).filter((n) => /\.m?js$/.test(n)).map((n) => "tools/" + n),
   ...readdirSync(join(WURZEL, "tests")).filter((n) => /\.m?js$/.test(n)).map((n) => "tests/" + n)];
@@ -616,6 +705,79 @@ if (!hatFfmpeg) {
     ok("UMLEITUNG: wird das ZIEL entfernt, warnt das Werkzeug, dass die Umleitung ins Leere läuft", ru7.status === 0 && /laufen jetzt ins Leere: alt-weg/.test(ru7.stderr), ru7.status + " " + ru7.stdout + ru7.stderr);
     const ru8 = lauf(["--umleitung-entfernen", "alt-weg"]);
     ok("UMLEITUNG: ist die letzte Umleitung weg, fällt das Feld aus der Liste", ru8.status === 0 && !("umleitungen" in listeK()), ru8.status + " " + JSON.stringify(umlVon()));
+    /* Fassungen (HS-VIDEO 2027-01-01): --fassung-von beim Aufnehmen, --fassung-nachtragen, --fassung-loesen */
+    const mach = (name, bild, sek) => { const p = join(tmp, name); execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=" + bild + ":rate=25", "-t", String(sek), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-an", p]); return p; };
+    const klein = mach("klein.mp4", "256x144", 2), mittel = mach("mittel.mp4", "320x180", 2), langF = mach("lang.mp4", "256x144", 5), winzig = mach("winzig.mp4", "128x72", 2);
+    const fas = (id) => { const v = eintragK(id); return v ? [v.stufe, v.fassungVon].join("/") : "fehlt"; };
+    const rfh = lauf([film, "--id", "fas-haupt", "--titel", "Haupt", "--teil", "20000", "--ohne-film"]);
+    ok("FASSUNG: ein Video ohne --fassung-von trägt keins der zwei Felder", rfh.status === 0 && fas("fas-haupt") === "/" && !("stufe" in eintragK("fas-haupt")) && !("fassungVon" in eintragK("fas-haupt")), rfh.status + " " + rfh.stderr + fas("fas-haupt"));
+    const rf1 = lauf([klein, "--id", "fas-klein", "--titel", "Klein", "--teil", "20000", "--ohne-film", "--fassung-von", "fas-haupt"]);
+    ok("FASSUNG: --fassung-von trägt die Fassung ein — Stufe aus dem gemessenen Bild (144p), fassungVon; die Hauptfassung bekommt ihre Stufe (240p)",
+      rf1.status === 0 && fas("fas-klein") === "144p/fas-haupt" && fas("fas-haupt") === "240p/" && /EINE Karte mit der Wahl: 240p \(fas-haupt, [\d.]+ MB\) · 144p \(fas-klein, [\d.]+ MB\)/.test(rf1.stdout), rf1.status + " " + rf1.stdout + rf1.stderr);
+    ok("FASSUNG: was das Werkzeug schreibt, lesen die Seiten als eine Familie", typeof fassungenVon === "function" && Array.from(fassungenVon(listeK().videos, "fas-klein")).map((v) => v.id).join(" ") === "fas-haupt fas-klein" && typeof gueltig === "function" && gueltig(eintragK("fas-klein")));
+    const vorF = listeSha();
+    for (const [name, args, env, code, muster, id] of [
+      ["die Hauptfassung steht nicht in der Liste", [mittel, "--id", "fas-x", "--titel", "x", "--teil", "20000", "--ohne-film", "--fassung-von", "gibt-es-nicht"], null, 1, /steht nicht in der Liste/, "fas-x"],
+      ["das Bild ist nicht gemessen (ohne ffprobe)", [mittel, "--id", "fas-x", "--titel", "x", "--teil", "20000", "--ohne-film", "--fassung-von", "fas-haupt"], { ...process.env, PATH: dirname(NODE) }, 1, /nicht gemessen/, "fas-x"],
+      ["die Stufe ist schon vergeben", [klein, "--id", "fas-x", "--titel", "x", "--teil", "20000", "--ohne-film", "--fassung-von", "fas-haupt"], null, 1, /jede Stufe nur einmal/, "fas-x"],
+      ["die kurze Seite liegt unter 100 Pixeln", [winzig, "--id", "fas-x", "--titel", "x", "--teil", "20000", "--ohne-film", "--fassung-von", "fas-haupt"], null, 1, /zwischen 100 und 9999/, "fas-x"],
+      ["die Hauptfassung ist selbst eine Fassung", [mittel, "--id", "fas-x", "--titel", "x", "--teil", "20000", "--ohne-film", "--fassung-von", "fas-klein"], null, 1, /keine Kette/, "fas-x"]
+    ]) {
+      const r = lauf(args, env || undefined);
+      ok(`FASSUNG: --fassung-von lehnt ab (${name}): Rückgabe ${code}, BEVOR etwas geschrieben wird`, r.status === code && muster.test(r.stderr) && listeSha() === vorF && !existsSync(join(kopie, "videos", id)), r.status + " " + r.stderr);
+    }
+    const mittelLang = mach("mittel-lang.mp4", "320x180", 5);
+    const rf2 = lauf([mittelLang, "--id", "fas-x", "--titel", "x", "--teil", "20000", "--ohne-film", "--fassung-von", "fas-haupt"]);
+    ok("FASSUNG: --fassung-von lehnt einen anderen Schnitt ab (freie Stufe, aber 5 s statt 2 s): nichts geschrieben", rf2.status === 1 && /nicht derselbe Schnitt/.test(rf2.stderr) && listeSha() === vorF && !existsSync(join(kopie, "videos", "fas-x")), rf2.status + " " + rf2.stderr);
+    const rfm = lauf([mittel, "--id", "fas-mittel", "--titel", "Mittel", "--teil", "20000", "--ohne-film"]);
+    const vorM = eintragK("fas-mittel"), vorOrdnerM = ordnerSha("fas-mittel"), reiheVorF = listeK().videos.map((v) => v.id).join(",");
+    const rf3 = lauf(["--fassung-nachtragen", "fas-mittel", "fas-haupt"]);
+    const nachM = eintragK("fas-mittel");
+    ok("FASSUNG: --fassung-nachtragen trägt einen vorhandenen Eintrag als Fassung ein (180p von fas-haupt)", rfm.status === 0 && rf3.status === 0 && fas("fas-mittel") === "180p/fas-haupt" && /gehört jetzt zu fas-haupt/.test(rf3.stdout), rf3.status + " " + rf3.stdout + rf3.stderr);
+    ok("FASSUNG: … der Rest des Eintrags bleibt stehen, die Reihenfolge der Liste auch, die Videodateien sind unberührt",
+      !!nachM && JSON.stringify({ ...nachM, stufe: undefined, fassungVon: undefined }) === JSON.stringify(vorM) && listeK().videos.map((v) => v.id).join(",") === reiheVorF && ordnerSha("fas-mittel") === vorOrdnerM);
+    ok("FASSUNG: die zwei Felder stehen am Ende des Eintrags, stufe vor fassungVon", !!nachM && Object.keys(nachM).slice(-2).join(",") === "stufe,fassungVon" && Object.keys(eintragK("fas-haupt")).slice(-1)[0] === "stufe", Object.keys(nachM || {}).slice(-3).join(","));
+    const vorN = listeSha();
+    const rf4 = lauf(["--fassung-nachtragen", "fas-mittel", "fas-haupt"]);
+    ok("FASSUNG: --fassung-nachtragen ein zweites Mal ändert nichts (die Liste bleibt Byte für Byte)", rf4.status === 0 && listeSha() === vorN, rf4.status + " " + rf4.stderr);
+    for (const [name, args, code, muster] of [
+      ["die Hauptfassung ist selbst eine Fassung", ["--fassung-nachtragen", "probe-f", "fas-klein"], 1, /keine Kette/],
+      ["das Video ist selbst Hauptfassung", ["--fassung-nachtragen", "fas-haupt", "probe-f"], 1, /keine Kette/],
+      ["das Bild ist nicht gemessen", ["--fassung-nachtragen", "probe-d", "fas-haupt"], 1, /nicht gemessen/],
+      ["unbekannte Kennung", ["--fassung-nachtragen", "gibt-es-nicht", "fas-haupt"], 1, /kein Video/],
+      ["dieselbe Kennung zweimal", ["--fassung-nachtragen", "fas-haupt", "fas-haupt"], 2, /eigene Fassung/],
+      ["ungültige Kennung", ["--fassung-nachtragen", "Fas Mittel", "fas-haupt"], 2, /ungültige Kennung/],
+      ["ohne Hauptfassung", ["--fassung-nachtragen", "fas-mittel"], 2, /Fassung wovon\?/]
+    ]) {
+      const r = lauf(args);
+      ok(`FASSUNG: --fassung-nachtragen lehnt ab (${name}): Rückgabe ${code}, die Liste bleibt Byte für Byte`, r.status === code && muster.test(r.stderr) && listeSha() === vorN, r.status + " " + r.stderr);
+    }
+    const rf5 = lauf(["--liste"]);
+    ok("FASSUNG: --liste nennt die Hauptfassung mit ihrer Zahl und jede Fassung mit ihrer Stufe", /fas-haupt\s.*· Hauptfassung 240p \(3 Fassungen\)/.test(rf5.stdout) && /fas-klein\s.*· Fassung 144p von fas-haupt/.test(rf5.stdout) && /fas-mittel\s.*· Fassung 180p von fas-haupt/.test(rf5.stdout) && !/⚠ Fassungen/.test(rf5.stdout), rf5.stdout);
+    const rf6 = lauf(["--entfernen", "fas-haupt"]);
+    ok("FASSUNG: eine Hauptfassung mit Fassungen lässt sich nicht entfernen — nichts entfernt", rf6.status === 1 && /ist die Hauptfassung von 2 weiteren Fassungen/.test(rf6.stderr) && existsSync(join(kopie, "videos/fas-haupt")) && listeSha() === vorN, rf6.status + " " + rf6.stderr);
+    const rf7 = lauf([klein, "--id", "fas-klein", "--titel", "Klein neu", "--teil", "20000", "--ohne-film", "--ersetzen"]);
+    ok("FASSUNG: --ersetzen einer Fassung: sie bleibt, was sie war (Stufe neu gerechnet, fassungVon steht)", rf7.status === 0 && fas("fas-klein") === "144p/fas-haupt" && eintragK("fas-klein").titel === "Klein neu" && /Fassung 144p von fas-haupt/.test(rf7.stdout), rf7.status + " " + rf7.stdout + rf7.stderr);
+    const rf8 = lauf([langF, "--id", "fas-klein", "--titel", "Klein, neuer Schnitt", "--teil", "20000", "--ohne-film", "--ersetzen"]);
+    const probF = werkzeug.familienVon(listeK()).find((f) => f.hauptId === "fas-haupt");
+    ok("FASSUNG: --ersetzen mit einem neuen Schnitt geht durch und WARNT: die Länge weicht von der Hauptfassung ab", rf8.status === 0 && /andere Länge als die Hauptfassung fas-haupt/.test(rf8.stderr) && fas("fas-klein") === "144p/fas-haupt", rf8.status + " " + rf8.stderr);
+    ok("FASSUNG: … und familienVon nennt das Problem, bis alle Fassungen nachgezogen sind (--liste zeigt es)", !!probF && probF.probleme.some((t) => /fas-klein: .*ein anderer Schnitt/.test(t)) && /⚠ Fassungen von fas-haupt: fas-klein/.test(lauf(["--liste"]).stdout), JSON.stringify(probF && probF.probleme));
+    lauf([klein, "--id", "fas-klein", "--titel", "Klein", "--teil", "20000", "--ohne-film", "--ersetzen"]);
+    const vorH = listeSha(), vorOrdnerH = ordnerSha("fas-haupt");
+    const rf9 = lauf([mittel, "--id", "fas-haupt", "--titel", "Haupt neu", "--teil", "20000", "--ohne-film", "--ersetzen"]);
+    ok("FASSUNG: --ersetzen der Hauptfassung mit einer Stufe, die eine Fassung schon trägt: abgelehnt, nichts geschrieben", rf9.status === 1 && /trägt schon die Fassung fas-mittel/.test(rf9.stderr) && listeSha() === vorH && ordnerSha("fas-haupt") === vorOrdnerH, rf9.status + " " + rf9.stderr);
+    const rf10 = lauf(["--fassung-loesen", "fas-haupt"]);
+    ok("FASSUNG: --fassung-loesen an der Hauptfassung: Rückgabe 1, es nennt die Fassungen", rf10.status === 1 && /ist die Hauptfassung/.test(rf10.stderr) && /--fassung-loesen fas-klein/.test(rf10.stderr) && listeSha() === vorH, rf10.status + " " + rf10.stderr);
+    const rf11 = lauf(["--fassung-loesen", "fas-mittel"]);
+    ok("FASSUNG: --fassung-loesen macht aus der Fassung wieder einen eigenen Eintrag; die Hauptfassung behält ihre Stufe, solange sie eine Fassung hat",
+      rf11.status === 0 && fas("fas-mittel") === "/" && !("stufe" in eintragK("fas-mittel")) && fas("fas-haupt") === "240p/" && fas("fas-klein") === "144p/fas-haupt", rf11.status + " " + rf11.stdout + rf11.stderr);
+    const rf12 = lauf(["--fassung-loesen", "fas-mittel"]);
+    ok("FASSUNG: --fassung-loesen an einem Eintrag, der keine Fassung ist: Rückgabe 1", rf12.status === 1 && /ist keine Fassung/.test(rf12.stderr), rf12.status + " " + rf12.stderr);
+    const rf13 = lauf(["--entfernen", "fas-klein"]);
+    ok("FASSUNG: wird die letzte Fassung entfernt, steht die Hauptfassung wieder wie ein einzelnes Video da (ohne Stufe) — und das Werkzeug sagt es",
+      rf13.status === 0 && !eintragK("fas-klein") && !("stufe" in eintragK("fas-haupt")) && /fas-haupt hat keine weitere Fassung mehr/.test(rf13.stdout), rf13.status + " " + rf13.stdout + rf13.stderr);
+    const rf14 = lauf(["--entfernen", "fas-haupt"]);
+    ok("FASSUNG: danach lässt sich auch die frühere Hauptfassung entfernen", rf14.status === 0 && !eintragK("fas-haupt"), rf14.status + " " + rf14.stderr);
     const r10 = lauf(["--liste"]);
     ok("--liste nennt alle Videos und die Seitengröße", r10.status === 0 && /probe-a/.test(r10.stdout) && /probe-d/.test(r10.stdout) && /Seite:/.test(r10.stdout));
     const r11 = lauf(["--entfernen", "probe-a"]);
