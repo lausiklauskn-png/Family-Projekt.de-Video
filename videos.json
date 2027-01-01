@@ -2,6 +2,134 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "workflow-pdf-pro-erklaervideo-entwurf-1080p",
+      "titel": "Workflow PDF Pro · Erklärvideo (Entwurf 2027, 1080p)",
+      "beschreibung": "Große Fassung: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Dokumente. Noch nicht freigegeben.",
+      "dateiname": "workflow-pdf-pro-erklaervideo-entwurf-1080p.mp4",
+      "groesse": 51270341,
+      "sha256": "e6a56d96653b8815c5150caa06a5633b8827321c246d36636bd51ba981a536b8",
+      "vorschau": "videos/workflow-pdf-pro-erklaervideo-entwurf-1080p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1920,
+      "hoehe": 1080,
+      "dauer": 540.282,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 590614,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T15:05:08.542Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "c3a5aee077967255c64d589a663242a9b75017ad2068feee1c89292e20fe4096"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "3431ab616ebebf5ffad448cd5c8f78eed14ede782ae4f8817e3cb41660020406"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "679e8168ec747d122b0462539e122da567c786623db8fd7242ceb2f78ef79022"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "f1f51564b0a7e81b6ee5935017cb2f3fbba83afbe7af4f5aa450442ffa1ae0e7"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "a01625733f538b8592343dceb1299ac81ecce93c5fa4aebeb7c12ff56e8bc39f"
+        },
+        {
+          "groesse": 9270341,
+          "sha256": "dc49f4537e13e0726273f7eb73b9412972ad3caf4bdfcc75a3deb66d109fc836"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.6,
+          "titel": "Überblick"
+        },
+        {
+          "id": "bibliothek",
+          "t": 34.4,
+          "titel": "Bibliothek"
+        },
+        {
+          "id": "scannen",
+          "t": 86.6,
+          "titel": "Scannen"
+        },
+        {
+          "id": "lesen",
+          "t": 137.3,
+          "titel": "Lesen"
+        },
+        {
+          "id": "pruefen",
+          "t": 173.1,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "markieren",
+          "t": 199.1,
+          "titel": "Markieren"
+        },
+        {
+          "id": "text-aendern",
+          "t": 223.5,
+          "titel": "Text ändern"
+        },
+        {
+          "id": "ausfuellen",
+          "t": 244.6,
+          "titel": "Ausfüllen"
+        },
+        {
+          "id": "seiten",
+          "t": 325.4,
+          "titel": "Seiten"
+        },
+        {
+          "id": "stapel-pruefen",
+          "t": 357.3,
+          "titel": "Stapel prüfen"
+        },
+        {
+          "id": "uebersetzen",
+          "t": 389.4,
+          "titel": "Übersetzen"
+        },
+        {
+          "id": "copilot",
+          "t": 464.3,
+          "titel": "Copilot"
+        },
+        {
+          "id": "tresor",
+          "t": 494.2,
+          "titel": "Tresor"
+        },
+        {
+          "id": "noch-mehr",
+          "t": 518.4,
+          "titel": "Noch mehr"
+        },
+        {
+          "id": "schluss",
+          "t": 535.1,
+          "titel": "Schluss"
+        }
+      ]
+    },
+    {
       "id": "workflow-pdf-pro-erklaervideo-entwurf-480p",
       "titel": "Workflow PDF Pro · Erklärvideo (Entwurf 2027, 480p)",
       "beschreibung": "Kleine Fassung für langsames Netz: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Dokumente. Noch nicht freigegeben.",
@@ -1352,134 +1480,6 @@
         {
           "id": "schluss",
           "t": 81.8,
-          "titel": "Schluss"
-        }
-      ]
-    },
-    {
-      "id": "workflow-pdf-pro-erklaervideo-entwurf-1080p",
-      "titel": "Workflow PDF Pro · Erklärvideo (Entwurf 2027, 1080p)",
-      "beschreibung": "Große Fassung: die App im neuen Design (Stand 1.0.42), Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Dokumente. Noch nicht freigegeben.",
-      "dateiname": "workflow-pdf-pro-erklaervideo-entwurf-1080p.mp4",
-      "groesse": 51312765,
-      "sha256": "85252fec5cbdca305d7ea3b2d0646f04a2c2ca5a74860f63eb43142029a5a99d",
-      "vorschau": "videos/workflow-pdf-pro-erklaervideo-entwurf-1080p/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 1920,
-      "hoehe": 1080,
-      "dauer": 540.282,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 590365,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T13:01:22.518Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "f59394bead3a12ce28e697bffdf9d34c2439b43fa10015fcebd411dec7ae4073"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "0e91cb012220b261a0c91361a66122ba7d5073d460643d5092705428bd49718f"
-        },
-        {
-          "groesse": 8000000,
-          "sha256": "3532187ba89b8d2df642c0d199ef5e4188b14aa3d041359325c6cf67b9646824"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "3524995f4ce89c4abe46a37c47edb8a0bb3ffed68dd06c49a2d323eac9a7d7ab"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "56e5a7fe23e5ebc6105e62803a43c0cffb51bf98464956dd914d8a83494f25be"
-        },
-        {
-          "groesse": 9312765,
-          "sha256": "725bf6f0ade58c266c9f1a2c3ec3e61a6e79196a43e5a997f3fd545266679a5f"
-        }
-      ],
-      "kapitel": [
-        {
-          "id": "titel",
-          "t": 0,
-          "titel": "Titel"
-        },
-        {
-          "id": "ueberblick",
-          "t": 4.6,
-          "titel": "Überblick"
-        },
-        {
-          "id": "bibliothek",
-          "t": 34.4,
-          "titel": "Bibliothek"
-        },
-        {
-          "id": "scannen",
-          "t": 86.6,
-          "titel": "Scannen"
-        },
-        {
-          "id": "lesen",
-          "t": 137.3,
-          "titel": "Lesen"
-        },
-        {
-          "id": "pruefen",
-          "t": 173.1,
-          "titel": "Prüfen"
-        },
-        {
-          "id": "markieren",
-          "t": 199.1,
-          "titel": "Markieren"
-        },
-        {
-          "id": "text-aendern",
-          "t": 223.5,
-          "titel": "Text ändern"
-        },
-        {
-          "id": "ausfuellen",
-          "t": 244.6,
-          "titel": "Ausfüllen"
-        },
-        {
-          "id": "seiten",
-          "t": 325.4,
-          "titel": "Seiten"
-        },
-        {
-          "id": "stapel-pruefen",
-          "t": 357.3,
-          "titel": "Stapel prüfen"
-        },
-        {
-          "id": "uebersetzen",
-          "t": 389.4,
-          "titel": "Übersetzen"
-        },
-        {
-          "id": "copilot",
-          "t": 464.3,
-          "titel": "Copilot"
-        },
-        {
-          "id": "tresor",
-          "t": 494.2,
-          "titel": "Tresor"
-        },
-        {
-          "id": "noch-mehr",
-          "t": 518.4,
-          "titel": "Noch mehr"
-        },
-        {
-          "id": "schluss",
-          "t": 535.1,
           "titel": "Schluss"
         }
       ]
