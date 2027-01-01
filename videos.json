@@ -2,60 +2,6 @@
   "fassung": 1,
   "videos": [
     {
-      "id": "werbevideo-2027-entwurf-1080p",
-      "titel": "family-projekt.de · Werbevideo 2027 (Entwurf, 1080p)",
-      "beschreibung": "Entwurf 1 in Full HD: derselbe Film wie die 720p-Fassung, 120 Sekunden. Noch nicht freigegeben.",
-      "dateiname": "family-projekt-werbevideo-2027-entwurf-1080p.mp4",
-      "groesse": 81963303,
-      "sha256": "e506b4d123d4884fd7e32dfc2a95c03b40569677e16050e950eb9cb078856c70",
-      "vorschau": "videos/werbevideo-2027-entwurf-1080p/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 1920,
-      "hoehe": 1080,
-      "dauer": 120,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 5290536,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T14:40:38.857Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "43e36b4b0c57fde97ecbbbedb0d1be2c9cd3b7c24b0f1b0505a3e06b2d6d1c2f"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "323ba3e69809f8da73fe3fbbe68883177156d4df69dc7a551b9b69d86c715803"
-        },
-        {
-          "groesse": 8000000,
-          "sha256": "a65d3af30892631f47dc2eb5a7c1e25ee3b5c099b89ee5302fbc4c6d92af10bc"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "d40075a42c427e20108b17e44981da26fd5b59bd4bba766bfe9e4c84b3a5bbf4"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "371ceadddcdeddaf29f0f2387df81c771871dfe5d9e211b455c79731e452a5ef"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "d912923a2678f902ace90c86dad2e6fb9bc4b401ac89ec418e5d8d34719b9caa"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "8b726d2833279ed78fb5b544757e156c09526a34e93a76d322b33a0fbe8f6f46"
-        },
-        {
-          "groesse": 11963303,
-          "sha256": "24df9abc354cbeb1174815ee7396d5df1456aceda56aa129eb3aa4d80d3e056f"
-        }
-      ]
-    },
-    {
       "id": "private-akte-erklaervideo-entwurf-1080p",
       "titel": "Private Akte Pro · Erklärvideo (Entwurf 2027, 1080p)",
       "beschreibung": "Große Fassung: die App im Stand 0.9.86, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
@@ -1298,48 +1244,6 @@
         }
       ],
       "stufe": "720p"
-    },
-    {
-      "id": "werbevideo-2027-entwurf",
-      "titel": "family-projekt.de · Werbevideo 2027 (Entwurf, 720p)",
-      "beschreibung": "Entwurf zum Ansehen: 41 Apps, die neuen Apps Private Akte, Notizblock, Mein Rezeptbuch und Mein Mixarium, Android und Windows, die Stadt-Filme. Noch nicht freigegeben.",
-      "dateiname": "family-projekt-werbevideo-2027-entwurf-720p.mp4",
-      "groesse": 37100181,
-      "sha256": "1838467caef246b76b28e13e4028207f66635f41fbe2adea8e912b9bd224c67b",
-      "vorschau": "videos/werbevideo-2027-entwurf/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 1280,
-      "hoehe": 720,
-      "dauer": 120,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 2299643,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T09:55:57.671Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "d12b8866c07a4999f6760bdd9ce9deef25da1595adf82b5a8dc57d6b70e2f781"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "f9240c52a65776d77208eddedeacf8a09d59716f27e4e90248d067b35a224e27"
-        },
-        {
-          "groesse": 8000000,
-          "sha256": "a6c4cd968075100a3b8b6eccfafa2e505efbeabca90b2589aea70edd598dbfdb"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "3a9808416df4dff7aca35f1afbd1cdecd6a8e9da47710e872cbed0aafabe15e0"
-        },
-        {
-          "groesse": 9100181,
-          "sha256": "3e2f66b92fecb3ba6493aca879af4a097d9ee7c3a8cfba206c9f0865a57edcee"
-        }
-      ]
     },
     {
       "id": "private-brain-pro-handbuch",

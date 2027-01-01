@@ -484,8 +484,7 @@ für die gewählte Fassung. Auf der Listenseite je Video EINE Karte mit den Fass
 `private-akte-erklaervideo-entwurf` (720p) + `-1080p` + `-480p` · `werbevideo-2027-fassung2` (1080p) + `-720p` + `-480p` ·
 `private-brain-pro-handbuch-entwurf` (720p) + `-1080p` + `-480p` · `workflow-pdf-pro-kurz-entwurf` (720p) + `-480p` ·
 `workflow-pdf-pro-erklaervideo-entwurf` (720p) + `-1080p` + `-480p` · `werbevideo-67s` (1080p) + `-720p` + `-480p`.
-Die Hauptfassung ist jeweils die Kennung ohne Zusatz. Die Listenseite zeigt damit **10 Karten statt 21**.
-Nicht verbunden: `werbevideo-2027-entwurf` (720p) und `werbevideo-2027-entwurf-1080p` (kam mit #38 dazu) — der 720p-Entwurf soll laut HS-VIDEO entfernt werden.
+Die Hauptfassung ist jeweils die Kennung ohne Zusatz. Die Listenseite zeigt damit **8 Karten statt 19** (Stand `main` 4ba7a30).
 
 ### Was hier leicht kaputtgeht
 
