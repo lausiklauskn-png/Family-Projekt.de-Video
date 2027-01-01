@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=1">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1">
-<link rel="stylesheet" href="assets/stil.css?v=4">
+<link rel="stylesheet" href="assets/stil.css?v=5">
 </head>
 <body>
 <header class="kopf">
@@ -36,11 +36,18 @@
       <video id="ab-video" preload="auto" playsinline></video>
       <p class="spieler-warte" id="ab-warte" hidden><span class="punkte" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>lädt kurz vor …</p>
     </div>
-    <input type="range" id="ab-zeit" min="0" max="0" step="0.1" value="0" aria-label="Stelle im Video">
+    <div class="zeitbalken" id="ab-zeitbalken">
+      <div class="kapitel-marken" id="ab-marken" aria-hidden="true" hidden></div>
+      <input type="range" id="ab-zeit" min="0" max="0" step="0.1" value="0" aria-label="Stelle im Video">
+    </div>
     <div class="spieler-zeilen">
       <span class="stand" id="ab-uhr">0:00 / 0:00</span>
       <span class="stand" id="ab-vorrat">vorgeladen bis 0:00</span>
     </div>
+    <section class="kapitel" id="ab-kapitel" aria-labelledby="ab-kapitel-kopf" hidden>
+      <h2 class="kapitel-kopf" id="ab-kapitel-kopf">Kapitel</h2>
+      <div class="kapitel-leiste" id="ab-kapitel-leiste" role="toolbar" aria-labelledby="ab-kapitel-kopf"></div>
+    </section>
     <div class="knoepfe">
       <button type="button" class="zweit" id="ab-zurueck" aria-label="10 Sekunden zurück">⏪ 10 s</button>
       <button type="button" class="haupt" id="ab-spielen">▶ Abspielen</button>
@@ -59,6 +66,6 @@
     <p><b>Herunterladen.</b> Wer das Video behalten will, tippt auf „Herunterladen“. Dann setzt die Seite alle Teile zusammen und speichert eine Videodatei.</p>
   </footer>
 </main>
-<script src="assets/abspielen.js?v=4"></script>
+<script src="assets/abspielen.js?v=5"></script>
 </body>
 </html>

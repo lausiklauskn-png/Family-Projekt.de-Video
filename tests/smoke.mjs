@@ -282,8 +282,87 @@ ok("PUNKTE: abspielen-rahmen.js: 24-px-Kreis, Punkte 5 px",
   /\.vr-punkte\{[^}]*width:24px;height:24px;/.test(raQ) && /\.vr-punkte i\{[^}]*width:5px;height:5px;/.test(raQ));
 ok("PUNKTE: Rahmen und Abspielseite zeigen die Punkte mindestens 0,8 s",
   /var WARTE_MIN_MS = 800,/.test(raQ) && /const WARTE_MIN_MS = 800;/.test(abQ) && /"waiting", function \(\) \{ zeigeWarte\(true\);/.test(raQ) && /if \(!vid\.seeking\) \{ zeigeWarte\(false\); wach\(\); \}/.test(raQ) &&
-  /"waiting", \(\) => \{ zeigeWarte\(true\);/.test(abQ) && /if \(!vid\.seeking\) \{ zeigeWarte\(false\);/.test(abQ));
+  /"waiting", \(\) => \{ zeigeWarte\(true\);/.test(abQ) && /if \(vid\.seeking\) return;\s*zeigeWarte\(false\);/.test(abQ));
 ok("node --check assets/abspielen-kern.js und assets/abspielen.js", ["assets/abspielen-kern.js", "assets/abspielen.js"].every((d) => spawnSync(NODE, ["--check", join(WURZEL, d)]).status === 0));
+
+kopf("D4 · Kapitel: eine Regel in Seite und Werkzeug, Leiste, Sprungadressen");
+const abHtml = existsSync(join(WURZEL, "abspielen.html")) ? lesen("abspielen.html") : "";
+const abCode = abQ.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+const grenzenSeite = (abQ.match(/const KAPITEL_MAX = (\d+), KAPITEL_TITEL_MAX = (\d+);/) || []).slice(1).map(Number);
+ok("KAPITEL: Seite und Werkzeug haben dieselben Grenzen (höchstens 40 Kapitel, Titel höchstens 32 Zeichen)",
+  grenzenSeite.length === 2 && grenzenSeite[0] === werkzeug.KAPITEL_MAX && grenzenSeite[1] === werkzeug.KAPITEL_TITEL_MAX && werkzeug.KAPITEL_MAX === 40 && werkzeug.KAPITEL_TITEL_MAX === 32,
+  JSON.stringify(grenzenSeite) + " ⟷ " + werkzeug.KAPITEL_MAX + "," + werkzeug.KAPITEL_TITEL_MAX);
+const kennungAb = (abQ.match(/const KENNUNG = (\/[^\n]+\/);/) || [])[1];
+ok("KAPITEL: abspielen.js prüft Kennungen (Video und Kapitel) mit derselben Regel wie das Werkzeug", !!kennungAb && kennungAb === kennungWerkzeug, kennungAb + " ⟷ " + kennungWerkzeug);
+let kapitelAus = null;
+try {
+  kapitelAus = vm.runInNewContext("const KENNUNG = " + kennungAb + "; const KAPITEL_MAX = " + grenzenSeite[0] + ", KAPITEL_TITEL_MAX = " + grenzenSeite[1] + ";\n" + seitenFunktion(abQ, "kapitelAus") + "\nkapitelAus;");
+} catch (e) { /* unten als ROT gemeldet */ }
+const pruefen = werkzeug.kapitelPruefen;
+ok("KAPITEL: kapitelAus() steht in assets/abspielen.js, kapitelPruefen() im Werkzeug — beide lassen sich laden", typeof kapitelAus === "function" && typeof pruefen === "function");
+if (typeof kapitelAus === "function" && typeof pruefen === "function") {
+  /* Dieselben Listen an beide: das Werkzeug (schreibt) und die Seite (zeigt) müssen gleich urteilen. Länge des Videos: 60 s. */
+  const DAUER = 60;
+  const gut = [{ id: "anfang", t: 0, titel: "Anfang" }, { id: "scannen", t: 12.5, titel: "Scannen" }, { id: "schluss", t: 50, titel: "Schluss" }];
+  const seite = (liste, dauer) => kapitelAus({ id: "x-1", dauer: dauer === undefined ? DAUER : dauer, kapitel: liste });
+  const gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  ok("KAPITEL: eine gute Liste nehmen Werkzeug und Seite an, unverändert (sonst misst die Gegenrichtung nichts)",
+    pruefen(gut, DAUER).ok && gleich(pruefen(gut, DAUER).kapitel, gut) && gleich(Array.from(seite(gut)).map((k) => ({ id: k.id, t: k.t, titel: k.titel })), gut), JSON.stringify([pruefen(gut, DAUER), seite(gut)]));
+  const viele = (n) => Array.from({ length: n }, (_, i) => ({ id: "k" + i, t: i, titel: "K " + i }));
+  ok("KAPITEL: 40 Kapitel und ein Titel mit genau 32 Zeichen gehen durch",
+    pruefen(viele(40), DAUER).ok && seite(viele(40)).length === 40 && pruefen([{ id: "lang", t: 1, titel: "x".repeat(32) }], DAUER).ok && seite([{ id: "lang", t: 1, titel: "x".repeat(32) }]).length === 1);
+  const rand = [{ id: "rand", t: 1, titel: "  Scannen  " }];
+  ok("KAPITEL: Leerzeichen am Rand des Titels fallen weg (Werkzeug und Seite)", pruefen(rand, DAUER).ok && pruefen(rand, DAUER).kapitel[0].titel === "Scannen" && seite(rand).length === 1 && seite(rand)[0].titel === "Scannen");
+  ok("KAPITEL: das Werkzeug rundet die Zeit auf Millisekunden", pruefen([{ id: "krumm", t: 12.34567, titel: "Krumm" }], DAUER).kapitel[0].t === 12.346);
+  const faelleK = [
+    ["absteigende Zeiten", [gut[1], gut[0]]],
+    ["zwei Kapitel zur selben Zeit", [gut[0], { id: "doppelt", t: 0, titel: "Noch eins" }]],
+    ["ein Kapitel hinter dem Ende des Videos", [gut[0], { id: "spaet", t: 60, titel: "Zu spät" }]],
+    ["negative Zeit", [{ id: "vorher", t: -1, titel: "Vorher" }]],
+    ["Zeit als Text statt Zahl", [{ id: "text", t: "1:05", titel: "Text" }]],
+    ["Zeit fehlt", [{ id: "ohne-zeit", titel: "Ohne Zeit" }]],
+    ["Titel fehlt", [{ id: "ohne-titel", t: 3 }]],
+    ["Titel leer", [{ id: "leer", t: 3, titel: "   " }]],
+    ["Titel mit 33 Zeichen", [{ id: "lang", t: 3, titel: "x".repeat(33) }]],
+    ["Titel mit Zeilenumbruch", [{ id: "umbruch", t: 3, titel: "Zwei\nZeilen" }]],
+    ["Kennung fehlt", [{ t: 3, titel: "Ohne Kennung" }]],
+    ["Kennung mit Großbuchstaben", [{ id: "Scannen", t: 3, titel: "Scannen" }]],
+    ["Kennung mit Schrägstrich", [{ id: "a/b", t: 3, titel: "Pfad" }]],
+    ["dieselbe Kennung zweimal", [gut[0], { id: "anfang", t: 9, titel: "Noch einmal" }]],
+    ["41 Kapitel", viele(41)],
+    ["ein Eintrag ist kein Objekt", [gut[0], "scannen"]],
+    ["keine Liste", { id: "anfang", t: 0, titel: "Anfang" }]
+  ];
+  for (const [name, liste] of faelleK) {
+    const w = pruefen(liste, DAUER), sa = seite(liste);
+    ok("KAPITEL: abgewiesen von Werkzeug und Seite: " + name, w.ok === false && typeof w.grund === "string" && w.grund.length > 0 && sa.length === 0, JSON.stringify({ werkzeug: w.ok, seite: sa.length }));
+  }
+  /* Zwei gewollte Unterschiede: das Werkzeug ist am Eingang strenger. */
+  const fremd = [{ id: "anfang", t: 0, titel: "Anfang", title: "Tippfehler" }];
+  ok("KAPITEL: ein unbekanntes Feld lehnt das Werkzeug ab (Tippfehler), die Seite überliest es (eine Seite aus dem Vorrat verwirft keine neuere Liste)",
+    pruefen(fremd, DAUER).ok === false && /unbekanntes Feld/.test(pruefen(fremd, DAUER).grund) && seite(fremd).length === 1);
+  ok("KAPITEL: ohne gemessene Länge trägt das Werkzeug keine Kapitel ein (nichts geraten)", pruefen(gut, null).ok === false && /nicht gemessen/.test(pruefen(gut, null).grund));
+  ok("KAPITEL: eine leere Liste heißt: keine Kapitel (Werkzeug nimmt sie an, die Seite zeigt keine Leiste)", pruefen([], DAUER).ok && pruefen([], DAUER).kapitel.length === 0 && seite([]).length === 0);
+  /* die echte Liste */
+  const mitKapiteln = videos.filter((v) => v.kapitel !== undefined);
+  for (const v of mitKapiteln) {
+    const w = pruefen(v.kapitel, v.dauer);
+    ok(`${v.id}: die ${Array.isArray(v.kapitel) ? v.kapitel.length : "?"} Kapitel bestehen die Prüfung des Werkzeugs, so wie sie dastehen`, w.ok && w.kapitel.length > 0 && gleich(w.kapitel, v.kapitel), w.grund);
+    ok(`${v.id}: die Kapitel bestehen die Prüfung der Seite`, kapitelAus(v).length === v.kapitel.length);
+  }
+  console.log(`  · ${mitKapiteln.length} von ${videos.length} Videos der Liste tragen Kapitel`);
+}
+ok("KAPITEL: abspielen.html trägt die Leiste verborgen (sie erscheint nur mit Kapiteln) — als benannte Werkzeugleiste, die Marken stumm",
+  /<section class="kapitel" id="ab-kapitel" aria-labelledby="ab-kapitel-kopf" hidden>/.test(abHtml) && /id="ab-kapitel-leiste" role="toolbar" aria-labelledby="ab-kapitel-kopf"/.test(abHtml) &&
+  /id="ab-marken" aria-hidden="true" hidden/.test(abHtml));
+ok("KAPITEL: der Titel eines Kapitels geht über textContent auf den Knopf", /t\.textContent = k\.titel;/.test(abQ));
+ok("KAPITEL: abspielen.js rollt nur die Leiste, nie die Seite (kein scrollIntoView)", /kapLeiste\.scrollTo\(\{ left: links,/.test(abCode) && !/scrollIntoView/.test(abCode));
+/* Die Sprungadressen stecken später fest in ausgelieferten Apps: die Namen stehen hier, die Wirkung misst die Browser-Probe. */
+ok("KAPITEL: Sprungadresse — die zugesagten Namen id, kapitel und t stehen so im Skript",
+  /new URLSearchParams\(location\.search\)\.get\("id"\)/.test(abCode) && /const k = suche\.get\("kapitel"\), t = suche\.get\("t"\);/.test(abCode) && /u\.searchParams\.set\("kapitel", kapitelKennung\)/.test(abCode));
+const imAb = [...abHtml.matchAll(/(?:href|src)="([^"#]+\?v=\d+)"/g)].map((m) => m[1]);
+const abFehlt = imAb.filter((u) => !schaleListe.includes(u));
+ok("abspielen.html: jede ?v=-Adresse steht wortgleich im Vorrat (Stil, Skript, Symbole)", imAb.length >= 4 && !abFehlt.length, abFehlt.join(" ") || imAb.join(" "));
 
 kopf("E · node --check");
 const jsDateien = ["assets/laden.js", "sw.js", ...readdirSync(join(WURZEL, "tools")).filter((n) => /\.m?js$/.test(n)).map((n) => "tools/" + n),
@@ -397,6 +476,61 @@ if (!hatFfmpeg) {
     const f9 = listeK().videos.find((v) => v.id === "probe-f");
     ok("ANLAUF: --anlauf nimmt die Teilgrößen aus teilGroessen, Summe stimmt", r9c.status === 0 && f9 && f9.teile.reduce((x, t) => x + t.groesse, 0) === f9.groesse
       && f9.teile.map((t) => t.groesse).join(",") === tg(f9.groesse, 20000, true).join(","), r9c.status + " " + r9c.stderr);
+    /* Kapitel (Klaus 2027-01-01): --kapitel beim Aufnehmen, --kapitel-nachtragen; nichts wird geschrieben, wenn die Liste nicht stimmt */
+    const kdatei = (name, inhalt) => { const p = join(tmp, name); writeFileSync(p, typeof inhalt === "string" ? inhalt : JSON.stringify(inhalt)); return p; };
+    const kSoll = [{ id: "anfang", t: 0, titel: "Anfang" }, { id: "mitte", t: 1, titel: "Mitte" }];
+    const kGut = kdatei("k-gut.json", [{ id: "anfang", t: 0, titel: "Anfang" }, { id: "mitte", t: 1, titel: "  Mitte  " }]);
+    const kSpaet = kdatei("k-spaet.json", [{ id: "anfang", t: 0, titel: "Anfang" }, { id: "spaet", t: 9, titel: "Zu spät" }]);
+    const eintragK = (id) => listeK().videos.find((v) => v.id === id);
+    const listeSha = () => sha(readFileSync(join(kopie, "videos.json")));
+    const ordnerSha = (id) => readdirSync(join(kopie, "videos", id)).sort().map((n) => n + ":" + sha(readFileSync(join(kopie, "videos", id, n)))).join(" ");
+    const rk1 = lauf([film, "--id", "probe-k", "--titel", "Mit Kapiteln", "--teil", "20000", "--ohne-film", "--kapitel", kGut]);
+    const k1 = eintragK("probe-k");
+    ok("KAPITEL: --kapitel beim Aufnehmen trägt die geprüfte Liste ein", rk1.status === 0 && !!k1 && JSON.stringify(k1.kapitel) === JSON.stringify(kSoll) && /2 Kapitel: 0:00 Anfang \[anfang\] · 0:01 Mitte \[mitte\]/.test(rk1.stdout), rk1.status + " " + rk1.stderr + JSON.stringify(k1 && k1.kapitel));
+    ok("KAPITEL: der Eintrag mit Kapiteln besteht beide Prüfungen der Seite (Liste und Kapitel)", !!k1 && typeof gueltig === "function" && gueltig(k1) && typeof kapitelAus === "function" && kapitelAus(k1).length === 2);
+    const rk2 = lauf([film, "--id", "probe-k2", "--titel", "x", "--teil", "20000", "--ohne-film", "--kapitel", kSpaet]);
+    ok("KAPITEL: ein Kapitel hinter dem Ende: abgelehnt, BEVOR etwas geschrieben wird", rk2.status === 1 && /das Video ist nur/.test(rk2.stderr) && !existsSync(join(kopie, "videos", "probe-k2")) && !eintragK("probe-k2"), rk2.status + " " + rk2.stderr);
+    const rk3 = lauf([film, "--id", "probe-k3", "--titel", "x", "--teil", "20000", "--ohne-film", "--kapitel", kGut], { ...process.env, PATH: dirname(NODE) });
+    ok("KAPITEL: --kapitel ohne ffprobe (Länge nicht gemessen): abgelehnt, nichts geschrieben", rk3.status === 1 && /nicht gemessen/.test(rk3.stderr) && !existsSync(join(kopie, "videos", "probe-k3")) && !eintragK("probe-k3"), rk3.status + " " + rk3.stderr);
+    const vorK = listeSha();
+    for (const [name, inhalt, muster] of [
+      ["Zeiten absteigend", [kSoll[1], kSoll[0]], /aufsteigen/],
+      ["unbekanntes Feld", [{ id: "anfang", t: 0, titel: "Anfang", title: "x" }], /unbekanntes Feld „title“/],
+      ["Kennung fehlt", [{ t: 0, titel: "Anfang" }], /Kennung \(id\) fehlt/],
+      ["Kennung doppelt", [kSoll[0], { id: "anfang", t: 1, titel: "Mitte" }], /kommt zweimal vor/],
+      ["Titel zu lang", [{ id: "lang", t: 0, titel: "x".repeat(33) }], /höchstens 32/],
+      ["kein JSON", "{kaputt", /kein gültiges JSON/]
+    ]) {
+      const r = lauf(["--kapitel-nachtragen", "probe-k", kdatei("k-schlecht.json", inhalt)]);
+      ok(`KAPITEL: --kapitel-nachtragen lehnt ab (${name}): Rückgabe 1 mit Grund, die Liste bleibt Byte für Byte`, r.status === 1 && muster.test(r.stderr) && listeSha() === vorK, r.status + " " + r.stderr);
+    }
+    const rk4 = lauf(["--kapitel-nachtragen", "probe-k", join(tmp, "gibt-es-nicht.json")]);
+    ok("KAPITEL: --kapitel-nachtragen mit einer Datei, die es nicht gibt: Rückgabe 1", rk4.status === 1 && /nicht gefunden/.test(rk4.stderr), rk4.status + " " + rk4.stderr);
+    const rk5 = lauf(["--kapitel-nachtragen", "probe-k"]);
+    ok("KAPITEL: --kapitel-nachtragen ohne Datei: Rückgabe 2", rk5.status === 2 && /Welche Kapiteldatei/.test(rk5.stderr), rk5.status + " " + rk5.stderr);
+    const rk6 = lauf(["--kapitel-nachtragen", "gibt-es-nicht", kGut]);
+    ok("KAPITEL: --kapitel-nachtragen für eine unbekannte Kennung: Rückgabe 1, die Liste bleibt", rk6.status === 1 && listeSha() === vorK, rk6.status + " " + rk6.stderr);
+    const vorE = eintragK("probe-e"), vorOrdnerE = ordnerSha("probe-e"), vorReihe = listeK().videos.map((v) => v.id).join(",");
+    const rk7 = lauf(["--kapitel-nachtragen", "probe-e", kGut]);
+    const nachE = eintragK("probe-e");
+    ok("KAPITEL: --kapitel-nachtragen trägt die Liste in einen vorhandenen Eintrag ein", rk7.status === 0 && !!nachE && JSON.stringify(nachE.kapitel) === JSON.stringify(kSoll), rk7.status + " " + rk7.stderr);
+    ok("KAPITEL: … der Rest des Eintrags bleibt stehen, die Reihenfolge der Liste auch", !!nachE && JSON.stringify({ ...nachE, kapitel: undefined }) === JSON.stringify({ ...vorE, kapitel: undefined }) && listeK().videos.map((v) => v.id).join(",") === vorReihe);
+    ok("KAPITEL: … und die Videodateien sind unberührt", ordnerSha("probe-e") === vorOrdnerE);
+    const rk8 = lauf(["--kapitel-nachtragen", "probe-e", kdatei("k-leer.json", [])]);
+    ok("KAPITEL: eine leere Liste nimmt die Kapitel wieder weg — und das Werkzeug sagt es", rk8.status === 0 && !("kapitel" in eintragK("probe-e")) && /die 2 Kapitel sind weg/.test(rk8.stdout), rk8.status + " " + rk8.stdout);
+    const rk9 = lauf(["--kapitel-nachtragen", "probe-d", kGut]);
+    ok("KAPITEL: ein Video ohne gemessene Länge bekommt keine Kapitel (nichts geraten)", rk9.status === 1 && /nicht gemessen/.test(rk9.stderr) && !("kapitel" in eintragK("probe-d")), rk9.status + " " + rk9.stderr);
+    const vorErsetzen = listeSha();
+    const rk10 = lauf([film, "--id", "probe-k", "--titel", "Neu", "--teil", "20000", "--ohne-film", "--ersetzen"]);
+    ok("KAPITEL: --ersetzen bei einem Video mit Kapiteln verlangt --kapitel oder --ohne-kapitel (nichts geht still verloren)", rk10.status === 1 && /--ohne-kapitel/.test(rk10.stderr) && listeSha() === vorErsetzen, rk10.status + " " + rk10.stderr);
+    const rk11 = lauf([film, "--id", "probe-k", "--titel", "Neu", "--teil", "20000", "--ohne-film", "--ersetzen", "--kapitel", kGut, "--ohne-kapitel"]);
+    ok("KAPITEL: --kapitel und --ohne-kapitel zusammen: Rückgabe 2", rk11.status === 2 && listeSha() === vorErsetzen, rk11.status + " " + rk11.stderr);
+    const rk12 = lauf([film, "--id", "probe-k", "--titel", "Neu", "--teil", "20000", "--ohne-film", "--ersetzen", "--ohne-kapitel"]);
+    ok("KAPITEL: mit --ohne-kapitel ersetzt es und sagt, dass die Kapitel weg sind", rk12.status === 0 && !("kapitel" in eintragK("probe-k")) && /die 2 alten sind weg/.test(rk12.stdout), rk12.status + " " + rk12.stdout + rk12.stderr);
+    const rk13 = lauf([film, "--id", "probe-k", "--titel", "Neu", "--teil", "20000", "--ohne-film", "--ersetzen", "--kapitel", kGut]);
+    ok("KAPITEL: --ersetzen mit --kapitel trägt die neue Liste ein", rk13.status === 0 && JSON.stringify(eintragK("probe-k").kapitel) === JSON.stringify(kSoll), rk13.status + " " + rk13.stderr);
+    const rk14 = lauf(["--liste"]);
+    ok("KAPITEL: --liste nennt, welches Video wie viele Kapitel trägt", rk14.status === 0 && /probe-k\s.*· 2 Kapitel/.test(rk14.stdout) && !/probe-e\s.*Kapitel/.test(rk14.stdout), rk14.stdout);
     const r10 = lauf(["--liste"]);
     ok("--liste nennt alle Videos und die Seitengröße", r10.status === 0 && /probe-a/.test(r10.stdout) && /probe-d/.test(r10.stdout) && /Seite:/.test(r10.stdout));
     const r11 = lauf(["--entfernen", "probe-a"]);

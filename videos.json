@@ -41,6 +41,63 @@
           "groesse": 7039321,
           "sha256": "e6ca735854dbebe4acff76b47759334e6ec82c10cb31b069a64401243263e45e"
         }
+      ],
+      "kapitel": [
+        {
+          "id": "anfang",
+          "t": 0,
+          "titel": "Anfang"
+        },
+        {
+          "id": "ueberblick",
+          "t": 3.8,
+          "titel": "Überblick"
+        },
+        {
+          "id": "dateien",
+          "t": 33.6,
+          "titel": "Dateien"
+        },
+        {
+          "id": "suchen",
+          "t": 58.1,
+          "titel": "Suchen"
+        },
+        {
+          "id": "explorer",
+          "t": 84.1,
+          "titel": "Explorer"
+        },
+        {
+          "id": "pruefen",
+          "t": 102.5,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "postfach",
+          "t": 123,
+          "titel": "Postfach"
+        },
+        {
+          "id": "privat",
+          "t": 157.4,
+          "titel": "Privat"
+        },
+        {
+          "id": "werkzeuge",
+          "t": 176.3,
+          "titel": "Werkzeuge"
+        },
+        {
+          "id": "neu-dabei",
+          "t": 223.9,
+          "titel": "Neu dabei"
+        },
+        {
+          "id": "schluss",
+          "t": 239.7,
+          "titel": "Schluss"
+        }
       ]
     },
     {
@@ -74,6 +131,63 @@
         {
           "groesse": 5322862,
           "sha256": "8e71bc16b4f63367148d58a3f9b09560347e6079374a096204926e596fb827b5"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "anfang",
+          "t": 0,
+          "titel": "Anfang"
+        },
+        {
+          "id": "ueberblick",
+          "t": 3.8,
+          "titel": "Überblick"
+        },
+        {
+          "id": "dateien",
+          "t": 33.6,
+          "titel": "Dateien"
+        },
+        {
+          "id": "suchen",
+          "t": 58.1,
+          "titel": "Suchen"
+        },
+        {
+          "id": "explorer",
+          "t": 84.1,
+          "titel": "Explorer"
+        },
+        {
+          "id": "pruefen",
+          "t": 102.5,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "postfach",
+          "t": 123,
+          "titel": "Postfach"
+        },
+        {
+          "id": "privat",
+          "t": 157.4,
+          "titel": "Privat"
+        },
+        {
+          "id": "werkzeuge",
+          "t": 176.3,
+          "titel": "Werkzeuge"
+        },
+        {
+          "id": "neu-dabei",
+          "t": 223.9,
+          "titel": "Neu dabei"
+        },
+        {
+          "id": "schluss",
+          "t": 239.7,
+          "titel": "Schluss"
         }
       ]
     },
@@ -113,6 +227,63 @@
           "groesse": 5782166,
           "sha256": "a3706e1cd7285b579d28cc1bd4e480eb3ee47948b7e64f6785a39545bad1048c"
         }
+      ],
+      "kapitel": [
+        {
+          "id": "anfang",
+          "t": 0,
+          "titel": "Anfang"
+        },
+        {
+          "id": "ueberblick",
+          "t": 3.8,
+          "titel": "Überblick"
+        },
+        {
+          "id": "dateien",
+          "t": 33.6,
+          "titel": "Dateien"
+        },
+        {
+          "id": "suchen",
+          "t": 58.1,
+          "titel": "Suchen"
+        },
+        {
+          "id": "explorer",
+          "t": 84.1,
+          "titel": "Explorer"
+        },
+        {
+          "id": "pruefen",
+          "t": 102.5,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "postfach",
+          "t": 123,
+          "titel": "Postfach"
+        },
+        {
+          "id": "privat",
+          "t": 157.4,
+          "titel": "Privat"
+        },
+        {
+          "id": "werkzeuge",
+          "t": 176.3,
+          "titel": "Werkzeuge"
+        },
+        {
+          "id": "neu-dabei",
+          "t": 223.9,
+          "titel": "Neu dabei"
+        },
+        {
+          "id": "schluss",
+          "t": 239.7,
+          "titel": "Schluss"
+        }
       ]
     },
     {
@@ -143,6 +314,58 @@
           "groesse": 1417971,
           "sha256": "05e40ed575d188229cbe377daaecef4d6bcf86a0719a20cadfc33448ef572435"
         }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.6,
+          "titel": "Überblick"
+        },
+        {
+          "id": "scannen",
+          "t": 34.7,
+          "titel": "Scannen"
+        },
+        {
+          "id": "durchsuchen",
+          "t": 41.3,
+          "titel": "Durchsuchen"
+        },
+        {
+          "id": "bearbeiten",
+          "t": 47.4,
+          "titel": "Bearbeiten"
+        },
+        {
+          "id": "ausfuellen",
+          "t": 54.2,
+          "titel": "Ausfüllen"
+        },
+        {
+          "id": "uebersetzen",
+          "t": 62.5,
+          "titel": "Übersetzen"
+        },
+        {
+          "id": "pruefen",
+          "t": 69.1,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "sichern",
+          "t": 76.4,
+          "titel": "Sichern"
+        },
+        {
+          "id": "schluss",
+          "t": 81.8,
+          "titel": "Schluss"
+        }
       ]
     },
     {
@@ -172,6 +395,58 @@
         {
           "groesse": 3832631,
           "sha256": "a7dd453f1a6f75ad27b253b0762c7f0e98db2343eedff40361507f66fe37ca74"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.6,
+          "titel": "Überblick"
+        },
+        {
+          "id": "scannen",
+          "t": 34.7,
+          "titel": "Scannen"
+        },
+        {
+          "id": "durchsuchen",
+          "t": 41.3,
+          "titel": "Durchsuchen"
+        },
+        {
+          "id": "bearbeiten",
+          "t": 47.4,
+          "titel": "Bearbeiten"
+        },
+        {
+          "id": "ausfuellen",
+          "t": 54.2,
+          "titel": "Ausfüllen"
+        },
+        {
+          "id": "uebersetzen",
+          "t": 62.5,
+          "titel": "Übersetzen"
+        },
+        {
+          "id": "pruefen",
+          "t": 69.1,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "sichern",
+          "t": 76.4,
+          "titel": "Sichern"
+        },
+        {
+          "id": "schluss",
+          "t": 81.8,
+          "titel": "Schluss"
         }
       ]
     },
@@ -219,6 +494,88 @@
           "groesse": 9312765,
           "sha256": "725bf6f0ade58c266c9f1a2c3ec3e61a6e79196a43e5a997f3fd545266679a5f"
         }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.6,
+          "titel": "Überblick"
+        },
+        {
+          "id": "bibliothek",
+          "t": 34.4,
+          "titel": "Bibliothek"
+        },
+        {
+          "id": "scannen",
+          "t": 86.6,
+          "titel": "Scannen"
+        },
+        {
+          "id": "lesen",
+          "t": 137.3,
+          "titel": "Lesen"
+        },
+        {
+          "id": "pruefen",
+          "t": 173.1,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "markieren",
+          "t": 199.1,
+          "titel": "Markieren"
+        },
+        {
+          "id": "text-aendern",
+          "t": 223.5,
+          "titel": "Text ändern"
+        },
+        {
+          "id": "ausfuellen",
+          "t": 244.6,
+          "titel": "Ausfüllen"
+        },
+        {
+          "id": "seiten",
+          "t": 325.4,
+          "titel": "Seiten"
+        },
+        {
+          "id": "stapel-pruefen",
+          "t": 357.3,
+          "titel": "Stapel prüfen"
+        },
+        {
+          "id": "uebersetzen",
+          "t": 389.4,
+          "titel": "Übersetzen"
+        },
+        {
+          "id": "copilot",
+          "t": 464.3,
+          "titel": "Copilot"
+        },
+        {
+          "id": "tresor",
+          "t": 494.2,
+          "titel": "Tresor"
+        },
+        {
+          "id": "noch-mehr",
+          "t": 518.4,
+          "titel": "Noch mehr"
+        },
+        {
+          "id": "schluss",
+          "t": 535.1,
+          "titel": "Schluss"
+        }
       ]
     },
     {
@@ -256,6 +613,88 @@
         {
           "groesse": 4453799,
           "sha256": "fdea535a4779c1cce069a77be486fa91ba9110e7ad49a527c9ffae6de04161cf"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.6,
+          "titel": "Überblick"
+        },
+        {
+          "id": "bibliothek",
+          "t": 34.4,
+          "titel": "Bibliothek"
+        },
+        {
+          "id": "scannen",
+          "t": 86.6,
+          "titel": "Scannen"
+        },
+        {
+          "id": "lesen",
+          "t": 137.3,
+          "titel": "Lesen"
+        },
+        {
+          "id": "pruefen",
+          "t": 173.1,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "markieren",
+          "t": 199.1,
+          "titel": "Markieren"
+        },
+        {
+          "id": "text-aendern",
+          "t": 223.5,
+          "titel": "Text ändern"
+        },
+        {
+          "id": "ausfuellen",
+          "t": 244.6,
+          "titel": "Ausfüllen"
+        },
+        {
+          "id": "seiten",
+          "t": 325.4,
+          "titel": "Seiten"
+        },
+        {
+          "id": "stapel-pruefen",
+          "t": 357.3,
+          "titel": "Stapel prüfen"
+        },
+        {
+          "id": "uebersetzen",
+          "t": 389.4,
+          "titel": "Übersetzen"
+        },
+        {
+          "id": "copilot",
+          "t": 464.3,
+          "titel": "Copilot"
+        },
+        {
+          "id": "tresor",
+          "t": 494.2,
+          "titel": "Tresor"
+        },
+        {
+          "id": "noch-mehr",
+          "t": 518.4,
+          "titel": "Noch mehr"
+        },
+        {
+          "id": "schluss",
+          "t": 535.1,
+          "titel": "Schluss"
         }
       ]
     },
@@ -298,6 +737,88 @@
         {
           "groesse": 2545515,
           "sha256": "f1ae56213ebcec45beaa9b7fd0953634fb3eff03e53c45d6764fe221a60f43af"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.6,
+          "titel": "Überblick"
+        },
+        {
+          "id": "bibliothek",
+          "t": 34.4,
+          "titel": "Bibliothek"
+        },
+        {
+          "id": "scannen",
+          "t": 86.6,
+          "titel": "Scannen"
+        },
+        {
+          "id": "lesen",
+          "t": 137.3,
+          "titel": "Lesen"
+        },
+        {
+          "id": "pruefen",
+          "t": 173.1,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "markieren",
+          "t": 199.1,
+          "titel": "Markieren"
+        },
+        {
+          "id": "text-aendern",
+          "t": 223.5,
+          "titel": "Text ändern"
+        },
+        {
+          "id": "ausfuellen",
+          "t": 244.6,
+          "titel": "Ausfüllen"
+        },
+        {
+          "id": "seiten",
+          "t": 325.4,
+          "titel": "Seiten"
+        },
+        {
+          "id": "stapel-pruefen",
+          "t": 357.3,
+          "titel": "Stapel prüfen"
+        },
+        {
+          "id": "uebersetzen",
+          "t": 389.4,
+          "titel": "Übersetzen"
+        },
+        {
+          "id": "copilot",
+          "t": 464.3,
+          "titel": "Copilot"
+        },
+        {
+          "id": "tresor",
+          "t": 494.2,
+          "titel": "Tresor"
+        },
+        {
+          "id": "noch-mehr",
+          "t": 518.4,
+          "titel": "Noch mehr"
+        },
+        {
+          "id": "schluss",
+          "t": 535.1,
+          "titel": "Schluss"
         }
       ]
     },
