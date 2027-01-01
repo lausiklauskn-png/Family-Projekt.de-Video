@@ -2,6 +2,92 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "familienakte-erklaervideo-entwurf",
+      "titel": "Familienakte · Erklärvideo (Entwurf 2027, 720p)",
+      "beschreibung": "Entwurf zum Ansehen: die App im Stand 2.28.161 mit der Beispielfamilie, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "familienakte-erklaervideo-entwurf-720p.mp4",
+      "groesse": 13769424,
+      "sha256": "95144949f51fd947ac01b37aa80fe28b4875c37fa3a0a36591ce058d1c326951",
+      "vorschau": "videos/familienakte-erklaervideo-entwurf/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1280,
+      "hoehe": 720,
+      "dauer": 306.939,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 253139,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T15:01:37.636Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "96141d1bb9b6d2c49d93c8b6c05f504a6cd5e01d6b4f41416a1dd62bfbb7cd8c"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "74b8028d246f9cb21e669f39d899da89cf0826be71b467208944c471ec7e3a4c"
+        },
+        {
+          "groesse": 7769424,
+          "sha256": "306f79be8baf5fead7f4a2e904cf9c5e991b82fe1ca37fcca958758a40f71dd8"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.6,
+          "titel": "Überblick"
+        },
+        {
+          "id": "familie",
+          "t": 21.1,
+          "titel": "Familie"
+        },
+        {
+          "id": "personen",
+          "t": 46.3,
+          "titel": "Personen"
+        },
+        {
+          "id": "ablegen",
+          "t": 77.5,
+          "titel": "Ablegen"
+        },
+        {
+          "id": "zusammenhang",
+          "t": 121,
+          "titel": "Zusammenhang"
+        },
+        {
+          "id": "lebensbereiche",
+          "t": 152.1,
+          "titel": "Lebensbereiche"
+        },
+        {
+          "id": "kalender",
+          "t": 180.5,
+          "titel": "Kalender"
+        },
+        {
+          "id": "sicher",
+          "t": 240.5,
+          "titel": "Sicher"
+        },
+        {
+          "id": "schluss",
+          "t": 301.9,
+          "titel": "Schluss"
+        }
+      ]
+    },
+    {
       "id": "private-akte-erklaervideo-entwurf-1080p",
       "titel": "Private Akte Pro · Erklärvideo (Entwurf 2027, 1080p)",
       "beschreibung": "Große Fassung: die App im Stand 0.9.86, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
