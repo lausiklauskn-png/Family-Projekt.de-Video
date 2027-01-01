@@ -505,11 +505,25 @@ Die Hauptfassung ist jeweils die Kennung ohne Zusatz. Die Listenseite zeigt dami
 - **Die Meldung „Qualität 720p (30,5 MB) — weiter bei 1:23.“** bleibt stehen, solange das Video nur bereitsteht (wie der Satz der Umleitung).
 - **`setze src` hält den Spieler an.** Der Wechsel merkt sich vorher, ob das Video lief, und ruft danach wieder `play()`.
 - **Im Abspieler kommen nur ganze Einträge in die Wahl** (Teile und Größe da) — die Listenseite zeigt unvollständige gar nicht.
-- Cache `fp-videos-v16`, `stil.css?v=6`, `laden.js?v=11`, `abspielen.js?v=7`.
+- **Der Titel ohne die Auflösung** (HS-VIDEO, selber Tag: *„die Auflösung („, 720p“) weglassen, sobald die Qualitätsknöpfe da sind,
+  sie steht ja dort“*). Wo die Wahl steht, zeigen Karte, Abspieler und Fenstertitel den Titel ohne die eigene Stufe des Eintrags:
+  „… (Entwurf 2027, 720p)“ wird „… (Entwurf 2027)“, „… · Fassung 2 · 480p“ wird „… · Fassung 2“. `titelOhneStufe()` steht
+  **wortgleich** in `laden.js` und `abspielen.js`. Sie nimmt die Stufe nur als eigenes Wort weg („720p-Qualität“ bleibt) und nur
+  einmal. Ohne Wahl steht der Titel, wie er in der Liste steht. **`videos.json` bleibt, wie sie ist** — gekürzt wird nur die Anzeige.
+  `smoke` nennt je Familie, was gezeigt wird, und sagt mit ⚠, wenn ein Titel die Stufe weiter nennt (ein Hinweis, kein ROT:
+  ein Titel lässt sich nur mit `--ersetzen` ändern).
+- Cache `fp-videos-v16`, `stil.css?v=6`, `laden.js?v=11`, `abspielen.js?v=7`; mit dem Titel-Nachtrag `fp-videos-v17`, `laden.js?v=12`, `abspielen.js?v=8`.
 
 ### Gemessen und nicht gemessen
 
-FASSUNG_ZAHLEN
+Gemessen 2027-01-01. Fassungen (PR #39) auf `main` 4ba7a30: `smoke` **522 grün** (ohne die Änderung 437) · `browser` **324 grün**
+(ohne 264). Der Wechsel ist auch am echten MP4 gemessen (an derselben Stelle, ohne Selbststart); der Augenblick vor der neuen Datei
+mit einem Tor (der Testserver hält die Teile zurück, bis die Probe öffnet).
+Mit dem Nachtrag (Titel ohne Auflösung, eine Probe zur angehaltenen Ladeschau) auf `main` 6a3bdd5: `smoke` **578 grün** (ohne den
+Nachtrag 557) · `browser` **330 grün**. Gegenprobe, die neuen Fälle des Nachtrags (`TITEL:` 8, `VERSION:` 1, der Fall zur Ladeschau):
+**10 gefangen · 0 blind · 0 aus falschem Grund · 0 tote Anker**; die Anker aller 150 Fälle stehen (168 Anker, 0 tot).
+Die Gegenprobe über **alle** Fälle von #39 (141, davon 40 `FASSUNG:`; drei Läufe nebeneinander, auf 3df254e mit dem Code von #39)
+lief beim Zusammenführen noch. Ihr Ergebnis steht im PR „Fassungen, Nachtrag“.
 ⚠ **Nicht gemessen:** am Tablet (Treffen der Knöpfe, Wechsel über Funk: bis der erste Teil der neuen Fassung geprüft da ist, stehen
 die Punkte — mit `--anlauf` sind das 2 MB, sonst bis 14 MB), Firefox und Safari, echte github.io-Auslieferung.
 ⚠ **Nicht gebaut:** die Wahl im Rahmen-Spieler (nicht angefasst; er bekommt seine Fassungen weiter als Marke von der Gastseite).
