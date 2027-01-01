@@ -2,6 +2,90 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "workflow-pdf-pro-kurz-480p",
+      "titel": "Workflow PDF Pro · Kurz erklärt · 480p",
+      "beschreibung": "Workflow PDF Pro in anderthalb Minuten: die sieben Punkte und je ein Ausschnitt. Das ganze Handbuch dauert 9 Minuten. Nur erfundene Dokumente.",
+      "dateiname": "workflow-pdf-pro-kurz-480p.mp4",
+      "groesse": 3408465,
+      "sha256": "5123b4a20b082dbbb9051ea69b8f1a1dcd894705bf2f449aa5d82055efd90a67",
+      "vorschau": "videos/workflow-pdf-pro-kurz-480p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 854,
+      "hoehe": 480,
+      "dauer": 85.635,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 213049,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T16:40:20.268Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "f3cb5e21d62d77bf964b3762114f814eea11a8708f8d2cdf04e91d78658ba3a7"
+        },
+        {
+          "groesse": 1408465,
+          "sha256": "6600e00aa5682582d0678171e5e3df40e41dab57b347316199c216e9be9d0dc8"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.7,
+          "titel": "Überblick"
+        },
+        {
+          "id": "scannen",
+          "t": 35,
+          "titel": "Scannen"
+        },
+        {
+          "id": "durchsuchen",
+          "t": 41.6,
+          "titel": "Durchsuchen"
+        },
+        {
+          "id": "bearbeiten",
+          "t": 47.7,
+          "titel": "Bearbeiten"
+        },
+        {
+          "id": "ausfuellen",
+          "t": 54.5,
+          "titel": "Ausfüllen"
+        },
+        {
+          "id": "uebersetzen",
+          "t": 62.8,
+          "titel": "Übersetzen"
+        },
+        {
+          "id": "pruefen",
+          "t": 68.5,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "sichern",
+          "t": 75.8,
+          "titel": "Sichern"
+        },
+        {
+          "id": "schluss",
+          "t": 79.6,
+          "titel": "Schluss"
+        }
+      ],
+      "stufe": "480p",
+      "fassungVon": "workflow-pdf-pro-kurz"
+    },
+    {
       "id": "workflow-pdf-pro-kurz",
       "titel": "Workflow PDF Pro · Kurz erklärt",
       "beschreibung": "Workflow PDF Pro in anderthalb Minuten: die sieben Punkte und je ein Ausschnitt. Das ganze Handbuch dauert 9 Minuten. Nur erfundene Dokumente.",
@@ -81,7 +165,8 @@
           "t": 79.6,
           "titel": "Schluss"
         }
-      ]
+      ],
+      "stufe": "720p"
     },
     {
       "id": "workflow-pdf-pro-erklaervideo-480p",
