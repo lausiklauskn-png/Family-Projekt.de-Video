@@ -8,6 +8,8 @@
  *   node tools/video-aufnehmen.mjs --entfernen <kennung>
  *   node tools/video-aufnehmen.mjs --film-nachtragen <kennung>
  *   node tools/video-aufnehmen.mjs --kapitel-nachtragen <kennung> <datei.json>
+ *   node tools/video-aufnehmen.mjs --umleitung <alte-kennung> <neue-kennung>
+ *   node tools/video-aufnehmen.mjs --umleitung-entfernen <alte-kennung>
  *   node tools/video-aufnehmen.mjs --liste
  *
  * Was es tut:
@@ -39,6 +41,11 @@
  *     Eintrag stehen, die Videodateien werden nicht angefasst.
  *   · --ersetzen bei einem Video MIT Kapiteln verlangt --kapitel (die Zeiten
  *     ändern sich mit dem neuen Video) oder ausdrücklich --ohne-kapitel.
+ *   · --umleitung trägt „alte Kennung → neue Kennung“ in videos.json ein
+ *     (umleitungen). Sie greift auf den Seiten erst, wenn die alte Kennung NICHT
+ *     mehr in der Liste steht und das Ziel darin steht: dann führen alte Links
+ *     (abspielen.html?id=…, index.html?laden=…#video-…) zur neuen Fassung. Genau
+ *     ein Schritt, keine Kette. Das Ziel muss beim Eintragen in der Liste stehen.
  *
  * Grenzen, die es selbst prüft (GitHub Pages):
  *   · eine Seite darf höchstens 1 GB groß sein → über 1 000 000 000 Bytes bricht es ab
@@ -115,6 +122,38 @@ export function kapitelPruefen(roh, dauer) {
   }
   return { ok: true, kapitel };
 }
+/* Umleitungen alter Video-Kennungen (HS-VIDEO 2027-01-01: „damit alte Links aus Apps und verschickten Seiten nicht
+   ins Leere laufen, wenn ich alte Videos lösche“). Eine Stelle: videos.json → umleitungen { alt: neu }.
+   Gibt { ok: true } oder { ok: false, grund, code }. Dieselbe Regel wie umleitungZiel() auf den Seiten, nur strenger:
+   beim Eintragen muss das Ziel in der Liste stehen, und eine Kette wird abgelehnt (die Seiten folgen ihr nie). */
+export function umleitungPruefen(d, alt, neu) {
+  const nein = (grund, code = 1) => ({ ok: false, grund, code });
+  if (typeof alt !== "string" || !KENNUNG.test(alt)) return nein("ungültige alte Kennung: " + alt, 2);
+  if (typeof neu !== "string" || !KENNUNG.test(neu)) return nein("ungültige neue Kennung: " + neu, 2);
+  if (alt === neu) return nein("alte und neue Kennung sind gleich", 2);
+  const videos = d && Array.isArray(d.videos) ? d.videos : [];
+  const u = umleitungenVon(d);
+  if (!videos.some((v) => v.id === neu)) return nein(`das Ziel „${neu}“ steht nicht in der Liste — eine Umleitung dorthin liefe ins Leere`);
+  if (Object.prototype.hasOwnProperty.call(u, neu)) return nein(`„${neu}“ wird selbst umgeleitet (nach „${u[neu]}“) — keine Kette; trag das Ziel direkt ein`);
+  const zeigtAufAlt = Object.keys(u).filter((k) => u[k] === alt);
+  if (zeigtAufAlt.length) return nein(`auf „${alt}“ zeigt schon eine Umleitung (von „${zeigtAufAlt[0]}“) — keine Kette; richte sie erst auf das neue Ziel`);
+  return { ok: true };
+}
+/* Nur eigene, gültige Paare — was von Hand verdorben wurde, zählt nicht. */
+export function umleitungenVon(d) {
+  const roh = d && d.umleitungen, aus = {};
+  if (!roh || typeof roh !== "object" || Array.isArray(roh)) return aus;
+  for (const k of Object.keys(roh)) if (KENNUNG.test(k) && typeof roh[k] === "string" && KENNUNG.test(roh[k]) && roh[k] !== k) aus[k] = roh[k];
+  return aus;
+}
+/* Greift, ruht oder läuft ins Leere — so wie die Seiten es sehen. */
+export function umleitungLage(d, alt) {
+  const videos = d && Array.isArray(d.videos) ? d.videos : [], u = umleitungenVon(d);
+  if (!Object.prototype.hasOwnProperty.call(u, alt)) return "keine";
+  if (videos.some((v) => v.id === alt)) return "ruht";
+  return videos.some((v) => v.id === u[alt]) ? "greift" : "leer";
+}
+
 export function kapitelZeile(kapitel) { return kapitel.map((k) => uhr(k.t) + " " + k.titel + " [" + k.id + "]").join(" · "); }
 
 const WURZEL = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -149,6 +188,12 @@ export function listeLesen(datei = LISTE) {
 
 function listeSchreiben(d, datei = LISTE) {
   d.videos.sort((x, y) => String(y.aufgenommen).localeCompare(String(x.aufgenommen)));
+  /* Umleitungen: nach der alten Kennung geordnet, damit ein Unterschied in der Liste lesbar bleibt; leer fällt das Feld weg */
+  if (d.umleitungen !== undefined) {
+    const u = umleitungenVon(d), geordnet = {};
+    Object.keys(u).sort().forEach((k) => { geordnet[k] = u[k]; });
+    if (Object.keys(geordnet).length) d.umleitungen = geordnet; else delete d.umleitungen;
+  }
   writeFileSync(datei, JSON.stringify(d, null, 2) + "\n");
 }
 
@@ -321,6 +366,33 @@ function kapitelNachtragen(id, datei, wurzel = WURZEL) {
   console.log("  Jetzt prüfen: node tests/smoke.mjs");
 }
 
+const LAGE_TEXT = { greift: "greift", ruht: "ruht (die alte Kennung steht noch in der Liste)", leer: "läuft ins Leere (das Ziel steht nicht in der Liste)" };
+
+function umleitungSetzen(alt, neu, wurzel = WURZEL) {
+  if (!neu) fehler("Wohin? node tools/video-aufnehmen.mjs --umleitung <alte-kennung> <neue-kennung>", 2);
+  const d = listeLesen(join(wurzel, "videos.json"));
+  const p = umleitungPruefen(d, alt, neu);
+  if (!p.ok) fehler("Umleitung: " + p.grund + " — nichts geschrieben.", p.code);
+  const u = umleitungenVon(d), vorher = u[alt];
+  u[alt] = neu;
+  d.umleitungen = u;
+  listeSchreiben(d, join(wurzel, "videos.json"));
+  console.log(`✓ Umleitung: ${alt} → ${neu}` + (vorher && vorher !== neu ? ` (vorher → ${vorher})` : "") + ` — ${LAGE_TEXT[umleitungLage(d, alt)]}`);
+  console.log("  Jetzt prüfen: node tests/smoke.mjs");
+}
+
+function umleitungEntfernen(alt, wurzel = WURZEL) {
+  if (!KENNUNG.test(String(alt))) fehler("ungültige Kennung: " + alt, 2);
+  const d = listeLesen(join(wurzel, "videos.json"));
+  const u = umleitungenVon(d);
+  if (!Object.prototype.hasOwnProperty.call(u, alt)) fehler("keine Umleitung für " + alt);
+  const ziel = u[alt];
+  delete u[alt];
+  d.umleitungen = u;
+  listeSchreiben(d, join(wurzel, "videos.json"));
+  console.log(`✓ Umleitung entfernt: ${alt} (zeigte auf ${ziel})`);
+}
+
 function entfernen(id, wurzel = WURZEL) {
   if (!KENNUNG.test(id)) fehler("ungültige Kennung: " + id, 2);
   const d = listeLesen(join(wurzel, "videos.json"));
@@ -331,6 +403,15 @@ function entfernen(id, wurzel = WURZEL) {
   if (existsSync(ordner)) rmSync(ordner, { recursive: true });
   listeSchreiben(d, join(wurzel, "videos.json"));
   console.log("✓ entfernt: " + id + " — von der Seite weg, in der Git-Historie bleibt es.");
+  /* Was das für alte Links heißt: greift jetzt eine Umleitung, oder laufen welche ins Leere? */
+  const u = umleitungenVon(d);
+  if (Object.prototype.hasOwnProperty.call(u, id)) {
+    const lage = umleitungLage(d, id);
+    if (lage === "greift") console.log(`  Alte Links auf ${id} führen jetzt zu ${u[id]} (Umleitung greift).`);
+    else console.warn(`⚠ die Umleitung ${id} → ${u[id]} läuft ins Leere: das Ziel steht nicht in der Liste.`);
+  } else console.log(`  Für ${id} steht keine Umleitung in der Liste: alte Links darauf zeigen künftig das erste Video mit einem Hinweis.`);
+  const aufDies = Object.keys(u).filter((k) => u[k] === id);
+  if (aufDies.length) console.warn(`⚠ ${aufDies.length} Umleitung(en) zeigten auf ${id} und laufen jetzt ins Leere: ${aufDies.join(", ")}. Mit --umleitung neu ausrichten.`);
 }
 
 function aufnehmen(a) {
@@ -405,6 +486,8 @@ function aufnehmen(a) {
   console.log(`✓ ${id}: ${z.teile.length} Teile · ${(z.groesse / 1e6).toFixed(1)} MB · sha256 ${z.sha256}`);
   const jetzt = seitenGroesse();
   console.log(`  Seite jetzt ${(jetzt / 1e6).toFixed(1)} MB von 1 000 MB` + (film ? ` · Vorschaufilm ${(film.groesse / 1e6).toFixed(1)} MB` : " · kein Vorschaufilm"));
+  const ua = umleitungenVon(d);
+  if (Object.prototype.hasOwnProperty.call(ua, id)) console.log(`  Hinweis: für ${id} steht eine Umleitung nach ${ua[id]} in der Liste. Sie ruht, solange dieses Video da ist.`);
   if (kapitel.length) console.log(`  ${kapitel.length} Kapitel: ${kapitelZeile(kapitel)}`);
   else if (alteKapitel) console.log(`  ohne Kapitel (--ohne-kapitel): die ${alteKapitel} alten sind weg.`);
   if (jetzt > SEITE_WARNUNG) console.warn("⚠ die Seite nähert sich der Grenze von 1 GB.");
@@ -415,12 +498,17 @@ const istDirekt = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(
 if (istDirekt) {
   const a = argumente(process.argv.slice(2));
   if (a.liste) {
-    for (const v of listeLesen().videos) console.log(`${v.id}  ${(v.groesse / 1e6).toFixed(1)} MB  ${v.titel}` + (Array.isArray(v.kapitel) && v.kapitel.length ? `  · ${v.kapitel.length} Kapitel` : ""));
+    const dl = listeLesen();
+    for (const v of dl.videos) console.log(`${v.id}  ${(v.groesse / 1e6).toFixed(1)} MB  ${v.titel}` + (Array.isArray(v.kapitel) && v.kapitel.length ? `  · ${v.kapitel.length} Kapitel` : ""));
+    const ul = umleitungenVon(dl);
+    for (const k of Object.keys(ul)) console.log(`Umleitung: ${k} → ${ul[k]} — ${LAGE_TEXT[umleitungLage(dl, k)]}`);
     console.log(`Seite: ${(seitenGroesse() / 1e6).toFixed(1)} MB von 1 000 MB`);
   } else if (a.entfernen) entfernen(a.entfernen);
   else if (a["film-nachtragen"]) filmNachtragen(a["film-nachtragen"]);
   else if (a["kapitel-nachtragen"]) kapitelNachtragen(a["kapitel-nachtragen"], a.frei[0] || a.kapitel);
+  else if (a.umleitung) umleitungSetzen(a.umleitung, a.frei[0]);
+  else if (a["umleitung-entfernen"]) umleitungEntfernen(a["umleitung-entfernen"]);
   else aufnehmen(a);
 }
 
-export { entfernen, filmNachtragen, kapitelNachtragen, relative, basename };
+export { entfernen, filmNachtragen, kapitelNachtragen, umleitungSetzen, umleitungEntfernen, relative, basename };

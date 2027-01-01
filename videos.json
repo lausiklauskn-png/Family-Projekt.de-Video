@@ -1590,5 +1590,11 @@
         "sha256": "9085cf5e6ba109687b96d66227adfea614f3d6ae06c1db5610988efc93e172a5"
       }
     }
-  ]
+  ],
+  "umleitungen": {
+    "private-brain-pro-film": "private-brain-pro-handbuch-entwurf",
+    "private-brain-pro-handbuch": "private-brain-pro-handbuch-entwurf",
+    "workfloh-pdf-erklaervideo-hochkant": "workflow-pdf-pro-erklaervideo-entwurf",
+    "workfloh-pdf-erklaervideo-quer": "workflow-pdf-pro-erklaervideo-entwurf"
+  }
 }

@@ -18,7 +18,7 @@ Adresse: https://lausiklauskn-png.github.io/Family-Projekt.de-Video/
 | `assets/laden.js` | Liste zeichnen, Teile holen und prüfen, Speichern, Installieren, ⟳, Neigung |
 | `assets/stil.css` | Farben aus family-projekt.de (Minze) und Sende-Prüfer (Petrol), Knöpfe nach family-project, flacher |
 | `sw.js` | Offline-Schale: nur die Schale im Vorrat, **nie** `videos/` oder `videos.json` |
-| `tools/video-aufnehmen.mjs` | aufnehmen · `--ersetzen` · `--entfernen` · `--liste` · `--kapitel` · `--kapitel-nachtragen` |
+| `tools/video-aufnehmen.mjs` | aufnehmen · `--ersetzen` · `--entfernen` · `--liste` · `--kapitel` · `--kapitel-nachtragen` · `--umleitung` |
 
 **Ein Video aufnehmen:**
 
@@ -28,6 +28,7 @@ node tools/video-aufnehmen.mjs <datei.mp4> --id werbevideo-60s --titel "…" --e
 node tools/video-aufnehmen.mjs <datei-720p.mp4> --id <kennung>-720p --titel "…" --ohne-film --anlauf   # Stream-Fassung: startet schnell
 node tools/video-aufnehmen.mjs <datei.mp4> --id <kennung> --titel "…" --kapitel <kapitel.json>           # mit Kapiteln (siehe unten)
 node tools/video-aufnehmen.mjs --kapitel-nachtragen <kennung> <kapitel.json>                            # Kapitel für ein vorhandenes Video
+node tools/video-aufnehmen.mjs --umleitung <alte-kennung> <neue-kennung>                                # alte Links führen zur neuen Fassung
 ```
 
 Messwerte (Bild, Länge, fps, Ton) kommen aus `ffprobe`. Fehlt es, steht `null`
@@ -428,6 +429,36 @@ liegen alle in demselben 13 px hohen Streifen am unteren Rand des Meldungskasten
 nicht angefasst), eine Wahl der Auflösung auf `abspielen.html` (jede Fassung ist ein eigener Eintrag; die Seite zeigt genau den aus `?id=`).
 Neu an der Gegenprobe: `NUR_TEIL=k/n` fährt jeden n-ten Fall. Drei Läufe nebeneinander (1/3, 2/3, 3/3) brauchten hier für
 86 Fälle 60 Minuten; nacheinander wären es bei rund 2 Minuten je Browser-Lauf etwa zwei Stunden (gerechnet, nicht gemessen).
+
+## ↪ Umleitung alter Video-Kennungen (HS-VIDEO 2027-01-01)
+
+HS-VIDEO: *„damit alte Links aus Apps und verschickten Seiten nicht ins Leere laufen, wenn ich alte Videos lösche."*
+
+| | |
+|---|---|
+| eine Stelle | `videos.json` → `umleitungen: { "<alt>": "<neu>" }`. Nur das Werkzeug schreibt sie: `--umleitung <alt> <neu>` (überschreibt ein altes Ziel), `--umleitung-entfernen <alt>`. `--liste` nennt jede und ob sie **greift**, **ruht** oder **ins Leere läuft** |
+| wann sie greift | nur wenn die alte Kennung **nicht mehr** in der Liste steht **und** das Ziel darin steht. Sonst ist alles wie ohne Umleitung. Genau ein Schritt, keine Kette, keine fremden Ziele (beide Kennungen nach der bekannten Regel) |
+| wo | `abspielen.html?id=<alt>` · `index.html?laden=<alt>` samt Anker `#video-<alt>` · der Anker allein. `kapitel` und `t` gehen mit, soweit sie beim neuen Video gelten |
+| was man sieht | im Abspieler und an der Karte derselbe Satz: „Dieses Video wurde durch eine neue Fassung ersetzt.“ Er bleibt stehen, solange das Video nur bereitsteht. Die Adresse zeigt danach auf die neue Kennung |
+| dieselbe Regel zweimal | `umleitungZiel()` steht **wortgleich** in `laden.js` und `abspielen.js` — `smoke` vergleicht den Text. Das Werkzeug (`umleitungPruefen`) ist beim Eintragen strenger: das Ziel muss in der Liste stehen, eine Kette lehnt es ab |
+
+**Eingetragen:** `workfloh-pdf-erklaervideo-hochkant` → `workflow-pdf-pro-erklaervideo-entwurf` (greift: das alte Video ist schon weg) ·
+`workfloh-pdf-erklaervideo-quer` → dasselbe Ziel · `private-brain-pro-film` und `private-brain-pro-handbuch` →
+`private-brain-pro-handbuch-entwurf` (alle drei **ruhen**, bis das alte Video mit `--entfernen` von der Seite geht).
+Die Ziele tragen noch „-entwurf“; bei der Freigabe werden sie mit `--umleitung` auf die endgültigen Kennungen gerichtet.
+
+- **Kein Cache-Bump für eine neue Umleitung:** die Zuordnung steht in `videos.json`, und die holt jede Seite frisch. Gebumpt wurde für den Code: `fp-videos-v15`, `laden.js?v=10`, `abspielen.js?v=6`.
+- **`--entfernen` sagt, was mit alten Links geschieht:** greift jetzt eine Umleitung, fehlt eine, oder laufen Umleitungen ins Leere, weil ihr Ziel ging.
+- **`t` passt nur der Form nach:** es geht mit, wenn es kleiner als die Länge des neuen Videos ist. Dieselbe Sekunde zeigt im neuen Schnitt etwas anderes.
+- **Der Rahmen-Spieler und der Abspiel-Kern kennen die Umleitung nicht.** Der Rahmen-Spieler bekommt seine Kennungen als Marke von der Gastseite; `videos/<alt>/abspielen.mp4` bleibt 404.
+- Gegenprobe: ein Fall kann jetzt eine zweite Datei mitverändern (`dazu`) — nötig, weil `umleitungZiel` in zwei Dateien steht und ein Riegel allein nichts misst.
+
+Gemessen 2027-01-01 auf `main` 935b7db: `smoke` **460 grün** (ohne die Änderung 417) · `browser` **264 grün** (ohne 246, das gemessen
+vor den Daten-PRs #33 und #34) ·
+Gegenprobe `UMLEITUNG:` **13 gefangen · 0 blind · 0 aus falschem Grund · 0 tote Anker**, dazu die zwei Fälle, deren Anker sich
+geändert haben (`KAPITEL: die Warnung …`, `VERSION:`), beide gefangen (diese zwei einen Stand früher gefahren, vor den Daten-PRs
+#33 und #34). Die übrigen 86 Fälle liefen nicht noch einmal; ihre Anker stehen (110 Anker in 101 Fällen, 0 tot).
+⚠ **Nicht gemessen:** am Tablet, github.io, und ob die App-Links, die heute unterwegs sind, genau diese alten Kennungen tragen.
 
 ## 🛡 Workfloh-PDF-Videos zum Herunterladen (Klaus 2026-10-07)
 

@@ -68,6 +68,19 @@
       /^[0-9a-f]{64}$/.test(String(v.sha256)) && typeof v.dateiname === "string" && /\.mp4$/i.test(v.dateiname);
   }
 
+  /* Umleitung einer alten Video-Kennung (HS-VIDEO 2027-01-01: „damit alte Links aus Apps und verschickten
+     Seiten nicht ins Leere laufen"). Die Zuordnung steht an EINER Stelle: videos.json → umleitungen { alt: neu },
+     geschrieben vom Werkzeug. Sie greift nur, wenn die gefragte Kennung NICHT mehr in der Liste steht und ihr
+     Ziel darin steht. Genau ein Schritt, keine Kette; beide Kennungen nach der bekannten Regel. Sonst null —
+     dann bleibt alles wie ohne Umleitung. Diese Funktion steht wortgleich in laden.js und abspielen.js. */
+  function umleitungZiel(liste, gefragt, kennt) {
+    var u = liste && liste.umleitungen;
+    if (typeof gefragt !== "string" || !KENNUNG.test(gefragt) || kennt(gefragt)) return null;
+    if (!u || typeof u !== "object" || Array.isArray(u) || !Object.prototype.hasOwnProperty.call(u, gefragt)) return null;
+    var ziel = u[gefragt];
+    return typeof ziel === "string" && KENNUNG.test(ziel) && ziel !== gefragt && kennt(ziel) ? ziel : null;
+  }
+
   /* Der Vorschaufilm: nur ein Pfad unter videos/<kennung>/, mit Größe und SHA-256 aus dem Werkzeug. */
   function filmGueltig(v) {
     var f = v && v.vorschauFilm;
@@ -427,11 +440,34 @@
       if (schlecht) listeMeldung.setAttribute("data-art", "warn"); else listeMeldung.removeAttribute("data-art");
     }
     probe.bereit = true;
-    /* index.html?laden=<kennung> (aus dem Abspieler: „Herunterladen“) startet das schlichte Laden */
+    /* index.html?laden=<kennung> (aus dem Abspieler: „Herunterladen“) startet das schlichte Laden.
+       Eine alte Kennung — in ?laden= oder im Anker #video-… — führt zur neuen Fassung (umleitungZiel). */
     try {
+      var kennt = function (id) { return karten.some(function (x) { return x.v.id === id; }); };
+      var karteVon = function (id) { return karten.filter(function (x) { return x.v.id === id; })[0]; };
       var gewuenscht = new URLSearchParams(location.search).get("laden");
+      var anker = (/^#video-(.+)$/.exec(location.hash) || [])[1] || "";
+      var ladenNeu = umleitungZiel(d, gewuenscht, kennt), ankerNeu = umleitungZiel(d, anker, kennt);
+      var ersetzt = ladenNeu || ankerNeu;
+      if (ersetzt) {
+        var neu = karteVon(ersetzt);
+        var hinweis = document.createElement("p");
+        hinweis.className = "meldung"; hinweis.setAttribute("data-art", "gut"); hinweis.setAttribute("role", "status");
+        hinweis.setAttribute("data-feld", "ersetzt");
+        hinweis.textContent = "Dieses Video wurde durch eine neue Fassung ersetzt.";
+        neu.el.insertBefore(hinweis, neu.el.firstChild);
+        /* Die Adresse zeigt danach auf die neue Fassung: ein Neuladen oder Weitergeben trifft sie direkt. */
+        if (history.replaceState) {
+          var adr = new URL(location.href);
+          if (ladenNeu) adr.searchParams.set("laden", ladenNeu);
+          adr.hash = "#video-" + ersetzt;
+          try { history.replaceState(history.state, "", adr); } catch (e) {}
+        }
+        if (!ladenNeu) { try { neu.el.scrollIntoView({ block: "start" }); } catch (e) {} }
+        gewuenscht = ladenNeu || gewuenscht;
+      }
       if (gewuenscht && KENNUNG.test(gewuenscht)) {
-        var ziel = karten.filter(function (x) { return x.v.id === gewuenscht; })[0];
+        var ziel = karteVon(gewuenscht);
         if (ziel) { try { ziel.el.scrollIntoView({ block: "start" }); } catch (e) {} laden(ziel, false); }
       }
     } catch (e) {}

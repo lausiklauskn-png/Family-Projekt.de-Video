@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Probe im echten Browser: Laden, Prüfsummen, Fehler und Weiterladen, Abspielen,
- * Kapitel und Sprungadressen, Offline, ⟳, Installieren, Bewegung.
+ * Kapitel und Sprungadressen, Umleitung alter Kennungen, Offline, ⟳, Installieren, Bewegung.
  *
  *   node tests/browser.mjs
  *
@@ -1113,6 +1113,76 @@ try {
         ohneTore("probe-kapitel-c");
         await c.close();
       }
+    }
+
+    kopf("2l · Umleitung alter Kennungen: alte Links führen zur neuen Fassung");
+    {
+      const ERSETZT = "Dieses Video wurde durch eine neue Fassung ersetzt.";
+      const ru1 = lauf(["--umleitung", "alt-weg", "probe-kapitel"]), ru2 = lauf(["--umleitung", "probe-b", "probe-kapitel"]);
+      ok("Werkzeug trägt zwei Umleitungen ein (eine greift, eine ruht: probe-b steht noch in der Liste)", ru1.status === 0 && /greift/.test(ru1.stdout) && ru2.status === 0 && /ruht/.test(ru2.stdout), ru1.stderr + ru2.stderr);
+      /* Von Hand dazu, was das Werkzeug ablehnt: ein Ziel, das fehlt, und eine Kette. */
+      {
+        const j = JSON.parse(readFileSync(join(kopie, "videos.json"), "utf8"));
+        j.umleitungen["ziel-fehlt"] = "gibt-es-nicht"; j.umleitungen["kette-a"] = "kette-b"; j.umleitungen["kette-b"] = "probe-kapitel";
+        writeFileSync(join(kopie, "videos.json"), JSON.stringify(j, null, 2) + "\n");
+      }
+      const u = await c2.newPage();
+      const uFehler = []; u.on("pageerror", (e) => uFehler.push(String(e)));
+      const zeige = async (such, soll) => {
+        await u.goto(s2.url + "abspielen.html" + such, { waitUntil: "load" });
+        await u.waitForFunction((t) => { const v = window.__abspielen && window.__abspielen.vid; return v && isFinite(v.duration) && v.duration > 0 && !v.seeking && v.readyState >= 3 && Math.abs(v.currentTime - t) < 0.01; }, soll || 0, { timeout: 30000 }).catch(() => {});
+        await u.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await u.waitForTimeout(300);
+        return u.evaluate(() => { const v = window.__abspielen.vid, m = document.getElementById("ab-meldung");
+          return { titel: document.getElementById("ab-titel").textContent, meldung: m.textContent, art: m.getAttribute("data-art"), such: location.search, t: v.currentTime, paused: v.paused, d: v.duration,
+            knoepfe: document.querySelectorAll("#ab-kapitel-leiste .kapitel-knopf").length, laden: document.getElementById("ab-laden").getAttribute("href"),
+            jetzt: [...document.querySelectorAll("#ab-kapitel-leiste .kapitel-knopf")].findIndex((b) => b.getAttribute("aria-current") === "true") }; });
+      };
+      const e1 = await zeige("?id=alt-weg");
+      ok("UMLEITUNG: abspielen.html?id=<alt> zeigt die neue Fassung — Titel, Kapitel, Länge", e1.titel === "Probe Kapitel" && e1.knoepfe === KAP.length && e1.d > 59 && e1.paused, JSON.stringify(e1));
+      ok("UMLEITUNG: der Abspieler sagt „Dieses Video wurde durch eine neue Fassung ersetzt.“ — und der Satz bleibt stehen, solange das Video nur bereitsteht", e1.meldung === ERSETZT && e1.art === "gut", JSON.stringify([e1.meldung, e1.art]));
+      ok("UMLEITUNG: die Adresse zeigt danach auf die neue Kennung, „Herunterladen“ auch", e1.such === "?id=probe-kapitel" && e1.laden === "index.html?laden=probe-kapitel#video-probe-kapitel", JSON.stringify([e1.such, e1.laden]));
+      const e2 = await zeige("?id=alt-weg&kapitel=texterkennung", 26);
+      ok("UMLEITUNG: kapitel geht mit, wenn es beim neuen Video gilt — die Stelle ist vorgewählt", Math.abs(e2.t - 26) < 0.01 && e2.jetzt === 3 && e2.paused && e2.meldung === ERSETZT && e2.such === "?id=probe-kapitel&kapitel=texterkennung", JSON.stringify(e2));
+      const e3 = await zeige("?id=alt-weg&t=12", 12);
+      ok("UMLEITUNG: t geht mit, wenn es beim neuen Video gilt", Math.abs(e3.t - 12) < 0.01 && e3.paused && e3.titel === "Probe Kapitel", JSON.stringify(e3));
+      const e4 = await zeige("?id=alt-weg&kapitel=gibt-es-nicht&t=999");
+      ok("UMLEITUNG: ein Kapitel oder eine Stelle, die beim neuen Video nicht gilt: von vorn, ohne Fehler", e4.t === 0 && e4.titel === "Probe Kapitel" && e4.meldung === ERSETZT && e4.art === "gut", JSON.stringify(e4));
+      const e5 = await zeige("?id=probe-b");
+      ok("UMLEITUNG: eine Kennung, die noch in der Liste steht, wird NICHT umgeleitet (die Umleitung ruht)", e5.titel === "Probe B" && e5.meldung !== ERSETZT && e5.such === "?id=probe-b", JSON.stringify(e5));
+      const e6 = await zeige("?id=ziel-fehlt");
+      ok("UMLEITUNG: steht das Ziel nicht in der Liste, bleibt alles wie ohne Umleitung („Das gefragte Video gibt es nicht“)", /Das gefragte Video gibt es nicht/.test(e6.meldung) && e6.meldung.indexOf(ERSETZT) < 0 && e6.such === "?id=ziel-fehlt", JSON.stringify(e6));
+      const e7 = await zeige("?id=kette-a");
+      ok("UMLEITUNG: keine Kette — a → b → c führt nicht zu c", e7.titel !== "Probe Kapitel" && /Das gefragte Video gibt es nicht/.test(e7.meldung) && e7.such === "?id=kette-a", JSON.stringify(e7));
+      ok("keine Skriptfehler bei den Umleitungen im Abspieler", uFehler.length === 0, uFehler.join(" | "));
+      await u.close();
+
+      /* Die Listenseite: ?laden=<alt> und der Anker #video-<alt> */
+      const ersetztAuf = (seite) => seite.evaluate(() => [...document.querySelectorAll('article.video [data-feld="ersetzt"]')].map((n) => ({ id: n.closest("article.video").getAttribute("data-id"), text: n.textContent, oben: Math.round(n.closest("article.video").getBoundingClientRect().top) })));
+      const l1 = await oeffne(c2, s2.url + "index.html?laden=alt-weg#video-alt-weg");
+      let geladen = null;
+      try { await warteLage(l1, "probe-kapitel", ["fertig", "fehler"], 60000); geladen = await karteLage(l1, "probe-kapitel"); } catch (_e) {}
+      ok("UMLEITUNG: index.html?laden=<alt> lädt die neue Fassung von selbst bis „fertig“", !!geladen && geladen.lage === "fertig", JSON.stringify(geladen && { lage: geladen.lage, meldung: geladen.meldung }));
+      const n1 = await ersetztAuf(l1), adr1 = await l1.evaluate(() => location.search + location.hash);
+      ok("UMLEITUNG: an der Karte der neuen Fassung steht derselbe Satz", n1.length === 1 && n1[0].id === "probe-kapitel" && n1[0].text === ERSETZT, JSON.stringify(n1));
+      ok("UMLEITUNG: die Adresse der Listenseite zeigt danach auf die neue Kennung (laden und Anker)", adr1 === "?laden=probe-kapitel#video-probe-kapitel", adr1);
+      ok("keine Skriptfehler bei der Umleitung auf der Listenseite", l1.__fehler.length === 0, l1.__fehler.join(" | "));
+      await l1.close();
+      const l2 = await oeffne(c2, s2.url + "index.html#video-alt-weg");
+      const n2 = await ersetztAuf(l2), lage2 = await karteLage(l2, "probe-kapitel"), adr2 = await l2.evaluate(() => location.search + location.hash);
+      ok("UMLEITUNG: nur der Anker #video-<alt> — die Karte der neuen Fassung steht im Fenster, mit dem Satz, ohne dass etwas lädt",
+        n2.length === 1 && n2[0].id === "probe-kapitel" && n2[0].oben >= -2 && n2[0].oben < 450 && lage2.lage === null && adr2 === "#video-probe-kapitel", JSON.stringify({ n2, lage: lage2.lage, adr2 }));
+      await l2.close();
+      const l3 = await oeffne(c2, s2.url + "index.html?laden=ziel-fehlt#video-kette-a");
+      await l3.waitForTimeout(400);
+      const n3 = await ersetztAuf(l3), laeuft3 = await l3.evaluate(() => [...document.querySelectorAll("article.video")].filter((a) => a.getAttribute("data-lage")).length);
+      ok("UMLEITUNG: ein fehlendes Ziel und eine Kette bewirken auf der Listenseite nichts (kein Satz, nichts lädt)", n3.length === 0 && laeuft3 === 0, JSON.stringify({ n3, laeuft3 }));
+      await l3.close();
+      const l4 = await oeffne(c2, s2.url + "index.html?laden=probe-b#video-probe-b");
+      let eigen = null;
+      try { await warteLage(l4, "probe-b", ["fertig", "fehler"], 60000); eigen = await karteLage(l4, "probe-b"); } catch (_e) {}
+      const n4 = await ersetztAuf(l4);
+      ok("UMLEITUNG: eine Kennung, die noch in der Liste steht, lädt auf der Listenseite sich selbst — kein Satz", !!eigen && eigen.lage === "fertig" && n4.length === 0, JSON.stringify({ lage: eigen && eigen.lage, n4 }));
+      await l4.close();
     }
 
     kopf("2f · der Vorrat des Service-Workers");

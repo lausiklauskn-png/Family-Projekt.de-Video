@@ -32,7 +32,8 @@ if (process.env.NUR_TEIL && (!NUR_TEIL || Number(NUR_TEIL[1]) < 1 || Number(NUR_
 
 /* Jeder Fall: Name, Datei, Ersetzungen [Anker, Ersatz], welche Probe(n), und
  * woran die rote Zeile zu erkennen ist. Zwei Riegel, die einander decken,
- * stehen in EINEM Fall — einer allein misst nichts. */
+ * stehen in EINEM Fall — einer allein misst nichts. Liegen sie in zwei Dateien,
+ * nennt `dazu` die weiteren: [{ datei, ersetze }]. */
 const FAELLE = [
   { name: "MANIFESTID: die id steht wieder auf \"./\" (Chrome rechnet daraus die Wurzel von github.io)",
     datei: "manifest.webmanifest",
@@ -122,9 +123,9 @@ const FAELLE = [
               ["e.respondWith(caches.match(req).then((r) => r || fetch(req)));",
                "e.respondWith(caches.match(req).then((r) => r || fetch(req).then((a) => { const k = a.clone(); caches.open(CACHE_VERSION).then((c) => c.put(req, k)); return a; })));"]],
     proben: ["smoke", "browser"], erwartet: /kein Teil und keine Liste im Vorrat|legt nichts aus videos\/ und videos\.json ab/ },
-  { name: "VERSION: die Seite holt laden.js?v=9, der Vorrat kennt ?v=8",
+  { name: "VERSION: die Seite holt laden.js?v=10, der Vorrat kennt ?v=9",
     datei: "sw.js",
-    ersetze: [['"assets/laden.js?v=9",', '"assets/laden.js?v=8",']],
+    ersetze: [['"assets/laden.js?v=10",', '"assets/laden.js?v=9",']],
     proben: ["smoke"], erwartet: /wortgleich im Vorrat/ },
   { name: "RUCKELN: der Weichzeichner liegt wieder über der Schau",
     datei: "assets/ladeschau.js",
@@ -389,8 +390,63 @@ const FAELLE = [
     proben: ["smoke"], erwartet: /KAPITEL: ein Kapitel hinter dem Ende: abgelehnt, BEVOR etwas geschrieben wird/ },
   { name: "KAPITEL: die Warnung zum unbekannten Video wird von „Bereit.“ überschrieben",
     datei: "assets/abspielen.js",
-    ersetze: [['if (meldung.dataset.art === "fehler" || (meldung.dataset.art === "warn" && vid.paused)) return;', 'if (meldung.dataset.art === "fehler") return;']],
+    ersetze: [['if (meldung.dataset.art === "fehler" || ((meldung.dataset.art === "warn" || meldung.dataset.art === "gut") && vid.paused)) return;', 'if (meldung.dataset.art === "fehler") return;']],
     proben: ["browser"], erwartet: /KAPITEL: die Warnung „Das gefragte Video gibt es nicht“ bleibt stehen/ },
+  /* ── Umleitung alter Kennungen (HS-VIDEO 2027-01-01) ── */
+  { name: "UMLEITUNG: der Abspieler leitet auch eine Kennung um, die noch in der Liste steht",
+    datei: "assets/abspielen.js",
+    ersetze: [['if (typeof gefragt !== "string" || !KENNUNG.test(gefragt) || kennt(gefragt)) return null;', 'if (typeof gefragt !== "string" || !KENNUNG.test(gefragt)) return null;']],
+    proben: ["smoke", "browser"], erwartet: /UMLEITUNG: Listenseite und Abspieler tragen dieselbe Funktion|UMLEITUNG: eine Kennung, die noch in der Liste steht, wird NICHT umgeleitet/ },
+  { name: "UMLEITUNG: beide Seiten leiten auch eine Kennung um, die noch in der Liste steht",
+    datei: "assets/abspielen.js",
+    ersetze: [['if (typeof gefragt !== "string" || !KENNUNG.test(gefragt) || kennt(gefragt)) return null;', 'if (typeof gefragt !== "string" || !KENNUNG.test(gefragt)) return null;']],
+    dazu: [{ datei: "assets/laden.js", ersetze: [['if (typeof gefragt !== "string" || !KENNUNG.test(gefragt) || kennt(gefragt)) return null;', 'if (typeof gefragt !== "string" || !KENNUNG.test(gefragt)) return null;']] }],
+    proben: ["smoke", "browser"], erwartet: /UMLEITUNG: keine Umleitung, wenn die alte Kennung steht noch in der Liste|UMLEITUNG: eine Kennung, die noch in der Liste steht/ },
+  { name: "UMLEITUNG: beide Seiten folgen einer Umleitung auf ein Ziel, das nicht in der Liste steht",
+    datei: "assets/abspielen.js",
+    ersetze: [['return typeof ziel === "string" && KENNUNG.test(ziel) && ziel !== gefragt && kennt(ziel) ? ziel : null;', 'return typeof ziel === "string" && KENNUNG.test(ziel) && ziel !== gefragt ? ziel : null;']],
+    dazu: [{ datei: "assets/laden.js", ersetze: [['return typeof ziel === "string" && KENNUNG.test(ziel) && ziel !== gefragt && kennt(ziel) ? ziel : null;', 'return typeof ziel === "string" && KENNUNG.test(ziel) && ziel !== gefragt ? ziel : null;']] }],
+    proben: ["smoke"], erwartet: /UMLEITUNG: keine Umleitung, wenn das Ziel steht nicht in der Liste/ },
+  { name: "UMLEITUNG: der Abspieler fragt die Umleitung gar nicht",
+    datei: "assets/abspielen.js",
+    ersetze: [["const ersetztDurch = umleitungZiel(liste, gefragt, (id) => videos.some((x) => x.id === id));", "const ersetztDurch = null;"]],
+    proben: ["browser"], erwartet: /UMLEITUNG: abspielen\.html\?id=<alt> zeigt die neue Fassung/ },
+  { name: "UMLEITUNG: der Abspieler sagt nicht, dass das Video ersetzt wurde",
+    datei: "assets/abspielen.js",
+    ersetze: [['      melde("Dieses Video wurde durch eine neue Fassung ersetzt.", "gut");\n', ""]],
+    proben: ["smoke", "browser"], erwartet: /UMLEITUNG: beide Seiten sagen denselben Satz|UMLEITUNG: der Abspieler sagt/ },
+  { name: "UMLEITUNG: der Satz im Abspieler wird von „Bereit.“ überschrieben",
+    datei: "assets/abspielen.js",
+    ersetze: [['(meldung.dataset.art === "warn" || meldung.dataset.art === "gut") && vid.paused', 'meldung.dataset.art === "warn" && vid.paused']],
+    proben: ["browser"], erwartet: /UMLEITUNG: der Abspieler sagt/ },
+  { name: "UMLEITUNG: kapitel und t gehen nicht mit zur neuen Fassung",
+    datei: "assets/abspielen.js",
+    ersetze: [["const stelle = !gefragt || v.id === gefragt || ersetztDurch ? startStelle(new URLSearchParams(location.search)) : 0;", "const stelle = !gefragt || v.id === gefragt ? startStelle(new URLSearchParams(location.search)) : 0;"]],
+    proben: ["browser"], erwartet: /UMLEITUNG: kapitel geht mit/ },
+  { name: "UMLEITUNG: die Adresse im Abspieler bleibt auf der alten Kennung",
+    datei: "assets/abspielen.js",
+    ersetze: [['        u.searchParams.set("id", v.id);\n        try { history.replaceState(history.state, "", u); } catch (e) { /* die Adresse bleibt, die neue Fassung steht trotzdem da */ }\n', ""]],
+    proben: ["browser"], erwartet: /UMLEITUNG: die Adresse zeigt danach auf die neue Kennung/ },
+  { name: "UMLEITUNG: die Listenseite fragt die Umleitung für ?laden= nicht",
+    datei: "assets/laden.js",
+    ersetze: [["var ladenNeu = umleitungZiel(d, gewuenscht, kennt), ankerNeu = umleitungZiel(d, anker, kennt);", "var ladenNeu = null, ankerNeu = umleitungZiel(d, anker, kennt);"]],
+    proben: ["browser"], erwartet: /UMLEITUNG: index\.html\?laden=<alt> lädt die neue Fassung/ },
+  { name: "UMLEITUNG: die Listenseite fragt die Umleitung für den Anker nicht",
+    datei: "assets/laden.js",
+    ersetze: [["var ladenNeu = umleitungZiel(d, gewuenscht, kennt), ankerNeu = umleitungZiel(d, anker, kennt);", "var ladenNeu = umleitungZiel(d, gewuenscht, kennt), ankerNeu = null;"]],
+    proben: ["browser"], erwartet: /UMLEITUNG: nur der Anker #video-<alt>/ },
+  { name: "UMLEITUNG: an der Karte steht kein Satz",
+    datei: "assets/laden.js",
+    ersetze: [["        neu.el.insertBefore(hinweis, neu.el.firstChild);\n", ""]],
+    proben: ["browser"], erwartet: /UMLEITUNG: an der Karte der neuen Fassung steht derselbe Satz/ },
+  { name: "UMLEITUNG: das Werkzeug trägt eine Umleitung auf ein Ziel ein, das nicht in der Liste steht",
+    datei: "tools/video-aufnehmen.mjs",
+    ersetze: [["  if (!videos.some((v) => v.id === neu)) return nein(`das Ziel „${neu}“ steht nicht in der Liste — eine Umleitung dorthin liefe ins Leere`);\n", ""]],
+    proben: ["smoke"], erwartet: /UMLEITUNG: das Werkzeug lehnt ab, wenn das Ziel steht nicht in der Liste/ },
+  { name: "UMLEITUNG: das Werkzeug lässt eine Kette zu",
+    datei: "tools/video-aufnehmen.mjs",
+    ersetze: [["  if (Object.prototype.hasOwnProperty.call(u, neu)) return nein(`„${neu}“ wird selbst umgeleitet (nach „${u[neu]}“) — keine Kette; trag das Ziel direkt ein`);\n", ""]],
+    proben: ["smoke"], erwartet: /UMLEITUNG: das Werkzeug lehnt ab, wenn das Ziel wird selbst umgeleitet/ },
   { name: "VERSION2: abspielen.html holt stil.css?v=4, der Vorrat kennt ?v=5",
     datei: "abspielen.html",
     ersetze: [['href="assets/stil.css?v=5"', 'href="assets/stil.css?v=4"']],
@@ -405,14 +461,17 @@ if (!faelle.length) { console.log("Kein Fall passt zu NUR_FALL=" + NUR_FALL); pr
 
 /* ── 1 · Anker: jeder muss genau einmal in seiner Datei stehen ── */
 let tot = 0;
+const stellen = (f) => [{ datei: f.datei, ersetze: f.ersetze }].concat(f.dazu || []);
 for (const f of faelle) {
-  const text = readFileSync(join(WURZEL, f.datei), "utf8");
-  for (const [anker] of f.ersetze) {
-    const n = zaehle(text, anker);
-    if (n !== 1) { tot++; console.log(`  ✗ TOTER ANKER (${n}×): ${f.name}\n      ${f.datei}: ${anker}`); }
+  for (const st of stellen(f)) {
+    const text = readFileSync(join(WURZEL, st.datei), "utf8");
+    for (const [anker] of st.ersetze) {
+      const n = zaehle(text, anker);
+      if (n !== 1) { tot++; console.log(`  ✗ TOTER ANKER (${n}×): ${f.name}\n      ${st.datei}: ${anker}`); }
+    }
   }
 }
-const anker = faelle.reduce((s, f) => s + f.ersetze.length, 0);
+const anker = faelle.reduce((s, f) => s + stellen(f).reduce((n, st) => n + st.ersetze.length, 0), 0);
 console.log(`${anker} Anker in ${faelle.length} Fällen geprüft, ${tot} tot`);
 if (NUR_ANKER || tot) process.exit(tot ? 1 : 0);
 
@@ -441,16 +500,19 @@ try {
 
   const zahl = { gefangen: 0, falsch: 0, blind: 0 };
   for (const f of faelle) {
-    const pfad = join(kopie, f.datei);
-    const alt = readFileSync(pfad, "utf8");
-    let neu = alt;
-    for (const [a, e] of f.ersetze) neu = neu.replace(a, () => e);
-    if (neu === alt) { tot++; console.log(`  ✗ TOTER ANKER: ${f.name} — die Datei hat sich nicht geändert`); continue; }
-    writeFileSync(pfad, neu);
+    /* jede Stelle des Falls: Datei lesen, ersetzen; unverändert heißt toter Anker */
+    const vorher = stellen(f).map((st) => {
+      const pfad = join(kopie, st.datei), alt = readFileSync(pfad, "utf8");
+      let neu = alt;
+      for (const [a, e] of st.ersetze) neu = neu.replace(a, () => e);
+      return { pfad, alt, neu };
+    });
+    if (vorher.some((x) => x.neu === x.alt)) { tot++; console.log(`  ✗ TOTER ANKER: ${f.name} — eine Datei hat sich nicht geändert`); continue; }
+    for (const x of vorher) writeFileSync(x.pfad, x.neu);
     let rot = [], stumm = false;
     try {
       for (const p of f.proben) { const r = fahre(p); rot = rot.concat(r.rot); stumm = stumm || r.stumm; }
-    } finally { writeFileSync(pfad, alt); }
+    } finally { for (const x of vorher) writeFileSync(x.pfad, x.alt); }
     if (!rot.length) {
       zahl.blind++; console.log(`  ✗ BLIND: ${f.name}` + (stumm ? " (eine Probe war nicht lauffähig)" : ""));
     } else if (rot.some((z) => f.erwartet.test(z))) {
