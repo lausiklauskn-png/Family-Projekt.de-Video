@@ -78,6 +78,9 @@ Das Werkzeug prüft die Liste, bevor es etwas schreibt.
 Mit `--texte` ändert das Werkzeug nur Titel und Beschreibung eines vorhandenen Eintrags. Das Video wird dafür nicht neu
 aufgenommen: Teile, Prüfsummen, Kapitel und das Datum bleiben, das Depot wächst nicht. Jede Fassung trägt ihre eigenen Texte.
 
+Ein Kapitel für sich zeigt `abspielen.html?id=<kennung>&kapitel=<kapitel-kennung>&abschnitt=1`: es steht vorgewählt da, hält an
+seinem Ende und bietet „Nochmal“, „Weiter“ und „Ganzes Video“ an. Die Apps verlinken so aus ihrer Hilfe.
+
 Mit `--umleitung` führen alte Links zur neuen Fassung, sobald das alte Video von der Seite geht:
 `abspielen.html?id=<alt>` und `index.html?laden=<alt>#video-<alt>` zeigen dann das neue Video und sagen
 „Dieses Video wurde durch eine neue Fassung ersetzt.“

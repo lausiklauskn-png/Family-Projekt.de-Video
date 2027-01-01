@@ -201,6 +201,9 @@ trägt; „gefangen“ allein reicht nicht.
 Touch-Ereignisse selbst zu stellen. Ebenso nicht gemessen: Laden und Speichern am
 Tablet und echte github.io-Auslieferung (aus dem Behälter gesperrt, 403).
 
+> **Nachtrag 2027-01-01:** github.io ist aus dem Behälter erreichbar und gemessen, und Klaus hat 720p am Tablet gesehen („sehr gut“).
+> Beides steht im Abschnitt „Abschnitt-Modus“, „Gemessen und nicht gemessen“.
+
 ## ▶ Abspielen, während es lädt (Klaus 2026-10-05)
 
 Klaus: *„Das Werbevideo soll wie ein normales Video laufen … Stopp und Zurück
@@ -396,6 +399,7 @@ abspielen.html?id=<video-kennung>&t=<sekunden>
 ```
 
 - **Vorgewählt, kein Selbststart:** die Stelle steht, der Knopf ist hervorgehoben, die Meldung sagt „Bereit bei „Scannen“ (0:29).“ — ▶ startet dort.
+- Eine dritte Form zeigt ein Kapitel für sich: `…&kapitel=<kapitel-kennung>&abschnitt=1` — siehe „Abschnitt-Modus“ unten.
 - Stehen beide da, gilt `kapitel`. Kennt die Seite die Kennung nicht, gilt `t`. Sonst beginnt das Video von vorn, **ohne Fehlermeldung**. `t`: nur Ziffern, höchstens drei Nachkommastellen, kleiner als die Länge.
 - Ein Tipp auf ein Kapitel schreibt die Adresse mit (`replaceState`), damit man sie teilen kann; Stopp nimmt `kapitel` und `t` wieder heraus.
 - Die Warnung „Das gefragte Video gibt es nicht“ bleibt stehen, solange das Video nur bereitsteht (vorher überschrieb „Bereit.“ sie nach einer Sekunde).
@@ -563,6 +567,148 @@ Byte für Byte wie vorher) · Gegenprobe `TEXTE:` (7 Fälle).
 Gemessen 2027-01-01 auf `main` 2e14d1e: `smoke` **614 grün** (ohne die Änderung 578) · `browser` **330 grün** (wie vorher: geändert
 sind das Werkzeug und drei Texte in der Liste, kein Seitencode) · Gegenprobe `TEXTE:` **7 gefangen · 0 blind · 0 aus falschem
 Grund · 0 tote Anker**; die Anker aller 157 Fälle stehen (175 Anker, 0 tot). Die übrigen 150 Fälle liefen nicht noch einmal.
+
+## 🎥 Abschnitt-Modus: ein Kapitel für sich (Klaus 2027-01-01)
+
+Klaus (über HS-VIDEO): *„in den Apps auf jeder Seite eine kleine Kamera, die genau das passende Kapitel zeigt.“*
+
+### ⚠ Zugesagte Schnittstelle: die Adresse
+
+```
+abspielen.html?id=<video-kennung>&kapitel=<kapitel-kennung>&abschnitt=1
+```
+
+Die Apps tragen diese Adresse fest in sich — **die Form wird nicht mehr geändert.** Ohne `abschnitt=1` bleibt alles, wie es war;
+die Sprungadressen oben (`&kapitel=`, `&t=`) sind unverändert.
+
+| | |
+|---|---|
+| Anfang | das Kapitel steht vorgewählt an seinem Beginn, **kein Selbststart**; ▶ spielt es |
+| Ende | es hält **0,9 s vor dem Beginn des nächsten Kapitels** (`ABSCHNITT_VORHALT`); beim letzten Kapitel ist das Ende das Ende des Films. Die letzten 0,4 s klingt der Ton aus, ein Vollbild wird verlassen |
+| danach | drei Knöpfe, 52 px hoch: **↺ Nochmal** · **Weiter ▸** (das nächste Kapitel, wieder als Abschnitt; klein steht sein Name dabei; fehlt beim letzten) · **Ganzes Video** (Modus aus, es spielt ab hier weiter; am Ende des Films von vorn). Auch ▶ heißt am Ende „↺ Nochmal“ |
+| Ansicht | knapp: klein der Titel des Videos (eine Zeile, gekürzt), groß der Titel des Kapitels, Video, Regler, ▶ · Ton · Vollbild, die drei Knöpfe — darunter die Leiste aller Kapitel, Qualität, Herunterladen. Einleitung, Stopp, ±10 s und „vorgeladen bis“ treten zurück. Die Uhr zählt im Kapitel („0:12 / 0:49“) |
+| wann er gilt | nur mit genau `abschnitt=1`, beim gefragten Video (oder der neuen Fassung einer Umleitung) und mit einem Kapitel, das dieses Video kennt. Sonst zeigt die Seite das ganze Video wie immer, **ohne Fehlermeldung**, und nimmt `abschnitt` aus der Adresse |
+
+**Wie sich die Grenzfälle auflösen** (HS-VIDEO: *„sinnvoll auflösen und dokumentieren“*; mit HS-VIDEO 2 abgestimmt):
+
+- **Der Regler reicht nur über das Kapitel.** Herausziehen lässt er sich nicht; auch Pos1/Ende am Regler und die Pfeiltasten (±10 s) bleiben im Kapitel.
+- **Ein Tipp auf ein anderes Kapitel** zeigt *dieses* als Abschnitt und spielt es. Der Modus bleibt, die Adresse nennt das neue Kapitel.
+- **Ein Wechsel der Qualität** behält Kapitel und Modus, die Stelle bleibt im Kapitel. Kennt die neue Fassung das Kapitel nicht, ist der Modus aus.
+- **Verschiebt etwas anderes die Stelle** (Medientasten, ein fremdes Skript): vor dem Kapitel geht es an seinen Anfang zurück, dahinter hält es an seinem Ende.
+- **Stopp gibt es im Abschnitt nicht.** Pause hält das Bild an; ein Teil, der gerade unterwegs ist, lädt noch zu Ende (am Kern gelesen, nicht gemessen). Wer das Laden ganz abbrechen will, verlässt die Seite oder wählt „Ganzes Video“ und dann Stopp.
+
+**Warum 0,9 s.** An Standbildern aus drei Filmen gemessen: der Übergang zum nächsten Bild beginnt rund 0,7 s vor dem eingetragenen
+Beginn des Kapitels und ist rund 0,4 s davor fertig. Hielte der Abspieler genau am Beginn des nächsten, blitzte dessen Bild auf.
+Am echten Film (`workflow-pdf-pro-erklaervideo-entwurf`, Kapitel „Scannen“, Stand vor PR #49) hielt er bei 136,414 s, Soll 136,4 s.
+
+### Was hier leicht kaputtgeht
+
+- **Der Halt wird Bild für Bild geprüft** (`abWache`, `requestAnimationFrame`), solange es läuft. `timeupdate` allein käme bis zu einer
+  Viertelsekunde zu spät; es bleibt als Rückfall für ein Fenster im Hintergrund. Die Browser-Probe lässt dem Halt 0,2 s Spiel — so viel
+  liegt zwischen den 0,9 s und dem Beginn des Übergangs.
+- **Die Spalte der Seite ist im Modus so breit wie das Fenster** (`grid-template-columns: minmax(0, 1fr)` an `.blatt`). Ohne das machte
+  die eine gekürzte Zeile mit dem Titel des Videos die ganze Seite breiter — gemessen: 40 Pixel quer bei 360.
+- **Die Leiste aller Kapitel wandert in der Seite** unter die drei Knöpfe (und bei „Ganzes Video“ zurück), nicht nur im Bild: Tastatur
+  und Auge haben dieselbe Reihenfolge.
+- **Jede Regel des Modus hängt an `html[data-abschnitt]`** oder an einer eigenen Klasse (`abschnitt-…`). Fehlt das Präfix in einer
+  Aufzählung, greift die Regel auf jeder Seite. `smoke` prüft es.
+- **Der Titel des Videos kommt aus `filmTitel`** (gesetzt in `videoZeigen` und `fassungZeigen`); `abschnittTitel()` schreibt danach die
+  Überschrift. Alle Titel gehen über `textContent`.
+- **Eine ältere `abspielen.html`** ohne die drei Knöpfe kennt den Modus nicht: das Kapitel ist vorgewählt, ▶ spielt das ganze Video. Gemessen.
+- **Lautstärke:** der Ausklang setzt `vid.volume`. Auf iPhone und iPad lässt sich die Lautstärke nicht setzen (gelesen, nicht gemessen) —
+  dort endet der Ton ohne Ausklang.
+- Cache `fp-videos-v18`, `stil.css?v=7`, `abspielen.js?v=9`.
+
+### Nur laden, was das Kapitel braucht — und die Grenze
+
+Im Modus steht das Video auf `preload="metadata"`: vor dem Tipp holt der Browser nicht von sich aus auf Vorrat. Gemessen am echten
+Baum (`workflow-pdf-pro-erklaervideo-entwurf`, 720p, 30,5 MB in fünf Teilen, Kapitel „Scannen“ bei 1:26; Stand vor PR #49 — der
+Eintrag heißt inzwischen `workflow-pdf-pro-erklaervideo` und ist ein neuer Schnitt):
+
+| | vor dem Tipp geholt | bis zum Ende des Kapitels |
+|---|---|---|
+| ohne den Modus (`preload="auto"`) | Teile 00–03 (28 von 30,5 MB) | — |
+| im Modus | Teile 00–02 | Teile 00–03 |
+| im Modus, Kapitel „Überblick“ (der Anfang) | Teile 00–01 | Teile 00–02 |
+| im Modus, 1080p, Kapitel „Scannen“ | Teile 00–03 | Teile 00–04 |
+
+⚠ **Die Grenze setzt der Abspiel-Kern, nicht die Seite** (nicht angefasst): er liefert ganze Teile, die späteren sind 14 MB groß, und
+er holt zu jedem Teil den nächsten vor. Ein Kapitel von 50 Sekunden kostet darum mehrere Megabyte mehr, als es selbst lang ist. Der
+Anfang des Videos (Teil 00) wird immer gebraucht: dort steht das Verzeichnis der Datei.
+
+### Einbetten in eine App (gemessen 2027-01-01, Chromium 159)
+
+HS-VIDEO: *„Prüfe und melde, ob die Seite sich auf GitHub Pages einbetten lässt und ob Abspielen mit Service-Worker in einem
+eingebetteten Fenster fremder Herkunft geht.“*
+
+- **Kopfzeilen der echten Seite** (hier und von HS-VIDEO 2 gemessen, für `abspielen.html` und `videos.json` gleich):
+  `access-control-allow-origin: *`, `cache-control: max-age=600`, `accept-ranges: bytes`; kein `X-Frame-Options`, keine CSP,
+  kein COOP/COEP/CORP. Die Seite **lässt sich einbetten**.
+- **Ein einfacher Rahmen fremder Herkunft geht:** der Service-Worker meldet sich an, steuert die Seite, das Kapitel spielt und hält.
+  Das misst die Browser-Probe bei jedem Lauf (`EINBETTEN:`, Gastseite auf 127.0.0.1, Rahmen auf localhost, 360 × 640).
+- **Eine Gastseite mit COOP und COEP** (so sind die Pro-Apps abgeschottet) sperrt den einfachen Rahmen. Mit dem Attribut
+  `credentialless` am Rahmen geht es. Auch mit gesperrten Drittanbieter-Cookies ging es.
+- ⚠ **Grenzen:** `credentialless` kennt nur Chromium. Safari und Firefox sind gelesen, nicht gemessen. Der Speicher im Rahmen ist
+  von dem der Seite getrennt: der Service-Worker richtet sich dort eigens ein. Geht es im Rahmen nicht, bleibt das Öffnen im
+  Browser — die Adresse ist dieselbe. Der andere Weg für eine App: `abspielen-kern.js` im eigenen Service-Worker (so macht es
+  family-projekt.de).
+- **Bei 360 × 640 Pixeln** stehen Video und die drei Knöpfe ohne Rollen im Fenster (Video bis 315 px, Knöpfe bis 510 px), nichts
+  läuft quer über. Bei 320 px ebenso (von Hand gemessen).
+
+### ⚠ Zugesagte Schnittstelle: `videos.json`
+
+HS-WPP wünschte *„eine JSON-Datei mit Kapiteln, Start, Ende, Datenmenge und Adressen“*. Es gibt sie schon: die Liste. **Keine zweite
+Datei** — eine zweite liefe auseinander. Die Apps dürfen diese Felder lesen; **ihr Name und ihre Form ändern sich nicht mehr**:
+
+```
+https://lausiklauskn-png.github.io/Family-Projekt.de-Video/videos.json      (von jeder Herkunft abrufbar)
+```
+
+| Feld | Form | Bedeutung |
+|---|---|---|
+| `videos` | Liste | ein Eintrag je Video oder Fassung. Die Reihenfolge ist **nicht** zugesagt (heute: das zuletzt aufgenommene zuerst) |
+| `videos[].id` | Kennung (klein, Ziffern, Bindestriche) | steht in jeder Adresse |
+| `.titel`, `.beschreibung` | Text, eine Zeile | änderbar mit `--texte`; als Text zeigen, nie als HTML |
+| `.dateiname` | `….mp4` | der Name beim Speichern |
+| `.groesse`, `.sha256` | Bytes, 64 Hex-Zeichen | die ganze Datei |
+| `.dauer` | Sekunden als Zahl, oder `null` (nicht gemessen) | die Länge |
+| `.breite`, `.hoehe` | Pixel, oder `null` | das Bild |
+| `.aufgenommen` | Zeit nach ISO 8601 | wann das Video abgelegt wurde; `--texte` ändert sie nicht |
+| `.teile[]` | `{ groesse, sha256 }` | Teil *n* liegt unter `videos/<id>/teil-NN.bin`, zweistellig ab `00`; die Summe ist `groesse` |
+| `.kapitel[]` | `{ id, t, titel }` — genau diese drei; fehlt ohne Kapitel | `t`: Beginn in Sekunden, aufsteigend, kleiner als `dauer` |
+| `.stufe`, `.fassungVon` | „720p“, Kennung der Hauptfassung; fehlen ohne Fassungen | siehe „Fassungen“ |
+| `umleitungen` | `{ "<alte Kennung>": "<neue Kennung>" }`; fehlt, wenn es keine gibt | siehe „Umleitung“ — wer die Liste selbst liest, wendet sie selbst an (ein Schritt) |
+
+- **Das Ende eines Kapitels steht nicht in der Liste.** Es ist der Beginn des nächsten, beim letzten `dauer`. (Der Abschnitt-Modus hält 0,9 s früher.)
+- **Die Datenmenge eines Kapitels lässt sich nur schätzen:** `groesse × (Ende − t) ÷ dauer`. Geladen werden ganze Teile, siehe oben.
+- **Adressen dazu:** `abspielen.html?id=<id>&kapitel=<kapitel-id>&abschnitt=1` (ein Kapitel für sich) · `…&kapitel=<kapitel-id>` und
+  `…&t=<sekunden>` (Sprungadressen) · `index.html?laden=<id>#video-<id>` (Herunterladen) · `videos/<id>/teil-NN.bin` (die Teile selbst).
+  `videos/<id>/abspielen.mp4` gibt es nur hinter dem Service-Worker dieser Seite, nicht von außen.
+- **Nicht zugesagt:** alle anderen Felder (`vorschau`, `vorschauFilm`, `fps`, `video`, `ton` …), die Reihenfolge, die Texte selbst.
+- **Frische:** GitHub Pages hält die Datei bis zu zehn Minuten vor (`max-age=600`).
+- `smoke` D4c (`ZUSAGE:`) prüft die echte Liste gegen diese Form und rechnet die Abschnitte; acht gestellte Listen zeigen, dass die
+  Probe einen umbenannten Schlüssel oder eine andere Form erkennt.
+
+### Gemessen und nicht gemessen
+
+✅ **Erste Messung am echten Gerät:** Klaus hat am 2027-01-01 auf seinem langsamen Tablet mit langsamem Internet 720p gesehen
+(Workflow PDF Pro): *„sehr gut“* (gemeldet von HS-VIDEO).
+
+✅ **Die echte Seite auf github.io ist aus dem Behälter erreichbar** (2027-01-01, Chromium 159; früher gesperrt, 403). Gemessen vor
+diesem PR: Listenseite „9 Videos“, 9 Karten, 7 mit der Wahl der Qualität; im Abspieler steuert der Service-Worker, der Wechsel auf
+480p bleibt bei 0:30.
+
+Gemessen 2027-01-01 auf `main` 2b1cd88: `smoke` **695 grün** (18 neue Zeilen: D4b und D4c) · `browser` **379 grün** (49 neue Zeilen: 2n,
+davon drei eingebettet in eine Seite fremder Herkunft) · Gegenprobe, die 27 neuen Fälle `ABSCHNITT:` und 5 betroffene alte (`TITEL:` 2,
+`FASSUNG:` 2, `VERSION2:`): **32 gefangen · 0 blind · 0 aus falschem Grund · 0 tote Anker**; die Anker aller 184 Fälle stehen (203 Anker,
+0 tot). Im ersten Durchgang war ein alter Fall **blind** (der Fenstertitel wurde an zwei Stellen geschrieben — behoben: `abschnittTitel()`
+schreibt ihn nur noch, wenn der Modus endet) und ein neuer **aus falschem Grund** rot (der Browser verweigert einen Selbststart, das
+Video blieb stehen — die Zeile „kein Selbststart“ prüft jetzt auch, dass keine Fehlermeldung steht). Beide danach gefangen.
+Neu an der Gegenprobe: `NUR_LISTE=<datei>` fährt nur die genannten Fälle.
+
+⚠ **Nicht gemessen:** der Abschnitt-Modus am Tablet (Treffen der drei Knöpfe, Ton am Ende, Vollbild), Firefox und Safari, eine echte
+App als Gastseite, die echte Seite auf github.io **nach** diesem PR. Der Ausklang ist nur als Zahl gemessen, nicht gehört.
+⚠ **Nicht gebaut:** der Abschnitt-Modus im Rahmen-Spieler (nicht angefasst); kleinere Teile für die späteren Megabytes eines Videos.
 
 ## 🛡 Workfloh-PDF-Videos zum Herunterladen (Klaus 2026-10-07)
 
