@@ -37,6 +37,58 @@
           "groesse": 9662177,
           "sha256": "84aac2ea28beb7132f4d4b0721583ce66f2e4dda5fdc7fcefded2839e94278b3"
         }
+      ],
+      "kapitel": [
+        {
+          "id": "anfang",
+          "t": 0,
+          "titel": "Anfang"
+        },
+        {
+          "id": "dateien",
+          "t": 25.1,
+          "titel": "Dateien"
+        },
+        {
+          "id": "suchen",
+          "t": 49.6,
+          "titel": "Suchen"
+        },
+        {
+          "id": "explorer",
+          "t": 75.7,
+          "titel": "Explorer"
+        },
+        {
+          "id": "pruefen",
+          "t": 94,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "postfach",
+          "t": 114.1,
+          "titel": "Postfach"
+        },
+        {
+          "id": "privat",
+          "t": 147.4,
+          "titel": "Privat"
+        },
+        {
+          "id": "werkzeuge",
+          "t": 166.1,
+          "titel": "Werkzeuge"
+        },
+        {
+          "id": "neu-dabei",
+          "t": 213,
+          "titel": "Neu dabei"
+        },
+        {
+          "id": "schluss",
+          "t": 228.4,
+          "titel": "Schluss"
+        }
       ]
     },
     {
@@ -74,6 +126,73 @@
         {
           "groesse": 4734101,
           "sha256": "c7224f21f4a74ea226e110f4cc11b075a097600c7882946218cd2c44a6eb6877"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "bibliothek",
+          "t": 4.2,
+          "titel": "Bibliothek"
+        },
+        {
+          "id": "scannen",
+          "t": 29.5,
+          "titel": "Scannen"
+        },
+        {
+          "id": "lesen",
+          "t": 76.6,
+          "titel": "Lesen"
+        },
+        {
+          "id": "markieren",
+          "t": 112.1,
+          "titel": "Markieren"
+        },
+        {
+          "id": "text-aendern",
+          "t": 134.3,
+          "titel": "Text ändern"
+        },
+        {
+          "id": "ausfuellen",
+          "t": 154.9,
+          "titel": "Ausfüllen"
+        },
+        {
+          "id": "seiten",
+          "t": 203.5,
+          "titel": "Seiten"
+        },
+        {
+          "id": "stapel-pruefen",
+          "t": 233.9,
+          "titel": "Stapel prüfen"
+        },
+        {
+          "id": "copilot",
+          "t": 265.5,
+          "titel": "Copilot"
+        },
+        {
+          "id": "tresor",
+          "t": 298.2,
+          "titel": "Tresor"
+        },
+        {
+          "id": "noch-mehr",
+          "t": 321.9,
+          "titel": "Noch mehr"
+        },
+        {
+          "id": "schluss",
+          "t": 338.5,
+          "titel": "Schluss"
         }
       ]
     },
