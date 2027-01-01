@@ -112,6 +112,22 @@
     return familie.sort(function (a, b) { return parseInt(b.stufe, 10) - parseInt(a.stufe, 10); });
   }
 
+  /* Der Titel ohne die Stufe (HS-VIDEO 2027-01-01: „die Auflösung weglassen, sobald die Qualitätsknöpfe da sind,
+     sie steht ja dort“). Weg fällt genau die eigene Stufe des Eintrags, einmal, samt einem Trennzeichen davor
+     („… 2027, 720p)“ · „… · 720p“) oder, steht keins davor, danach („720p · …“); eine leere Klammer geht mit.
+     Nur wenn die Stufe als eigenes Wort dasteht — „720p-Qualität“ bleibt. Steht sie nicht im Titel, bleibt er,
+     wie er ist. Diese Funktion steht wortgleich in laden.js und abspielen.js. */
+  function titelOhneStufe(titel, stufe) {
+    if (typeof titel !== "string" || typeof stufe !== "string" || !STUFE.test(stufe)) return titel;
+    var m = new RegExp("(^|[\\s(])" + stufe + "(?=$|[\\s),])").exec(titel);
+    if (!m) return titel;
+    var vor = titel.slice(0, m.index + m[1].length), nach = titel.slice(m.index + m[1].length + stufe.length);
+    var ohne = vor.replace(/\s*[,·–—-]\s*$/, "");
+    if (ohne !== vor) vor = ohne; else nach = nach.replace(/^\s*[,·–—-]\s*/, "");
+    var kurz = (vor + nach).replace(/\(\s*\)/g, "").replace(/\(\s+/g, "(").replace(/\s+([),])/g, "$1").replace(/\s{2,}/g, " ").replace(/^\s+|\s+$/g, "");
+    return kurz || titel;
+  }
+
   /* Der Vorschaufilm: nur ein Pfad unter videos/<kennung>/, mit Größe und SHA-256 aus dem Werkzeug. */
   function filmGueltig(v) {
     var f = v && v.vorschauFilm;
@@ -210,6 +226,10 @@
       return b;
     });
     rahmen.hidden = false;
+    /* Die Wahl nennt die Auflösung — im Titel stünde sie doppelt. */
+    var kurz = titelOhneStufe(v.titel, v.stufe), bild = k.felder.vorschau.querySelector("img");
+    k.felder.titel.textContent = kurz;
+    if (bild) bild.alt = "Vorschaubild: " + kurz;
     return k;
   }
 

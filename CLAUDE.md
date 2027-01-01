@@ -505,7 +505,14 @@ Die Hauptfassung ist jeweils die Kennung ohne Zusatz. Die Listenseite zeigt dami
 - **Die Meldung „Qualität 720p (30,5 MB) — weiter bei 1:23.“** bleibt stehen, solange das Video nur bereitsteht (wie der Satz der Umleitung).
 - **`setze src` hält den Spieler an.** Der Wechsel merkt sich vorher, ob das Video lief, und ruft danach wieder `play()`.
 - **Im Abspieler kommen nur ganze Einträge in die Wahl** (Teile und Größe da) — die Listenseite zeigt unvollständige gar nicht.
-- Cache `fp-videos-v16`, `stil.css?v=6`, `laden.js?v=11`, `abspielen.js?v=7`.
+- **Der Titel ohne die Auflösung** (HS-VIDEO, selber Tag: *„die Auflösung („, 720p“) weglassen, sobald die Qualitätsknöpfe da sind,
+  sie steht ja dort“*). Wo die Wahl steht, zeigen Karte, Abspieler und Fenstertitel den Titel ohne die eigene Stufe des Eintrags:
+  „… (Entwurf 2027, 720p)“ wird „… (Entwurf 2027)“, „… · Fassung 2 · 480p“ wird „… · Fassung 2“. `titelOhneStufe()` steht
+  **wortgleich** in `laden.js` und `abspielen.js`. Sie nimmt die Stufe nur als eigenes Wort weg („720p-Qualität“ bleibt) und nur
+  einmal. Ohne Wahl steht der Titel, wie er in der Liste steht. **`videos.json` bleibt, wie sie ist** — gekürzt wird nur die Anzeige.
+  `smoke` nennt je Familie, was gezeigt wird, und sagt mit ⚠, wenn ein Titel die Stufe weiter nennt (ein Hinweis, kein ROT:
+  ein Titel lässt sich nur mit `--ersetzen` ändern).
+- Cache `fp-videos-v16`, `stil.css?v=6`, `laden.js?v=11`, `abspielen.js?v=7`; mit dem Titel-Nachtrag `fp-videos-v17`, `laden.js?v=12`, `abspielen.js?v=8`.
 
 ### Gemessen und nicht gemessen
 

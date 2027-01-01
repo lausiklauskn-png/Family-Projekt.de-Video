@@ -500,6 +500,50 @@ if (typeof fassungenVon === "function" && typeof werkzeug.fassungPruefen === "fu
   ok("FASSUNG: kein Eintrag der Liste trägt eine Stufe, ohne zu einer Familie zu gehören", verwaist.length === 0, verwaist.join(" "));
   console.log(`  · ${famEcht.length} Familie(n) in der Liste, ${inFamilie.size} von ${videos.length} Einträgen gehören dazu — die Listenseite zeigt ${videos.filter((v) => v.fassungVon === undefined).length} Karten`);
 }
+/* Der Titel ohne die Stufe (HS-VIDEO 2027-01-01: „die Auflösung weglassen, sobald die Qualitätsknöpfe da sind“) */
+const titLaden = seitenFunktion(ladenQuelle, "titelOhneStufe"), titAb = seitenFunktion(abQ, "titelOhneStufe");
+ok("TITEL: Listenseite und Abspieler tragen dieselbe Funktion titelOhneStufe — wortgleich", !!titLaden && titLaden === titAb, (titLaden || "").length + " ⟷ " + (titAb || "").length);
+let titelOhneStufe = null;
+try { titelOhneStufe = vm.runInNewContext("var STUFE = " + gL[1] + ";\n" + titLaden + "\ntitelOhneStufe;"); } catch (e) { /* unten als ROT gemeldet */ }
+ok("TITEL: titelOhneStufe() lässt sich laden", typeof titelOhneStufe === "function");
+if (typeof titelOhneStufe === "function") {
+  const faelleT = [
+    ["die Stufe in der Klammer, nach einem Komma", "Private Akte Pro · Erklärvideo (Entwurf 2027, 1080p)", "1080p", "Private Akte Pro · Erklärvideo (Entwurf 2027)"],
+    ["die Stufe am Ende, nach einem Punkt in der Mitte", "family-projekt.de · Werbevideo 2027 · Fassung 2 · 480p", "480p", "family-projekt.de · Werbevideo 2027 · Fassung 2"],
+    ["die Stufe am Ende, nur nach einem Leerzeichen", "Probe Fassung klein 144p", "144p", "Probe Fassung klein"],
+    ["die Stufe allein in einer Klammer", "Film (720p)", "720p", "Film"],
+    ["die Stufe vorn, das Trennzeichen danach", "720p · Film", "720p", "Film"],
+    ["die Stufe vorn in der Klammer", "Film (720p, Entwurf)", "720p", "Film (Entwurf)"],
+    ["die Stufe mitten im Titel", "Film 720p Entwurf", "720p", "Film Entwurf"],
+    ["die Stufe zwischen zwei Trennzeichen — eines bleibt", "Film · 720p · Entwurf", "720p", "Film · Entwurf"],
+    ["die Stufe nach einem Bindestrich mit Leerzeichen", "Teil 2 - 720p", "720p", "Teil 2"]
+  ];
+  for (const [name, titel, stufe, soll] of faelleT) ok("TITEL: weg fällt " + name, titelOhneStufe(titel, stufe) === soll, JSON.stringify(titelOhneStufe(titel, stufe)));
+  const bleibtT = [
+    ["der Titel die Stufe nicht nennt", "family-projekt.de · Werbevideo 2027 · Fassung 2", "1080p"],
+    ["die Stufe Teil eines Wortes ist (720p-Qualität)", "Video in 720p-Qualität", "720p"],
+    ["die Stufe an einem Wort hängt (Film-720p)", "Film-720p", "720p"],
+    ["die Stufe Teil einer längeren Zahl ist (1720p)", "Film 1720p", "720p"],
+    ["hinter der Stufe Ziffern folgen (720p60)", "Film 720p60", "720p"],
+    ["der Titel nur aus der Stufe besteht", "720p", "720p"],
+    ["eine ANDERE Stufe im Titel steht", "Film (Entwurf, 480p)", "720p"],
+    ["die Stufe keine gültige Form hat", "Film HD", "HD"]
+  ];
+  for (const [name, titel, stufe] of bleibtT) ok("TITEL: der Titel bleibt, wenn " + name, titelOhneStufe(titel, stufe) === titel, JSON.stringify(titelOhneStufe(titel, stufe)));
+  ok("TITEL: nur das erste Vorkommen fällt weg, und ohne Titel oder Stufe kommt zurück, was hineinging",
+    titelOhneStufe("Film 720p 720p", "720p") === "Film 720p" && titelOhneStufe(undefined, "720p") === undefined && titelOhneStufe("Film 720p", undefined) === "Film 720p");
+  /* die echte Liste: was die Seiten bei den Familien zeigen */
+  /* Ein Hinweis, keine Zusicherung: ein Titel ist Sache dessen, der das Video ablegt — er lässt sich nur mit --ersetzen ändern. */
+  for (const f of werkzeug.familienVon(liste)) {
+    const gezeigt = f.glieder.map((v) => titelOhneStufe(v.titel, v.stufe));
+    const nennt = f.glieder.filter((v, i) => new RegExp("(^|[^0-9A-Za-z])" + v.stufe + "($|[^0-9A-Za-z])").test(gezeigt[i])).map((v) => v.id);
+    console.log(`  · ${f.hauptId}: gezeigt wird „${[...new Set(gezeigt)].join("“ · „")}“` + (nennt.length ? ` — ⚠ nennt die Stufe weiter: ${nennt.join(", ")}` : ""));
+  }
+}
+ok("TITEL: beide Seiten kürzen den Titel nur dort, wo die Wahl steht (karteMitWahl und fassungZeigen)",
+  /var kurz = titelOhneStufe\(v\.titel, v\.stufe\), bild = k\.felder\.vorschau\.querySelector\("img"\);\s*k\.felder\.titel\.textContent = kurz;/.test(ladenQuelle) &&
+  /const kurz = titelOhneStufe\(v\.titel, v\.stufe\); \$\("ab-titel"\)\.textContent = kurz; document\.title = kurz \+ " · family-projekt\.de";/.test(abQ) &&
+  (ladenQuelle.match(/titelOhneStufe\(/g) || []).length === 2 && (abQ.match(/titelOhneStufe\(/g) || []).length === 2);
 ok("FASSUNG: die Karten-Vorlage trägt die Wahl verborgen (sie erscheint nur mit Fassungen) — als benannte Gruppe",
   /<div class="fassungen" data-feld="fassungen" hidden>/.test(html) && /<div class="fassung-wahl" role="group" aria-label="Qualität" data-feld="fassung-wahl"><\/div>/.test(html));
 ok("FASSUNG: abspielen.html trägt die Wahl verborgen — als benannte Gruppe über „Herunterladen“",
