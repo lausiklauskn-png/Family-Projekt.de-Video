@@ -709,6 +709,35 @@ Neu an der Gegenprobe: `NUR_LISTE=<datei>` fährt nur die genannten Fälle.
 ⚠ **Nicht gemessen:** der Abschnitt-Modus am Tablet (Treffen der drei Knöpfe, Ton am Ende, Vollbild), Firefox und Safari, eine echte
 App als Gastseite, die echte Seite auf github.io **nach** diesem PR. Der Ausklang ist nur als Zahl gemessen, nicht gehört.
 ⚠ **Nicht gebaut:** der Abschnitt-Modus im Rahmen-Spieler (nicht angefasst); kleinere Teile für die späteren Megabytes eines Videos.
+## 🪟 Schlanke Ansicht für einen Rahmen (HS-VIDEO 2 2027-01-01)
+
+HS-VIDEO 2: *„eine schlanke Ansicht für den Rahmen, `&rahmen=1` (mit und ohne abschnitt/kapitel): ohne Kopfzeile, Titel,
+Beschreibung und Fußtext, Video ganz oben … Im Rahmen darf ein Selbststart versucht werden, wenn die Gastseite ihn mit `&start=1`
+verlangt.“* Genutzt von family-projekt.de, PWA Toolpoint und den Apps (Workflow PDF Pro 1.0.43 bettet das Kapitel in 400 × 320 ein).
+
+### ⚠ Zugesagte Schnittstelle: `rahmen=1`, `start=1`, Meldungen
+
+```
+abspielen.html?id=<video-kennung>&rahmen=1                                       nur der Abspieler
+abspielen.html?id=<video-kennung>&kapitel=<kapitel-kennung>&abschnitt=1&rahmen=1   ein Kapitel für sich, schlank
+…&rahmen=1&start=1                                                                 dazu ein Selbststart-Versuch
+```
+
+| | |
+|---|---|
+| `rahmen=1` | genau dieser Wert. Kein Kopf, kein Titel, keine Beschreibung, kein Fußtext, kein „Herunterladen“. Das Video steht ganz oben und füllt die Breite; ist der Rahmen niedrig, wird das Bild kleiner, damit Regler und ▶ ohne Rollen sichtbar bleiben. Kapitel und Qualität stehen darunter. Hell und dunkel folgen dem Gerät |
+| `start=1` | gilt nur **zusammen mit `rahmen=1` und nur in einem Rahmen** (dort ist der Tipp auf das Vorschaubild der Gastseite schon geschehen). Verweigert der Browser den Selbststart, bleibt es **ohne Fehlermeldung** beim Knopf. Als eigene Seite geöffnet startet nichts von selbst |
+| Meldungen | steht die Seite in einem Rahmen (mit oder ohne `rahmen=1`), schickt sie der Gastseite `{ quelle: "fp-video", art: "bereit" | "fehler" | "ende" }` per `postMessage`. `bereit`: die Länge ist da (einmal). `fehler`: die Seite kann nicht abspielen (einmal). `ende`: das Video oder das Kapitel ist am Ende (jedes Mal). Sonst geht nichts aus der Seite mit |
+
+- **Die Gastseite prüft `event.origin`** (die Seite schickt an `*`, weil sie ihre Gastseite nicht kennt) und behält eine Frist:
+  lädt die Seite gar nicht, kommt auch keine Meldung.
+- **Die Marke `html[data-rahmen]` setzt die Seite zweimal:** eine Zeile in `abspielen.html` vor dem ersten Bild (sonst blitzt der Kopf
+  auf) und das Skript (für eine ältere Seite aus dem Vorrat). Jede Regel hängt an `html[data-rahmen]`.
+- Cache `fp-videos-v19`, `stil.css?v=8`, `abspielen.js?v=10`.
+- Proben: `smoke` D4d · `browser` 2o (als eigene Seite bei 320 px; in einer Gastseite fremder Herkunft bei 400 × 320) · Gegenprobe `RAHMEN:` (5 Fälle).
+
+⚠ **Nicht gemessen:** ein gelungener Selbststart (der Test-Browser verweigert ihn ohne Tipp), eine echte App als Gastseite, Tablet,
+Firefox und Safari.
 
 ## 🛡 Workfloh-PDF-Videos zum Herunterladen (Klaus 2026-10-07)
 

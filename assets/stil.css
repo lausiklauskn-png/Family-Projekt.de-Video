@@ -531,3 +531,18 @@ html[data-abschnitt] .spieler { gap: 10px; }
 html[data-abschnitt] .spieler > .knoepfe { flex-wrap: nowrap; gap: 8px; }
 html[data-abschnitt] .spieler > .knoepfe button { flex: 1 1 0; min-width: 0; padding: 11px 6px; font-size: 15px; white-space: nowrap; }
 @media (max-width: 350px) { html[data-abschnitt] .spieler > .knoepfe button { padding: 11px 2px; font-size: 13.5px; } }
+
+/* ── Schlanke Ansicht für einen Rahmen (abspielen.html?…&rahmen=1, HS-VIDEO 2 2027-01-01): nur der Abspieler.
+   Kein Kopf, kein Titel, keine Beschreibung, kein Fußtext, kein „Herunterladen“; das Video steht ganz oben und
+   füllt die Breite. Hell und dunkel folgen dem Gerät wie überall. html[data-rahmen] setzt die Seite selbst. */
+html[data-rahmen] .kopf, html[data-rahmen] .einstieg, html[data-rahmen] .kleingedruckt, html[data-rahmen] #ab-laden, html[data-rahmen] #ab-vorrat { display: none; }
+html[data-rahmen] .blatt { max-width: none; padding: 0 0 10px; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+html[data-rahmen] .spieler { order: 0; gap: 8px; animation: none; }
+html[data-rahmen] #ab-meldung { order: 1; margin: 0 8px; }
+html[data-rahmen] .spieler > :not(.spieler-bild) { margin-left: 8px; margin-right: 8px; }
+html[data-rahmen] .spieler-bild, html[data-rahmen] .spieler-bild video { border-radius: 0; }
+html[data-rahmen] .spieler-bild { border: 0; box-shadow: none; }
+/* In einem niedrigen Rahmen wird das Bild kleiner, statt Regler und ▶ unter den Rand zu schieben (gemessen: 400 × 320). */
+html[data-rahmen] .spieler-bild { aspect-ratio: auto; height: min(56.25vw, max(120px, calc(100vh - 128px))); }
+html[data-rahmen] .spieler > .knoepfe { gap: 6px; }
+html[data-rahmen] .spieler > .knoepfe button { flex: 1 1 auto; min-width: 0; padding: 10px 8px; font-size: 14px; }

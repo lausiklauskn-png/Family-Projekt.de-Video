@@ -385,6 +385,22 @@ kopf("D4b · Abschnitt-Modus: ein Kapitel für sich (…&kapitel=<kennung>&absch
     (stilAb.match(/^[^{}\n]*\{/gm) || []).filter((z) => /abschnitt/.test(z)).every((z) => z.split(",").every((t) => /html\[data-abschnitt\]|\.abschnitt-/.test(t))));
 }
 
+kopf("D4d · Schlanke Ansicht für einen Rahmen (…&rahmen=1), Selbststart auf Verlangen (…&start=1), Meldungen an die Gastseite");
+{
+  const stilR = lesen("assets/stil.css");
+  ok("RAHMEN: die Ansicht gilt nur mit rahmen=1 (genau dieser Wert) — die Seite setzt die Marke schon vor dem ersten Bild, das Skript noch einmal",
+    /<body>\s*<script>if \(\/\[\?&\]rahmen=1\(&\|\$\)\/\.test\(location\.search\)\) document\.documentElement\.setAttribute\("data-rahmen", ""\);<\/script>/.test(abHtml) &&
+    /const RAHMEN = new URLSearchParams\(location\.search\)\.get\("rahmen"\) === "1";/.test(abQ) && /if \(RAHMEN\) document\.documentElement\.setAttribute\("data-rahmen", ""\);/.test(abQ));
+  ok("RAHMEN: der Selbststart wird nur versucht, wenn die Seite wirklich in einem Rahmen steht, rahmen=1 trägt und start=1 verlangt — eine Absage bleibt still",
+    /if \(RAHMEN && IM_RAHMEN && such\.get\("start"\) === "1"\) \{\s*const p = vid\.play\(\);\s*if \(p && p\.catch\) p\.catch\(\(\) => \{ zeigeWarte\(false, true\); zeichne\(\); \}\);/.test(abQ) &&
+    /const IM_RAHMEN = window\.top !== window\.self;/.test(abQ));
+  ok("RAHMEN: gemeldet wird nur in einem Rahmen und nur { quelle: \"fp-video\", art } — nichts aus der Seite geht mit",
+    /if \(!IM_RAHMEN \|\| \(art !== "ende" && gesagt\[art\]\)\) return;/.test(abQ) && /window\.parent\.postMessage\(\{ quelle: "fp-video", art: art \}, "\*"\);/.test(abQ) && (abQ.match(/postMessage\(/g) || []).length === 1);
+  ok("RAHMEN: „fehler“ wird an allen vier Stellen gemeldet, an denen die Seite nicht abspielen kann (kein Service-Worker, Liste fehlt, Helfer nicht bereit, Video-Fehler)", (abQ.match(/sage\("fehler"\);/g) || []).length === 4);
+  ok("RAHMEN: jede Regel der Ansicht hängt an html[data-rahmen]", (stilR.match(/^[^{}\n]*\{/gm) || []).filter((z) => /data-rahmen/.test(z)).every((z) => z.split(",").every((t) => /html\[data-rahmen\]/.test(t))) &&
+    /html\[data-rahmen\] \.kopf, html\[data-rahmen\] \.einstieg, html\[data-rahmen\] \.kleingedruckt, html\[data-rahmen\] #ab-laden/.test(stilR));
+}
+
 kopf("D4c · videos.json ist eine zugesagte Schnittstelle (Apps lesen sie von fremder Herkunft)");
 {
   /* Was eine App aus der Liste lesen darf, ohne dass es sich still ändert (CLAUDE.md „Zugesagte Schnittstelle: videos.json“).

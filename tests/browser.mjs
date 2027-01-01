@@ -1862,6 +1862,65 @@ try {
       await gp.close();
     }
 
+    kopf("2o · Schlanke Ansicht für einen Rahmen (…&rahmen=1), Selbststart auf Verlangen (…&start=1), Meldungen an die Gastseite");
+    {
+      const bereitR = (seite, soll) => seite.waitForFunction((t) => { const v = window.__abspielen && window.__abspielen.vid;
+        return v && isFinite(v.duration) && v.duration > 0 && !v.seeking && v.readyState >= 1 && Math.abs(v.currentTime - t) < 0.05; }, soll, { timeout: 30000 }).then(() => true, () => false);
+      const bild = (seite) => seite.evaluate(() => { const da = (e) => !!e && !e.hidden && e.getClientRects().length > 0, q = (s) => document.querySelector(s), v = q("#ab-video").getBoundingClientRect();
+        return { marke: document.documentElement.hasAttribute("data-rahmen"), kopf: da(q(".kopf")), titel: da(q("#ab-titel")), text: da(q("#ab-beschreibung")), fuss: da(q(".kleingedruckt")), laden: da(q("#ab-laden")),
+          oben: Math.round(v.top), links: Math.round(v.left), breit: Math.round(v.width), fenster: innerWidth, quer: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          spielen: da(q("#ab-spielen")), regler: da(q("#ab-zeit")), paused: window.__abspielen.vid.paused, art: q("#ab-meldung").getAttribute("data-art") || "", meldung: q("#ab-meldung").textContent }; });
+      const rp = await c2.newPage();
+      const rFehler = []; rp.on("pageerror", (e) => rFehler.push(String(e)));
+      await rp.setViewportSize({ width: 320, height: 480 });
+      await rp.goto(s2.url + "abspielen.html?id=probe-kapitel&rahmen=1&start=1", { waitUntil: "load" });
+      const rda = await bereitR(rp, 0), rb = await bild(rp);
+      ok("RAHMEN: mit rahmen=1 steht nur der Abspieler da — kein Kopf, kein Titel, keine Beschreibung, kein Fußtext, kein „Herunterladen“", rda && rb.marke && !rb.kopf && !rb.titel && !rb.text && !rb.fuss && !rb.laden && rb.spielen && rb.regler, JSON.stringify(rb));
+      ok("RAHMEN: das Video steht ganz oben und füllt die Breite; bei 320 px läuft nichts quer über", rb.oben === 0 && rb.links === 0 && rb.breit === rb.fenster && rb.quer <= 0, JSON.stringify(rb));
+      ok("RAHMEN: start=1 gilt nur in einem Rahmen — als eigene Seite geöffnet, startet nichts von selbst und es steht keine Fehlermeldung da", rb.paused && rb.art !== "fehler", JSON.stringify([rb.paused, rb.art, rb.meldung]));
+      await rp.goto(s2.url + "abspielen.html?id=probe-kapitel&rahmen=ja", { waitUntil: "load" });
+      await bereitR(rp, 0);
+      const ro = await bild(rp);
+      ok("RAHMEN: ohne rahmen=1 (genau dieser Wert) bleibt die Seite, wie sie war — Kopf, Titel, Beschreibung, Fußtext, „Herunterladen“", !ro.marke && ro.kopf && ro.titel && ro.text && ro.fuss && ro.laden && ro.oben > 60, JSON.stringify(ro));
+      await rp.close();
+
+      /* In einer Gastseite fremder Herkunft: 400 × 320, das Kapitel als Abschnitt. Die Gastseite schreibt mit, was der Rahmen meldet. */
+      const fremdR = s2.url.replace("127.0.0.1", "localhost");
+      const gast = (datei, such, erlaubt) => writeFileSync(join(kopie, datei), '<!doctype html><html lang="de"><meta charset="utf-8"><title>Gast</title><body style="margin:0">' +
+        '<script>window.__post = []; addEventListener("message", (e) => { if (e.data && e.data.quelle === "fp-video") window.__post.push(e.data.art + "@" + e.origin); });</script>' +
+        '<iframe id="rahmen" title="Video" width="400" height="320" style="border:0" allow="fullscreen' + (erlaubt ? "; autoplay" : "") + '" src="' + fremdR + "abspielen.html?" + such.replace(/&/g, "&amp;") + '"></iframe></body></html>\n');
+      gast("gast-rahmen.html", "id=probe-kapitel&kapitel=scannen&abschnitt=1&rahmen=1", false);
+      const gr = await c2.newPage();
+      const grFehler = []; gr.on("pageerror", (e) => grFehler.push(String(e)));
+      await gr.goto(s2.url + "gast-rahmen.html", { waitUntil: "load" });
+      const fr = gr.frames().find((f) => f !== gr.mainFrame());
+      const frDa = !!fr && await bereitR(fr, 10);
+      const post1 = await gr.evaluate(() => window.__post.slice());
+      const fb = frDa ? await bild(fr) : null;
+      const herkunft = fremdR.replace(/\/$/, "");
+      ok("RAHMEN: im Rahmen meldet die Seite der Gastseite „bereit“ — { quelle: \"fp-video\", art: \"bereit\" }, genau einmal", frDa && post1.join(" ") === "bereit@" + herkunft, JSON.stringify(post1));
+      ok("RAHMEN: im Rahmen 400 × 320 steht das Video ganz oben, Regler und ▶ ohne Rollen darunter; ohne start=1 kein Selbststart", !!fb && fb.oben === 0 && fb.breit === 400 && fb.quer <= 0 && fb.paused &&
+        await fr.evaluate(() => document.getElementById("ab-spielen").getBoundingClientRect().bottom <= innerHeight), JSON.stringify(fb));
+      if (frDa) { await fr.evaluate(() => window.__abspielen.springe(17.1 - 0.8)); await fr.click("#ab-spielen").catch(() => {}); }
+      const endeDa = await gr.waitForFunction(() => window.__post.some((x) => x.indexOf("ende@") === 0), null, { timeout: 20000 }).then(() => true, () => false);
+      const post2 = await gr.evaluate(() => window.__post.slice());
+      ok("RAHMEN: am Ende des Kapitels meldet die Seite „ende“", endeDa && post2.join(" ") === "bereit@" + herkunft + " ende@" + herkunft && grFehler.length === 0, JSON.stringify({ post2, grFehler }));
+      await gr.close();
+
+      /* start=1 im Rahmen: der Versuch. Der Test-Browser verweigert ihn ohne Tipp — dann bleibt es still beim Knopf. */
+      gast("gast-start.html", "id=probe-kapitel&rahmen=1&start=1", false);
+      const gs = await c2.newPage();
+      await gs.goto(s2.url + "gast-start.html", { waitUntil: "load" });
+      const fs2 = gs.frames().find((f) => f !== gs.mainFrame());
+      const fsDa = !!fs2 && await bereitR(fs2, 0).catch(() => false);
+      await gs.waitForTimeout(800);
+      const st = fs2 ? await fs2.evaluate(() => { const v = window.__abspielen.vid, m = document.getElementById("ab-meldung"); return { paused: v.paused, t: v.currentTime, art: m.getAttribute("data-art") || "", meldung: m.textContent, warte: !document.getElementById("ab-warte").hidden, knopf: document.getElementById("ab-spielen").textContent }; }) : null;
+      ok("RAHMEN: start=1 im Rahmen — läuft es, ist es gut; verweigert der Browser den Selbststart, bleibt es ohne Fehlermeldung beim Knopf „▶ Abspielen“",
+        !!st && st.art !== "fehler" && (st.paused ? st.knopf === "▶ Abspielen" && !st.warte : st.t >= 0), JSON.stringify({ fsDa, st }));
+      console.log("  · start=1 im Rahmen, in diesem Browser: " + (st ? (st.paused ? "verweigert (das Video steht)" : "läuft (bei " + st.t.toFixed(1) + " s)") : "nicht gemessen"));
+      await gs.close();
+    }
+
     kopf("2f · der Vorrat des Service-Workers");
     const swQuelle = readFileSync(join(kopie, "sw.js"), "utf8");
     const version = (swQuelle.match(/CACHE_VERSION\s*=\s*"([^"]+)"/) || [])[1];
