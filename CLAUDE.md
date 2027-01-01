@@ -374,9 +374,12 @@ es zu dem Punkt im Video, wo es das nochmal erklärt … wie ein Handbuch als Vi
 | Tastatur, Vorleser | `role="toolbar"` mit dem Namen „Kapitel“; die Leiste ist **ein** Halt in der Tab-Folge, Pfeile / Pos1 / Ende wechseln den Knopf, Enter springt; die Marken sind `aria-hidden` |
 | dieselbe Regel zweimal | `kapitelAus()` in `abspielen.js`, `kapitelPruefen()` im Werkzeug — `smoke` gibt beiden dieselben Listen. Zwei gewollte Unterschiede: ein unbekanntes Feld und eine fehlende Länge lehnt nur das Werkzeug ab (die Seite aus dem Vorrat soll eine neuere Liste nicht verwerfen) |
 
-**Eingetragen** (Listen von der Video-Bausitzung, Zeiten hier an Standbildern nachgestellt: das Kapitel-Schild wechselt je
-Kapitel 0 bis 1 s nach der genannten Zeit): `workflow-pdf-pro-erklaervideo-entwurf` 13 Kapitel, `private-brain-pro-handbuch-entwurf` 10.
-Beide gelten nur für die heutigen 720p-Entwürfe; nach dem Neuschnitt kommen neue Zeiten, die Kennungen bleiben.
+**Eingetragen** (Listen aus den Bauquellen der Video-Bausitzung; jede Fassung desselben Schnitts trägt dieselbe Liste):
+`workflow-pdf-pro-erklaervideo-entwurf` + `-480p` + `-1080p` je 16 Kapitel · `workflow-pdf-pro-kurz-entwurf` + `-480p` je 10 ·
+`private-brain-pro-handbuch-entwurf` + `-480p` + `-1080p` je 11. Hier an Standbildern nachgestellt (37 Kapitel, je vier Bilder
+um die genannte Zeit): bei jeder Zeit steht schon das Schild des neuen Kapitels im Bild. Die Zeiten liegen 0,4 s nach dem Schnitt —
+eine Sprungadresse wählt die Stelle nur vor, und das Standbild soll schon das neue Kapitel zeigen.
+Wird ein Schnitt ersetzt, kommen neue Zeiten; **die Kennungen bleiben**.
 
 ### ⚠ Zugesagte Schnittstelle: Sprungadressen
 
@@ -410,10 +413,11 @@ Proben: `smoke` D4 und F (Regeln in beide Richtungen, Werkzeug in der Wegwerf-Ko
 Teil hinter einem **Tor** — der Server hält ihn zurück, bis die Probe öffnet —, Stopp, Tastatur, 360 und 1280 px, hell und dunkel,
 Sprungadressen, am echten MP4) · Gegenprobe `KAPITEL:` und `VERSION2:`.
 
-Gemessen 2027-01-01 auf `main` 1de0560: `smoke` **293 grün** (ohne die Änderung 234) · `browser` **246 grün** (ohne die Änderung 167,
-das gemessen einen Stand früher, 215d4b7) · Gegenprobe über **alle 88 Fälle: 88 gefangen · 0 blind · 0 aus falschem Grund ·
-0 tote Anker** (86 in drei Läufen nebeneinander, zwei neue und ein geänderter Fall danach einzeln). Die Gegenprobe lief einen Stand
-früher (215d4b7); dazwischen kamen nur Daten (zwei alte Videos entfernt), der Code ist derselbe.
+Gemessen 2027-01-01 auf `main` dd7c9d2: `smoke` **359 grün** (ohne die Änderung 288) · `browser` **246 grün** (ohne die Änderung 167,
+das gemessen auf 215d4b7) · Gegenprobe über **alle 88 Fälle: 88 gefangen · 0 blind · 0 aus falschem Grund · 0 tote Anker**
+(86 in drei Läufen nebeneinander, zwei neue und ein geänderter Fall danach einzeln). Die Gegenprobe lief auf 215d4b7; seitdem kamen
+auf `main` nur Daten (zwei alte Videos entfernt, zwei Schnitte ersetzt, sechs Fassungen dazu), der Code ist derselbe.
+`smoke` und `browser` liefen danach erneut.
 Ohne Kapitel, Bild gegen Bild mit `main` (1280 und 360 px, hell und dunkel, je 8 Läufe): 26 von 32 pixelgleich. Die 6 Abweichungen
 liegen alle in demselben 13 px hohen Streifen am unteren Rand des Meldungskastens bei 360 px — und derselbe Streifen weicht bei
 `main` gegen `main` 9-mal von 32 ab. Das ist ein Zeichenflackern der Seite selbst, nicht die Änderung. Die Maße sind gleich.
