@@ -37,6 +37,58 @@
           "groesse": 7020936,
           "sha256": "26c96bff051a091a89934f6441405b6b21b3e9daee8256cd183bbb3e6e31a3c0"
         }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.5,
+          "titel": "Überblick"
+        },
+        {
+          "id": "ein-ort",
+          "t": 21,
+          "titel": "Ein Ort"
+        },
+        {
+          "id": "ablegen",
+          "t": 48.2,
+          "titel": "Ablegen"
+        },
+        {
+          "id": "akten",
+          "t": 91.9,
+          "titel": "Akten"
+        },
+        {
+          "id": "lesen",
+          "t": 119,
+          "titel": "Lesen"
+        },
+        {
+          "id": "portemonnaie",
+          "t": 165.9,
+          "titel": "Portemonnaie"
+        },
+        {
+          "id": "kalender",
+          "t": 207,
+          "titel": "Kalender"
+        },
+        {
+          "id": "sicher",
+          "t": 254.4,
+          "titel": "Sicher"
+        },
+        {
+          "id": "schluss",
+          "t": 314.6,
+          "titel": "Schluss"
+        }
       ]
     },
     {
@@ -71,6 +123,58 @@
           "groesse": 3269138,
           "sha256": "f68946bffabd5e67023c8946dbe235969bfeb70903441ca2847bece088711916"
         }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.5,
+          "titel": "Überblick"
+        },
+        {
+          "id": "ein-ort",
+          "t": 21,
+          "titel": "Ein Ort"
+        },
+        {
+          "id": "ablegen",
+          "t": 48.2,
+          "titel": "Ablegen"
+        },
+        {
+          "id": "akten",
+          "t": 91.9,
+          "titel": "Akten"
+        },
+        {
+          "id": "lesen",
+          "t": 119,
+          "titel": "Lesen"
+        },
+        {
+          "id": "portemonnaie",
+          "t": 165.9,
+          "titel": "Portemonnaie"
+        },
+        {
+          "id": "kalender",
+          "t": 207,
+          "titel": "Kalender"
+        },
+        {
+          "id": "sicher",
+          "t": 254.4,
+          "titel": "Sicher"
+        },
+        {
+          "id": "schluss",
+          "t": 314.6,
+          "titel": "Schluss"
+        }
       ]
     },
     {
@@ -104,6 +208,58 @@
         {
           "groesse": 7939448,
           "sha256": "301fc70d05412e2756cd03cab439e3045bb91f6ed644f8ece883a31f1c29a93a"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.5,
+          "titel": "Überblick"
+        },
+        {
+          "id": "ein-ort",
+          "t": 21,
+          "titel": "Ein Ort"
+        },
+        {
+          "id": "ablegen",
+          "t": 48.2,
+          "titel": "Ablegen"
+        },
+        {
+          "id": "akten",
+          "t": 91.9,
+          "titel": "Akten"
+        },
+        {
+          "id": "lesen",
+          "t": 119,
+          "titel": "Lesen"
+        },
+        {
+          "id": "portemonnaie",
+          "t": 165.9,
+          "titel": "Portemonnaie"
+        },
+        {
+          "id": "kalender",
+          "t": 207,
+          "titel": "Kalender"
+        },
+        {
+          "id": "sicher",
+          "t": 254.4,
+          "titel": "Sicher"
+        },
+        {
+          "id": "schluss",
+          "t": 314.6,
+          "titel": "Schluss"
         }
       ]
     },
