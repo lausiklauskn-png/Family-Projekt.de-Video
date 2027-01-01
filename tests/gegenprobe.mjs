@@ -809,7 +809,7 @@ const FAELLE = [
     proben: ["browser"], erwartet: /RAHMEN: mit rahmen=1 steht nur der Abspieler da/ },
   { name: "RAHMEN: in einem niedrigen Rahmen liegt ▶ unter dem Rand",
     datei: "assets/stil.css",
-    ersetze: [["html[data-rahmen] .spieler-bild:has(~ .abschnitt-leiste:not([hidden])) { height: min(56.25vw, max(120px, calc(100vh - 84px))); }", "html[data-rahmen] .spieler-bild { height: 75vw; }"]],
+    ersetze: [["html[data-rahmen][data-eng] .spieler-bild { height: calc(100vh - 2.5rem); }", "html[data-rahmen][data-eng] .spieler-bild { height: 100vh; }"]],
     proben: ["browser"], erwartet: /RAHMEN: im Rahmen 400 × 320 steht das Video ganz oben/ },
   { name: "RAHMEN: die Knöpfe im kleinen Fenster sind wieder dick",
     datei: "assets/stil.css",

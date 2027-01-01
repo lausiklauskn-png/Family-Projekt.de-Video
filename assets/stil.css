@@ -551,15 +551,22 @@ html[data-rahmen] #ab-meldung { order: 1; margin: 0 8px; }
 html[data-rahmen] .spieler > :not(.spieler-bild) { margin-left: 8px; margin-right: 8px; }
 html[data-rahmen] .spieler-bild, html[data-rahmen] .spieler-bild video { border-radius: 0; }
 html[data-rahmen] .spieler-bild { border: 0; box-shadow: none; }
-/* In einem niedrigen Rahmen wird das Bild kleiner, statt die Zeile (und im Abschnitt die drei Knöpfe) unter den Rand
-   zu schieben (gemessen: 400 × 320 und 348 × 272). */
-html[data-rahmen] .spieler-bild { aspect-ratio: auto; height: min(56.25vw, max(120px, calc(100vh - 44px))); }
-html[data-rahmen] .spieler-bild:has(~ .abschnitt-leiste:not([hidden])) { height: min(56.25vw, max(120px, calc(100vh - 84px))); }
+/* Viel Platz: das Bild in voller Breite, darunter Zeile, Kapitel und Qualität. Enger Rahmen (data-eng, setzt abspielen.js):
+   das Bild füllt alles bis auf die Zeile von 2.5rem, nichts rollt; Fehler und die drei Knöpfe am Kapitelende liegen im Bild. */
+html[data-rahmen] .spieler-bild { aspect-ratio: auto; height: 56.25vw; background: #0a1016; }
+html[data-rahmen] .spieler-bild video { background: #0a1016; }
+html[data-rahmen][data-eng] .spieler-bild { height: calc(100vh - 2.5rem); }
+html[data-rahmen][data-eng], html[data-rahmen][data-eng] body { overflow: hidden; }
+html[data-rahmen][data-eng] .kapitel, html[data-rahmen][data-eng] .fassungen, html[data-rahmen][data-eng] .spieler > .knoepfe { display: none; }
+html[data-rahmen][data-eng] .blatt { padding: 0; }
+html[data-rahmen][data-eng] .abschnitt-leiste { position: absolute; left: 0; right: 0; bottom: 2.5rem; z-index: 2; visibility: hidden; }
+html[data-rahmen][data-eng] .abschnitt-leiste[data-ende] { visibility: visible; }
+html[data-rahmen][data-eng] #ab-meldung[data-art] { position: absolute; left: 0; right: 0; bottom: calc(2.5rem + 6px); z-index: 3; max-height: calc(100vh - 2.5rem - 12px); overflow: auto; padding: 8px 12px; font-size: 14px; }
 /* EINE schmale Zeile: ▶ · Uhr · Regler · Ton · Vollbild. Die Knöpfe sind 28 Pixel klein und flach; ein durchsichtiger
    Rand (::after) macht daraus 40 Pixel für den Finger. Die Zeichen sind Striche, keine Emojis. */
-html[data-rahmen] .spieler { gap: 6px; }
+html[data-rahmen] .spieler { gap: 0; }
 html[data-rahmen] .spieler-zeilen, html[data-rahmen] .spieler > .knoepfe, html[data-rahmen] .kapitel > .kapitel-kopf { display: none; }
-html[data-rahmen] .rahmen-zeile { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 38px; }
+html[data-rahmen] .rahmen-zeile { display: flex; align-items: center; gap: 12px; min-width: 0; box-sizing: border-box; height: 2.5rem; }
 html[data-rahmen] .rahmen-zeile #ab-uhr { flex: none; font-size: 12px; white-space: nowrap; margin-left: -2px; }
 html[data-rahmen] .rahmen-zeile .zeitbalken { flex: 1 1 40px; --daumen: 14px; }
 html[data-rahmen] .rahmen-zeile #ab-zeit { min-height: 28px; margin: 0; }
@@ -579,7 +586,8 @@ html[data-rahmen] .rahmen-knopf[data-zeichen="ton"] { --zeichen: url("data:image
 html[data-rahmen] .rahmen-knopf[data-zeichen="stumm"] { --zeichen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5l4.5 4v-13l-4.5 4z'/%3E%3Cpath d='M16 9.5l5 5M21 9.5l-5 5'/%3E%3C/svg%3E"); }
 html[data-rahmen] .rahmen-knopf[data-zeichen="voll"] { --zeichen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15'/%3E%3C/svg%3E"); }
 /* Die drei Knöpfe des Abschnitts: eine Zeile, 30 Pixel. */
-html[data-rahmen] .abschnitt-leiste { gap: 6px; margin-bottom: 6px; }
+html[data-rahmen] .abschnitt-leiste { gap: 6px; margin-bottom: 8px; }
+html[data-rahmen] .fassungen { margin-top: 10px; }
 html[data-rahmen] .abschnitt-knopf { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 30px; padding: 2px 6px; border-radius: 8px; font-size: 13px; white-space: nowrap; }
 html[data-rahmen] .abschnitt-naechstes { min-width: 0; font-size: 11px; }
 @media (max-width: 380px) { html[data-rahmen] .abschnitt-naechstes { display: none; } }

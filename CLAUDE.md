@@ -756,10 +756,13 @@ Höhe zu fett.“*
   durchsichtiger Rand macht 40 px Tippfläche. Ihr Text bleibt in der Seite stehen (Schriftgröße 0) und ist der Name für Vorleser.
 - **±10 s und Stopp gibt es im Rahmen nicht mehr**; der Regler und die Pfeiltasten tun dasselbe. Die Meldung steht nur da, wenn es ein
   Fehler oder Hinweis ist (sonst nur für Vorleser).
-- Die drei Knöpfe des Abschnitts: 30 px, eine Zeile; das nächste Kapitel steht erst ab 380 px dabei.
+- ⚠ **Zugesagt (mit HS-WPP 2): die Zeile ist genau `2.5rem` hoch**, das Bild füllt den Rest. Der Baustein der Apps rechnet
+  Rahmenhöhe = Breite × 9/16 + 2.5rem. Ist der Rahmen so eng (`html[data-eng]`: weniger als 110 px mehr als das), stehen nur Bild und
+  Zeile da, nichts rollt; die drei Knöpfe des Abschnitts (30 px) legen sich erst am Ende des Kapitels ins Bild, Fehler ebenso. Mit mehr
+  Platz (Detailseiten der zwei Marktplätze) stehen Kapitel und Qualität darunter.
 - **Ohne `rahmen=1`:** die Bedienung unter dem Video ist ebenfalls flach und 38 px hoch statt 46. Die Glas-Knöpfe der Listenseite bleiben.
 - Adressen und Meldungen sind unverändert. Cache `fp-videos-v21`, `stil.css?v=9`, `abspielen.js?v=12`.
-- Proben: `browser` 2o (280, 348, 400, 720 px) · Gegenprobe `RAHMEN:` (jetzt 6). ⚠ Am Tablet nicht gemessen.
+- Proben: `browser` 2o (280 bis 720 px) · Gegenprobe `RAHMEN:` (jetzt 6). ⚠ Am Tablet nicht gemessen.
 
 ## 🛡 Workfloh-PDF-Videos zum Herunterladen (Klaus 2026-10-07)
 
