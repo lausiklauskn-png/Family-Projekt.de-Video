@@ -321,11 +321,13 @@
   }
   function abAmEnde() { return abschnitt >= 0 && wunsch < 0 && vid.readyState > 0 && (vid.ended || (vid.paused && vid.currentTime >= abBis() - 0.05)); }
   /* Im Abschnitt steht das Kapitel groß da und der Titel des Videos klein darüber. */
-  function abschnittTitel() {
+  /* zurueck: der Modus endet gerade — nur dann schreibt diese Funktion den Titel des Videos wieder hin.
+     Sonst tun das videoZeigen und fassungZeigen selbst (zwei Stellen, die dasselbe schrieben, deckten einander). */
+  function abschnittTitel(zurueck) {
     const k = abschnitt >= 0 ? kapitel[abschnitt] : null;
     if (abFilm) { abFilm.textContent = k ? filmTitel : ""; abFilm.hidden = !k || !filmTitel; }
     if (k) { $("ab-titel").textContent = k.titel; document.title = k.titel + " · " + (filmTitel ? filmTitel + " · " : "") + "family-projekt.de"; }
-    else if (filmTitel) { $("ab-titel").textContent = filmTitel; document.title = filmTitel + " · family-projekt.de"; }
+    else if (zurueck && filmTitel) { $("ab-titel").textContent = filmTitel; document.title = filmTitel + " · family-projekt.de"; }
   }
   /* Der Modus beginnt nur über die Adresse (dort steht abschnitt=1 schon); endet er, nennt die Adresse ihn nicht mehr. */
   function adresseOhneAbschnitt() {
@@ -372,7 +374,7 @@
     const bedienung = spielen.parentNode;
     if (kapRahmen && bedienung && bedienung.parentNode === kapRahmen.parentNode) bedienung.parentNode.insertBefore(kapRahmen, bedienung);
     vid.volume = 1;
-    abschnittTitel();
+    abschnittTitel(true);
     markenSetzen();
     adresseOhneAbschnitt();
     zeichne();
