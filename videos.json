@@ -2,6 +2,296 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "private-brain-pro-erklaervideo-480p",
+      "titel": "Private Brain Pro · Erklärvideo · 480p",
+      "beschreibung": "Kleine Fassung für langsames Netz: die App im Stand 1.0.87, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten.",
+      "dateiname": "private-brain-pro-erklaervideo-480p.mp4",
+      "groesse": 11322862,
+      "sha256": "0052b99694f415361681e8dd5149f48b0083a5047d324be42f22bee1de27e1f1",
+      "vorschau": "videos/private-brain-pro-erklaervideo-480p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 854,
+      "hoehe": 480,
+      "dauer": 244.867,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 266094,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T19:09:52.939Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "14c210493c6f4f246e6e1d561c100225bbe5769039b0d441ff47aa8435dac0f4"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "3bbb42ddfc6522bacc61c472811d6043e68e8f032f1b27e46c50773a076ded85"
+        },
+        {
+          "groesse": 5322862,
+          "sha256": "8e71bc16b4f63367148d58a3f9b09560347e6079374a096204926e596fb827b5"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "anfang",
+          "t": 0,
+          "titel": "Anfang"
+        },
+        {
+          "id": "ueberblick",
+          "t": 3.8,
+          "titel": "Überblick"
+        },
+        {
+          "id": "dateien",
+          "t": 33.6,
+          "titel": "Dateien"
+        },
+        {
+          "id": "suchen",
+          "t": 58.1,
+          "titel": "Suchen"
+        },
+        {
+          "id": "explorer",
+          "t": 84.1,
+          "titel": "Explorer"
+        },
+        {
+          "id": "pruefen",
+          "t": 102.5,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "postfach",
+          "t": 123,
+          "titel": "Postfach"
+        },
+        {
+          "id": "privat",
+          "t": 157.4,
+          "titel": "Privat"
+        },
+        {
+          "id": "werkzeuge",
+          "t": 176.3,
+          "titel": "Werkzeuge"
+        },
+        {
+          "id": "neu-dabei",
+          "t": 223.9,
+          "titel": "Neu dabei"
+        },
+        {
+          "id": "schluss",
+          "t": 241.1,
+          "titel": "Schluss"
+        }
+      ],
+      "stufe": "480p",
+      "fassungVon": "private-brain-pro-erklaervideo"
+    },
+    {
+      "id": "private-brain-pro-erklaervideo-1080p",
+      "titel": "Private Brain Pro · Erklärvideo · 1080p",
+      "beschreibung": "Große Fassung: die App im Stand 1.0.87, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten.",
+      "dateiname": "private-brain-pro-erklaervideo-1080p.mp4",
+      "groesse": 35039321,
+      "sha256": "f04b556c49ae6747ffd3e9330a095bd6bc1937c103f110b82c2bcd29a529445d",
+      "vorschau": "videos/private-brain-pro-erklaervideo-1080p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1920,
+      "hoehe": 1080,
+      "dauer": 244.867,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 975609,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T19:09:52.793Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "ebf6fec30e53b1374c0192b8fb4c9e4fcf0138623d912cf9393fe202f2a17c03"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "2e7ee373f9ccccd3941f1cf6c3de653e77b17c92769d5a06830fc3e66b4f6d66"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "ecc4ef6e9c8b81b08b990db49d805016dd7ce0dae0a7f79dc894f53284a22d8e"
+        },
+        {
+          "groesse": 14000000,
+          "sha256": "1c2cfb160087c87edd44e3fe1c30db95726270284d954440d8644b030f50b3c5"
+        },
+        {
+          "groesse": 7039321,
+          "sha256": "e6ca735854dbebe4acff76b47759334e6ec82c10cb31b069a64401243263e45e"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "anfang",
+          "t": 0,
+          "titel": "Anfang"
+        },
+        {
+          "id": "ueberblick",
+          "t": 3.8,
+          "titel": "Überblick"
+        },
+        {
+          "id": "dateien",
+          "t": 33.6,
+          "titel": "Dateien"
+        },
+        {
+          "id": "suchen",
+          "t": 58.1,
+          "titel": "Suchen"
+        },
+        {
+          "id": "explorer",
+          "t": 84.1,
+          "titel": "Explorer"
+        },
+        {
+          "id": "pruefen",
+          "t": 102.5,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "postfach",
+          "t": 123,
+          "titel": "Postfach"
+        },
+        {
+          "id": "privat",
+          "t": 157.4,
+          "titel": "Privat"
+        },
+        {
+          "id": "werkzeuge",
+          "t": 176.3,
+          "titel": "Werkzeuge"
+        },
+        {
+          "id": "neu-dabei",
+          "t": 223.9,
+          "titel": "Neu dabei"
+        },
+        {
+          "id": "schluss",
+          "t": 241.1,
+          "titel": "Schluss"
+        }
+      ],
+      "stufe": "1080p",
+      "fassungVon": "private-brain-pro-erklaervideo"
+    },
+    {
+      "id": "private-brain-pro-erklaervideo",
+      "titel": "Private Brain Pro · Erklärvideo",
+      "beschreibung": "Die App im Stand 1.0.87, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten.",
+      "dateiname": "private-brain-pro-erklaervideo-720p.mp4",
+      "groesse": 19782166,
+      "sha256": "cd47ffbd17ecb0de8b14be9dcf5015c9ef95d1c5b590daa12aee9105ed1607bb",
+      "vorschau": "videos/private-brain-pro-erklaervideo/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1280,
+      "hoehe": 720,
+      "dauer": 244.867,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 510213,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T19:09:52.528Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "3ce9e39c4a709919bc324412335e0de38fa8ef56e050be5d841f606650c3ada0"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "315481f248b43cd594d9ed328745fe57adc91b0159ad7c79fc6e8b274d0fc43a"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "ef335714260ebf8318bfa750a393aaccf9b2dc3d5809d90e7d0e4eb3ef575c0c"
+        },
+        {
+          "groesse": 5782166,
+          "sha256": "a3706e1cd7285b579d28cc1bd4e480eb3ee47948b7e64f6785a39545bad1048c"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "anfang",
+          "t": 0,
+          "titel": "Anfang"
+        },
+        {
+          "id": "ueberblick",
+          "t": 3.8,
+          "titel": "Überblick"
+        },
+        {
+          "id": "dateien",
+          "t": 33.6,
+          "titel": "Dateien"
+        },
+        {
+          "id": "suchen",
+          "t": 58.1,
+          "titel": "Suchen"
+        },
+        {
+          "id": "explorer",
+          "t": 84.1,
+          "titel": "Explorer"
+        },
+        {
+          "id": "pruefen",
+          "t": 102.5,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "postfach",
+          "t": 123,
+          "titel": "Postfach"
+        },
+        {
+          "id": "privat",
+          "t": 157.4,
+          "titel": "Privat"
+        },
+        {
+          "id": "werkzeuge",
+          "t": 176.3,
+          "titel": "Werkzeuge"
+        },
+        {
+          "id": "neu-dabei",
+          "t": 223.9,
+          "titel": "Neu dabei"
+        },
+        {
+          "id": "schluss",
+          "t": 241.1,
+          "titel": "Schluss"
+        }
+      ],
+      "stufe": "720p"
+    },
+    {
       "id": "notizblock-erklaervideo-480p",
       "titel": "Notizblock · Erklärvideo · 480p",
       "beschreibung": "Kleine Fassung für langsames Netz. Die App im Stand 1.0.4, Schritt für Schritt mit dem Finger: Notizen, Kalender, Einkauf, das Mikrofon über anderen Apps (nur Android, Leiste und fremde Apps nachgestellt), Notizblatt, Portemonnaie, Rechner, Tresor. Nur erfundene Daten.",
@@ -1586,296 +1876,6 @@
       "stufe": "1080p"
     },
     {
-      "id": "private-brain-pro-handbuch-entwurf-1080p",
-      "titel": "Private Brain Pro · Handbuchvideo (Entwurf 2027, 1080p)",
-      "beschreibung": "Große Fassung: die App im Stand 1.0.87, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
-      "dateiname": "private-brain-pro-handbuch-entwurf-1080p.mp4",
-      "groesse": 35039321,
-      "sha256": "f04b556c49ae6747ffd3e9330a095bd6bc1937c103f110b82c2bcd29a529445d",
-      "vorschau": "videos/private-brain-pro-handbuch-entwurf-1080p/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 1920,
-      "hoehe": 1080,
-      "dauer": 244.867,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 975609,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T13:02:07.160Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "ebf6fec30e53b1374c0192b8fb4c9e4fcf0138623d912cf9393fe202f2a17c03"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "2e7ee373f9ccccd3941f1cf6c3de653e77b17c92769d5a06830fc3e66b4f6d66"
-        },
-        {
-          "groesse": 8000000,
-          "sha256": "ecc4ef6e9c8b81b08b990db49d805016dd7ce0dae0a7f79dc894f53284a22d8e"
-        },
-        {
-          "groesse": 14000000,
-          "sha256": "1c2cfb160087c87edd44e3fe1c30db95726270284d954440d8644b030f50b3c5"
-        },
-        {
-          "groesse": 7039321,
-          "sha256": "e6ca735854dbebe4acff76b47759334e6ec82c10cb31b069a64401243263e45e"
-        }
-      ],
-      "kapitel": [
-        {
-          "id": "anfang",
-          "t": 0,
-          "titel": "Anfang"
-        },
-        {
-          "id": "ueberblick",
-          "t": 3.8,
-          "titel": "Überblick"
-        },
-        {
-          "id": "dateien",
-          "t": 33.6,
-          "titel": "Dateien"
-        },
-        {
-          "id": "suchen",
-          "t": 58.1,
-          "titel": "Suchen"
-        },
-        {
-          "id": "explorer",
-          "t": 84.1,
-          "titel": "Explorer"
-        },
-        {
-          "id": "pruefen",
-          "t": 102.5,
-          "titel": "Prüfen"
-        },
-        {
-          "id": "postfach",
-          "t": 123,
-          "titel": "Postfach"
-        },
-        {
-          "id": "privat",
-          "t": 157.4,
-          "titel": "Privat"
-        },
-        {
-          "id": "werkzeuge",
-          "t": 176.3,
-          "titel": "Werkzeuge"
-        },
-        {
-          "id": "neu-dabei",
-          "t": 223.9,
-          "titel": "Neu dabei"
-        },
-        {
-          "id": "schluss",
-          "t": 241.1,
-          "titel": "Schluss"
-        }
-      ],
-      "stufe": "1080p",
-      "fassungVon": "private-brain-pro-handbuch-entwurf"
-    },
-    {
-      "id": "private-brain-pro-handbuch-entwurf-480p",
-      "titel": "Private Brain Pro · Handbuchvideo (Entwurf 2027, 480p)",
-      "beschreibung": "Kleine Fassung für langsames Netz: die App im Stand 1.0.87, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
-      "dateiname": "private-brain-pro-handbuch-entwurf-480p.mp4",
-      "groesse": 11322862,
-      "sha256": "0052b99694f415361681e8dd5149f48b0083a5047d324be42f22bee1de27e1f1",
-      "vorschau": "videos/private-brain-pro-handbuch-entwurf-480p/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 854,
-      "hoehe": 480,
-      "dauer": 244.867,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 266094,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T13:02:01.302Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "14c210493c6f4f246e6e1d561c100225bbe5769039b0d441ff47aa8435dac0f4"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "3bbb42ddfc6522bacc61c472811d6043e68e8f032f1b27e46c50773a076ded85"
-        },
-        {
-          "groesse": 5322862,
-          "sha256": "8e71bc16b4f63367148d58a3f9b09560347e6079374a096204926e596fb827b5"
-        }
-      ],
-      "kapitel": [
-        {
-          "id": "anfang",
-          "t": 0,
-          "titel": "Anfang"
-        },
-        {
-          "id": "ueberblick",
-          "t": 3.8,
-          "titel": "Überblick"
-        },
-        {
-          "id": "dateien",
-          "t": 33.6,
-          "titel": "Dateien"
-        },
-        {
-          "id": "suchen",
-          "t": 58.1,
-          "titel": "Suchen"
-        },
-        {
-          "id": "explorer",
-          "t": 84.1,
-          "titel": "Explorer"
-        },
-        {
-          "id": "pruefen",
-          "t": 102.5,
-          "titel": "Prüfen"
-        },
-        {
-          "id": "postfach",
-          "t": 123,
-          "titel": "Postfach"
-        },
-        {
-          "id": "privat",
-          "t": 157.4,
-          "titel": "Privat"
-        },
-        {
-          "id": "werkzeuge",
-          "t": 176.3,
-          "titel": "Werkzeuge"
-        },
-        {
-          "id": "neu-dabei",
-          "t": 223.9,
-          "titel": "Neu dabei"
-        },
-        {
-          "id": "schluss",
-          "t": 241.1,
-          "titel": "Schluss"
-        }
-      ],
-      "stufe": "480p",
-      "fassungVon": "private-brain-pro-handbuch-entwurf"
-    },
-    {
-      "id": "private-brain-pro-handbuch-entwurf",
-      "titel": "Private Brain Pro · Handbuchvideo (Entwurf 2027, 720p)",
-      "beschreibung": "Entwurf zum Ansehen: die App im Stand 1.0.87, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
-      "dateiname": "private-brain-pro-handbuch-entwurf-720p.mp4",
-      "groesse": 19782166,
-      "sha256": "cd47ffbd17ecb0de8b14be9dcf5015c9ef95d1c5b590daa12aee9105ed1607bb",
-      "vorschau": "videos/private-brain-pro-handbuch-entwurf/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 1280,
-      "hoehe": 720,
-      "dauer": 244.867,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 510213,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T13:01:55.014Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "3ce9e39c4a709919bc324412335e0de38fa8ef56e050be5d841f606650c3ada0"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "315481f248b43cd594d9ed328745fe57adc91b0159ad7c79fc6e8b274d0fc43a"
-        },
-        {
-          "groesse": 8000000,
-          "sha256": "ef335714260ebf8318bfa750a393aaccf9b2dc3d5809d90e7d0e4eb3ef575c0c"
-        },
-        {
-          "groesse": 5782166,
-          "sha256": "a3706e1cd7285b579d28cc1bd4e480eb3ee47948b7e64f6785a39545bad1048c"
-        }
-      ],
-      "kapitel": [
-        {
-          "id": "anfang",
-          "t": 0,
-          "titel": "Anfang"
-        },
-        {
-          "id": "ueberblick",
-          "t": 3.8,
-          "titel": "Überblick"
-        },
-        {
-          "id": "dateien",
-          "t": 33.6,
-          "titel": "Dateien"
-        },
-        {
-          "id": "suchen",
-          "t": 58.1,
-          "titel": "Suchen"
-        },
-        {
-          "id": "explorer",
-          "t": 84.1,
-          "titel": "Explorer"
-        },
-        {
-          "id": "pruefen",
-          "t": 102.5,
-          "titel": "Prüfen"
-        },
-        {
-          "id": "postfach",
-          "t": 123,
-          "titel": "Postfach"
-        },
-        {
-          "id": "privat",
-          "t": 157.4,
-          "titel": "Privat"
-        },
-        {
-          "id": "werkzeuge",
-          "t": 176.3,
-          "titel": "Werkzeuge"
-        },
-        {
-          "id": "neu-dabei",
-          "t": 223.9,
-          "titel": "Neu dabei"
-        },
-        {
-          "id": "schluss",
-          "t": 241.1,
-          "titel": "Schluss"
-        }
-      ],
-      "stufe": "720p"
-    },
-    {
       "id": "private-brain-pro-handbuch",
       "titel": "Private Brain Pro · Handbuchvideo",
       "beschreibung": "So funktioniert Private Brain Pro im neuen Design, Schritt für Schritt: Dateien hinzufügen, suchen nach Bedeutung, Explorer, prüfen, Postfach mit Übersetzen, Speicherort, Farbthemen und Werkzeuge. Musik: Inspiring und City Travel.",
@@ -2114,8 +2114,11 @@
     "private-akte-erklaervideo-entwurf": "private-akte-erklaervideo",
     "private-akte-erklaervideo-entwurf-1080p": "private-akte-erklaervideo-1080p",
     "private-akte-erklaervideo-entwurf-480p": "private-akte-erklaervideo-480p",
-    "private-brain-pro-film": "private-brain-pro-handbuch-entwurf",
-    "private-brain-pro-handbuch": "private-brain-pro-handbuch-entwurf",
+    "private-brain-pro-film": "private-brain-pro-erklaervideo",
+    "private-brain-pro-handbuch": "private-brain-pro-erklaervideo",
+    "private-brain-pro-handbuch-entwurf": "private-brain-pro-erklaervideo",
+    "private-brain-pro-handbuch-entwurf-1080p": "private-brain-pro-erklaervideo-1080p",
+    "private-brain-pro-handbuch-entwurf-480p": "private-brain-pro-erklaervideo-480p",
     "workfloh-pdf-erklaervideo-hochkant": "workflow-pdf-pro-erklaervideo",
     "workfloh-pdf-erklaervideo-quer": "workflow-pdf-pro-erklaervideo",
     "workflow-pdf-pro-erklaervideo-entwurf": "workflow-pdf-pro-erklaervideo",
