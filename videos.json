@@ -2,6 +2,112 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "private-akte-erklaervideo-entwurf-1080p",
+      "titel": "Private Akte Pro · Erklärvideo (Entwurf 2027, 1080p)",
+      "beschreibung": "Große Fassung: die App im Stand 0.9.86, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "private-akte-erklaervideo-entwurf-1080p.mp4",
+      "groesse": 21020936,
+      "sha256": "532de040abe43ca79cc30d959219deb1a609bf31460a83ecab32b4263ec014e8",
+      "vorschau": "videos/private-akte-erklaervideo-entwurf-1080p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1920,
+      "hoehe": 1080,
+      "dauer": 319.433,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 400353,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T13:40:10.460Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "233873fd5bcd87e6d7e45c94510bbc716dff1cd1519e4142983ea0d1d11b8555"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "ed68e16512e6a439282c34641a26969c2b2c14a55c0fc58309b6c424e7f13454"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "9839b44bdf7fb0ccaadc13e10baf124981d0a84b6e57faa5d17eaf7c0e8b690f"
+        },
+        {
+          "groesse": 7020936,
+          "sha256": "26c96bff051a091a89934f6441405b6b21b3e9daee8256cd183bbb3e6e31a3c0"
+        }
+      ]
+    },
+    {
+      "id": "private-akte-erklaervideo-entwurf-480p",
+      "titel": "Private Akte Pro · Erklärvideo (Entwurf 2027, 480p)",
+      "beschreibung": "Kleine Fassung für langsames Netz: die App im Stand 0.9.86, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "private-akte-erklaervideo-entwurf-480p.mp4",
+      "groesse": 9269138,
+      "sha256": "1d187df5c433d12c91e7926536642502e18e848e196b48d8eb3c417ae2971618",
+      "vorschau": "videos/private-akte-erklaervideo-entwurf-480p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 854,
+      "hoehe": 480,
+      "dauer": 319.433,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 143205,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T13:40:09.644Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "4cd8c72565cd82e4615b14afd3e21c58ddad33a04b9bc8b3697753576a654649"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "68b3e2cb530cc68d93a99420981475874a80da064827373065266b3ce6007cbd"
+        },
+        {
+          "groesse": 3269138,
+          "sha256": "f68946bffabd5e67023c8946dbe235969bfeb70903441ca2847bece088711916"
+        }
+      ]
+    },
+    {
+      "id": "private-akte-erklaervideo-entwurf",
+      "titel": "Private Akte Pro · Erklärvideo (Entwurf 2027, 720p)",
+      "beschreibung": "Entwurf zum Ansehen: die App im Stand 0.9.86, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "private-akte-erklaervideo-entwurf-720p.mp4",
+      "groesse": 13939448,
+      "sha256": "b2de995c3a2fca8303079c6e06323b12fd28b67c2fa64a63a5ee4077707ad6f0",
+      "vorschau": "videos/private-akte-erklaervideo-entwurf/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1280,
+      "hoehe": 720,
+      "dauer": 319.433,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 243197,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T13:39:47.892Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "276ac9b1ca6c839908e0d7abe67eaedeefd4a8f5e0e7782836f373995ae4800c"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "d86b352a110561840cb8ece253c9bd9f4d0d72530739747fee36bd6e12489cd1"
+        },
+        {
+          "groesse": 7939448,
+          "sha256": "301fc70d05412e2756cd03cab439e3045bb91f6ed644f8ece883a31f1c29a93a"
+        }
+      ]
+    },
+    {
       "id": "werbevideo-2027-fassung2-480p",
       "titel": "family-projekt.de · Werbevideo 2027 · Fassung 2 · 480p",
       "beschreibung": "Dieselbe Fassung in 480p: klein, für langsames Netz. Noch nicht freigegeben.",
