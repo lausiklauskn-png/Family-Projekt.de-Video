@@ -18,7 +18,7 @@ Adresse: https://lausiklauskn-png.github.io/Family-Projekt.de-Video/
 | `assets/laden.js` | Liste zeichnen, Teile holen und prüfen, Speichern, Installieren, ⟳, Neigung |
 | `assets/stil.css` | Farben aus family-projekt.de (Minze) und Sende-Prüfer (Petrol), Knöpfe nach family-project, flacher |
 | `sw.js` | Offline-Schale: nur die Schale im Vorrat, **nie** `videos/` oder `videos.json` |
-| `tools/video-aufnehmen.mjs` | aufnehmen · `--ersetzen` · `--entfernen` · `--liste` · `--kapitel` · `--kapitel-nachtragen` · `--umleitung` · `--fassung-von` · `--fassung-nachtragen` · `--fassung-loesen` |
+| `tools/video-aufnehmen.mjs` | aufnehmen · `--ersetzen` · `--entfernen` · `--liste` · `--kapitel` · `--kapitel-nachtragen` · `--texte` · `--umleitung` · `--fassung-von` · `--fassung-nachtragen` · `--fassung-loesen` |
 
 **Ein Video aufnehmen:**
 
@@ -28,6 +28,7 @@ node tools/video-aufnehmen.mjs <datei.mp4> --id werbevideo-60s --titel "…" --e
 node tools/video-aufnehmen.mjs <datei-720p.mp4> --id <kennung>-720p --titel "…" --ohne-film --anlauf   # Stream-Fassung: startet schnell
 node tools/video-aufnehmen.mjs <datei.mp4> --id <kennung> --titel "…" --kapitel <kapitel.json>           # mit Kapiteln (siehe unten)
 node tools/video-aufnehmen.mjs --kapitel-nachtragen <kennung> <kapitel.json>                            # Kapitel für ein vorhandenes Video
+node tools/video-aufnehmen.mjs --texte <kennung> --titel "…" [--beschreibung "…"]                       # nur Titel und Beschreibung ändern, ohne neu aufzunehmen
 node tools/video-aufnehmen.mjs --umleitung <alte-kennung> <neue-kennung>                                # alte Links führen zur neuen Fassung
 node tools/video-aufnehmen.mjs <datei-480p.mp4> --id <kennung>-480p --titel "…" --ohne-film --anlauf --fassung-von <kennung>   # weitere Fassung desselben Videos
 node tools/video-aufnehmen.mjs --fassung-nachtragen <kennung>-480p <kennung>                            # einen vorhandenen Eintrag als Fassung eintragen
@@ -510,8 +511,8 @@ Die Hauptfassung ist jeweils die Kennung ohne Zusatz. Die Listenseite zeigt dami
   „… (Entwurf 2027, 720p)“ wird „… (Entwurf 2027)“, „… · Fassung 2 · 480p“ wird „… · Fassung 2“. `titelOhneStufe()` steht
   **wortgleich** in `laden.js` und `abspielen.js`. Sie nimmt die Stufe nur als eigenes Wort weg („720p-Qualität“ bleibt) und nur
   einmal. Ohne Wahl steht der Titel, wie er in der Liste steht. **`videos.json` bleibt, wie sie ist** — gekürzt wird nur die Anzeige.
-  `smoke` nennt je Familie, was gezeigt wird, und sagt mit ⚠, wenn ein Titel die Stufe weiter nennt (ein Hinweis, kein ROT:
-  ein Titel lässt sich nur mit `--ersetzen` ändern).
+  `smoke` nennt je Familie, was gezeigt wird, und sagt mit ⚠, wenn ein Titel die Stufe weiter nennt (ein Hinweis, kein ROT).
+  Hier stand: „ein Titel lässt sich nur mit `--ersetzen` ändern“ — seit `--texte` (Abschnitt unten) geht es ohne neues Aufnehmen.
 - Cache `fp-videos-v16`, `stil.css?v=6`, `laden.js?v=11`, `abspielen.js?v=7`; mit dem Titel-Nachtrag `fp-videos-v17`, `laden.js?v=12`, `abspielen.js?v=8`.
 
 ### Gemessen und nicht gemessen
@@ -528,6 +529,40 @@ lief beim Zusammenführen noch. Ihr Ergebnis steht im PR „Fassungen, Nachtrag�
 die Punkte — mit `--anlauf` sind das 2 MB, sonst bis 14 MB), Firefox und Safari, echte github.io-Auslieferung.
 ⚠ **Nicht gebaut:** die Wahl im Rahmen-Spieler (nicht angefasst; er bekommt seine Fassungen weiter als Marke von der Gastseite).
 Die Seiten prüfen die Länge der Fassungen nicht — das tut das Werkzeug beim Eintragen und `smoke` an der echten Liste.
+
+## ✏ Titel und Beschreibung ändern, ohne neu aufzunehmen (HS-VIDEO 2 2027-01-01)
+
+HS-VIDEO 2: *„das Werkzeug soll Titel und Beschreibung eines vorhandenen Eintrags ändern können …, ohne das Video neu
+aufzunehmen.“* Anlass: Klaus hat das Werbevideo 2027 freigegeben, in den Texten stand noch „Entwurf, noch nicht freigegeben“
+und „Fassung 2“.
+
+```bash
+node tools/video-aufnehmen.mjs --texte <kennung> --titel "<Titel>"                     # nur der Titel
+node tools/video-aufnehmen.mjs --texte <kennung> --beschreibung "<ein, zwei Sätze>"    # nur die Beschreibung
+node tools/video-aufnehmen.mjs --texte <kennung> --titel "…" --ohne-beschreibung       # Titel neu, Beschreibung leer
+```
+
+- **Es ändert nur diese zwei Felder.** Teile, Prüfsummen, Messwerte, Kapitel, `stufe`, `fassungVon` und `aufgenommen` bleiben;
+  der Eintrag behält seinen Platz in der Liste. Keine Videodatei wird angefasst, das Depot wächst nicht. (Mit `--ersetzen`
+  läge für einen neuen Titel die volle Größe des Videos noch einmal in der Historie.)
+- **Geprüft vor dem Schreiben** (`textePruefen`): je eine Zeile ohne Steuerzeichen; der Titel nicht leer und höchstens
+  120 Zeichen; die Beschreibung höchstens 1000. Rand-Leerzeichen fallen weg. Stehen die Texte schon so da, wird nichts geschrieben.
+- **Jede Fassung trägt ihre eigenen Texte** — je Fassung ein Aufruf. Das Werkzeug nennt die Fassungen, die es nicht angefasst hat.
+  (Wo die Wahl der Qualität steht, zeigen die Seiten den Titel der gewählten Fassung ohne ihre Stufe.)
+- **Kennung und Dateiname bleiben.** Die Kennung steckt in Links und Sprungadressen. Der Dateiname (`dateiname`, der Name beim
+  Speichern) lässt sich weiter nur beim Aufnehmen setzen (`--ersetzen --dateiname`).
+- **Beim Aufnehmen gilt diese Regel nicht** (unverändert: dort muss nur ein Titel da sein). `--texte` ist also strenger.
+- **Kein Cache-Bump:** die Texte stehen in `videos.json`, und die holt jede Seite frisch. Der Rahmen-Spieler liest aus der Liste
+  nur die Größen; sein Titel kommt von der Gastseite (Marke `data-video-titel`).
+- **Geändert** (2027-01-01, mit dem Werkzeug): `werbevideo-2027-fassung2` + `-720p` + `-480p` heißen „family-projekt.de ·
+  Werbevideo 2027“ (+ „ · 720p“, „ · 480p“). Aus den Beschreibungen sind „Entwurf, noch nicht freigegeben“ und „Fassung 2“
+  heraus; die Hinweise zu Mikrofon, Beispiel-Daten und Zahlen stehen wortgleich da. Kennungen und Dateinamen tragen weiter „fassung2“.
+
+Proben: `smoke` D7 (die Regel, beide Richtungen) und F (`--texte` in der Wegwerf-Kopie: nur die zwei Felder, zurückgeändert
+Byte für Byte wie vorher) · Gegenprobe `TEXTE:` (7 Fälle).
+Gemessen 2027-01-01 auf `main` 2e14d1e: `smoke` **614 grün** (ohne die Änderung 578) · `browser` **330 grün** (wie vorher: geändert
+sind das Werkzeug und drei Texte in der Liste, kein Seitencode) · Gegenprobe `TEXTE:` **7 gefangen · 0 blind · 0 aus falschem
+Grund · 0 tote Anker**; die Anker aller 157 Fälle stehen (175 Anker, 0 tot). Die übrigen 150 Fälle liefen nicht noch einmal.
 
 ## 🛡 Workfloh-PDF-Videos zum Herunterladen (Klaus 2026-10-07)
 

@@ -8,6 +8,7 @@
  *   node tools/video-aufnehmen.mjs --entfernen <kennung>
  *   node tools/video-aufnehmen.mjs --film-nachtragen <kennung>
  *   node tools/video-aufnehmen.mjs --kapitel-nachtragen <kennung> <datei.json>
+ *   node tools/video-aufnehmen.mjs --texte <kennung> [--titel "<Titel>"] [--beschreibung "<Text>" | --ohne-beschreibung]
  *   node tools/video-aufnehmen.mjs --umleitung <alte-kennung> <neue-kennung>
  *   node tools/video-aufnehmen.mjs --umleitung-entfernen <alte-kennung>
  *   node tools/video-aufnehmen.mjs --fassung-nachtragen <kennung> <hauptkennung>
@@ -41,6 +42,13 @@
  *   · --kapitel-nachtragen setzt die Kapitel eines vorhandenen Videos (die ganze
  *     Liste wird ersetzt; eine leere Liste [] nimmt sie weg). Sonst bleibt der
  *     Eintrag stehen, die Videodateien werden nicht angefasst.
+ *   · --texte ändert NUR Titel und Beschreibung eines vorhandenen Eintrags (eins
+ *     von beiden oder beide). Das Video wird nicht neu aufgenommen: Teile,
+ *     Prüfsummen, Messwerte, Kapitel, Fassung und „aufgenommen“ bleiben stehen,
+ *     der Platz in der Liste auch. Geprüft wird VOR dem Schreiben: je eine Zeile
+ *     ohne Steuerzeichen, der Titel nicht leer und höchstens 120 Zeichen, die
+ *     Beschreibung höchstens 1000 (--ohne-beschreibung leert sie). Jede Fassung
+ *     ist ein eigener Eintrag mit eigenen Texten — je Fassung ein Aufruf.
  *   · --ersetzen bei einem Video MIT Kapiteln verlangt --kapitel (die Zeiten
  *     ändern sich mit dem neuen Video) oder ausdrücklich --ohne-kapitel.
  *   · --umleitung trägt „alte Kennung → neue Kennung“ in videos.json ein
@@ -250,6 +258,33 @@ function fassungFelder(v, stufe, hauptId) {
   if (hauptId) v.fassungVon = hauptId;
 }
 
+/* Titel und Beschreibung eines Eintrags — die Regel für --texte (HS-VIDEO 2 2027-01-01: „Titel und Beschreibung
+   eines vorhandenen Eintrags ändern, ohne das Video neu aufzunehmen“). Beide stehen als Text auf den Seiten: je
+   EINE Zeile ohne Steuerzeichen; der Titel darf nicht leer sein, die Beschreibung schon. undefined heißt: dieses
+   Feld bleibt, wie es ist. Zurück kommen die Texte ohne Rand-Leerzeichen. */
+export const TITEL_MAX = 120, BESCHREIBUNG_MAX = 1000;
+export function textePruefen(titel, beschreibung) {
+  const nein = (grund, code = 1) => ({ ok: false, grund, code });
+  if (titel === undefined && beschreibung === undefined) return nein("was soll sich ändern? Es fehlt --titel oder --beschreibung (oder --ohne-beschreibung)", 2);
+  const aus = { ok: true };
+  if (titel !== undefined) {
+    if (typeof titel !== "string") return nein("der Titel ist kein Text", 2);
+    const t = titel.trim();
+    if (!t) return nein("der Titel ist leer");
+    if (/[\u0000-\u001f\u007f]/.test(t)) return nein("der Titel hat einen Zeilenumbruch oder ein Steuerzeichen — er steht in einer Zeile");
+    if (t.length > TITEL_MAX) return nein(`der Titel hat ${t.length} Zeichen — höchstens ${TITEL_MAX}`);
+    aus.titel = t;
+  }
+  if (beschreibung !== undefined) {
+    if (typeof beschreibung !== "string") return nein("die Beschreibung ist kein Text", 2);
+    const b = beschreibung.trim();
+    if (/[\u0000-\u001f\u007f]/.test(b)) return nein("die Beschreibung hat einen Zeilenumbruch oder ein Steuerzeichen — sie ist ein Absatz in einer Zeile");
+    if (b.length > BESCHREIBUNG_MAX) return nein(`die Beschreibung hat ${b.length} Zeichen — höchstens ${BESCHREIBUNG_MAX}`);
+    aus.beschreibung = b;
+  }
+  return aus;
+}
+
 export function kapitelZeile(kapitel) { return kapitel.map((k) => uhr(k.t) + " " + k.titel + " [" + k.id + "]").join(" · "); }
 
 const WURZEL = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -266,7 +301,7 @@ function argumente(argv) {
     const s = argv[i];
     if (!s.startsWith("--")) { a.frei.push(s); continue; }
     const name = s.slice(2);
-    if (name === "ersetzen" || name === "liste" || name === "ohne-film" || name === "anlauf" || name === "ohne-kapitel") { a[name] = true; continue; }
+    if (name === "ersetzen" || name === "liste" || name === "ohne-film" || name === "anlauf" || name === "ohne-kapitel" || name === "ohne-beschreibung") { a[name] = true; continue; }
     const wert = argv[i + 1];
     /* Ein Schalter ohne Wert ist ein Fehler, kein stiller Rückfall auf die Vorgabe. */
     if (wert === undefined || wert.startsWith("--") || wert === "") fehler(`--${name} braucht einen Wert`, 2);
@@ -459,6 +494,43 @@ function kapitelNachtragen(id, datei, wurzel = WURZEL) {
   listeSchreiben(d, join(wurzel, "videos.json"));
   if (p.kapitel.length) console.log(`✓ ${id}: ${p.kapitel.length} Kapitel eingetragen` + (hatte ? ` (vorher ${hatte})` : "") + `\n  ${kapitelZeile(p.kapitel)}`);
   else console.log(`✓ ${id}: leere Liste — ` + (hatte ? `die ${hatte} Kapitel sind weg.` : "es standen keine Kapitel da."));
+  console.log("  Jetzt prüfen: node tests/smoke.mjs");
+}
+
+/* Für ein Video, das schon da ist: NUR Titel und Beschreibung ändern (HS-VIDEO 2 2027-01-01; Anlass: ein
+   freigegebenes Video trug in seinen Texten noch „Entwurf“). Alles andere am Eintrag bleibt stehen — auch
+   „aufgenommen“ (es ist dasselbe Video) und damit sein Platz in der Liste. Die Videodateien fasst das nicht an.
+   Jede Fassung ist ein eigener Eintrag mit eigenen Texten: wer eine Familie umbenennt, ruft das je Fassung auf. */
+function texteAendern(id, neu, wurzel = WURZEL) {
+  if (!KENNUNG.test(String(id))) fehler("ungültige Kennung: " + id, 2);
+  const p = textePruefen(neu && neu.titel, neu && neu.beschreibung);
+  if (!p.ok) fehler(`Texte: ${p.grund} — nichts geschrieben.`, p.code);
+  const d = listeLesen(join(wurzel, "videos.json"));
+  const nr = d.videos.findIndex((x) => x.id === id);
+  if (nr < 0) fehler("kein Video mit der Kennung " + id);
+  const v = d.videos[nr];
+  const bisher = (name) => typeof v[name] === "string" ? v[name] : "";
+  const zeilen = [];
+  if (p.titel !== undefined && p.titel !== bisher("titel")) zeilen.push(["Titel", bisher("titel"), p.titel]);
+  if (p.beschreibung !== undefined && p.beschreibung !== bisher("beschreibung")) zeilen.push(["Beschreibung", bisher("beschreibung"), p.beschreibung]);
+  if (!zeilen.length) { console.log(`✓ ${id}: die Texte stehen schon so da — nichts geschrieben.`); return; }
+  const hatteBeschreibung = "beschreibung" in v;
+  /* ein vorhandenes Feld behält seinen Platz im Eintrag */
+  if (p.titel !== undefined) v.titel = p.titel;
+  if (p.beschreibung !== undefined) v.beschreibung = p.beschreibung;
+  /* fehlte „beschreibung“ an einem alten Eintrag, steht sie danach hinter dem Titel statt am Ende */
+  if (!hatteBeschreibung && "beschreibung" in v && "titel" in v) {
+    const geordnet = {};
+    for (const k of Object.keys(v)) { if (k === "beschreibung") continue; geordnet[k] = v[k]; if (k === "titel") geordnet.beschreibung = v.beschreibung; }
+    d.videos[nr] = geordnet;
+  }
+  listeSchreiben(d, join(wurzel, "videos.json"));
+  const zeige = (text) => text ? "„" + text + "“" : "(leer)";
+  console.log(`✓ ${id}: ${zeilen.map((z) => z[0]).join(" und ")} geändert. Sonst nichts: dasselbe Video, dieselben Teile, „aufgenommen“ bleibt.`);
+  for (const [name, alt, jetzt] of zeilen) console.log(`  ${name} vorher: ${zeige(alt)}\n  ${name} jetzt:  ${zeige(jetzt)}`);
+  const fam = familienVon(d).find((f) => f.glieder.some((x) => x.id === id));
+  const andere = fam ? fam.glieder.filter((x) => x.id !== id).map((x) => x.id) : [];
+  if (andere.length) console.log(`  Hinweis: jede Fassung trägt ihre eigenen Texte. Unverändert: ${andere.join(", ")}.`);
   console.log("  Jetzt prüfen: node tests/smoke.mjs");
 }
 
@@ -693,6 +765,11 @@ if (istDirekt) {
   } else if (a.entfernen) entfernen(a.entfernen);
   else if (a["film-nachtragen"]) filmNachtragen(a["film-nachtragen"]);
   else if (a["kapitel-nachtragen"]) kapitelNachtragen(a["kapitel-nachtragen"], a.frei[0] || a.kapitel);
+  else if (a.texte) {
+    if (a.frei.length) fehler("zu --texte gehört keine Datei — es ändert nur Titel und Beschreibung: node tools/video-aufnehmen.mjs --texte <kennung> [--titel \"…\"] [--beschreibung \"…\" | --ohne-beschreibung]", 2);
+    if (a.beschreibung !== undefined && a["ohne-beschreibung"]) fehler("--beschreibung und --ohne-beschreibung zusammen — eins von beiden", 2);
+    texteAendern(a.texte, { titel: a.titel, beschreibung: a["ohne-beschreibung"] ? "" : a.beschreibung });
+  }
   else if (a.umleitung) umleitungSetzen(a.umleitung, a.frei[0]);
   else if (a["umleitung-entfernen"]) umleitungEntfernen(a["umleitung-entfernen"]);
   else if (a["fassung-nachtragen"]) fassungNachtragen(a["fassung-nachtragen"], a.frei[0]);
@@ -700,4 +777,4 @@ if (istDirekt) {
   else aufnehmen(a);
 }
 
-export { entfernen, filmNachtragen, kapitelNachtragen, umleitungSetzen, umleitungEntfernen, fassungNachtragen, fassungLoesen, relative, basename };
+export { entfernen, filmNachtragen, kapitelNachtragen, texteAendern, umleitungSetzen, umleitungEntfernen, fassungNachtragen, fassungLoesen, relative, basename };
