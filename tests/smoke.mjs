@@ -364,6 +364,91 @@ const imAb = [...abHtml.matchAll(/(?:href|src)="([^"#]+\?v=\d+)"/g)].map((m) => 
 const abFehlt = imAb.filter((u) => !schaleListe.includes(u));
 ok("abspielen.html: jede ?v=-Adresse steht wortgleich im Vorrat (Stil, Skript, Symbole)", imAb.length >= 4 && !abFehlt.length, abFehlt.join(" ") || imAb.join(" "));
 
+kopf("D4b · Abschnitt-Modus: ein Kapitel für sich (…&kapitel=<kennung>&abschnitt=1)");
+{
+  const stilAb = lesen("assets/stil.css");
+  ok("ABSCHNITT: abspielen.html trägt die drei Knöpfe verborgen — als benannte Gruppe, hinter der Bedienung",
+    /<div class="abschnitt-leiste" id="ab-abschnitt" role="group" aria-label="Dieses Kapitel" hidden>/.test(abHtml) &&
+    ["ab-nochmal", "ab-weiter", "ab-ganz"].every((id) => abHtml.includes('<button type="button" class="abschnitt-knopf" id="' + id + '">')) &&
+    abHtml.indexOf('id="ab-voll"') > 0 && abHtml.indexOf('id="ab-voll"') < abHtml.indexOf('id="ab-abschnitt"'));
+  ok("ABSCHNITT: die Zeile für den Titel des Videos steht verborgen über der Überschrift", /<p class="abschnitt-film" id="ab-film" hidden><\/p>\s*<h1 id="ab-titel">/.test(abHtml));
+  ok("ABSCHNITT: der Modus gilt nur mit abschnitt=1 (genau dieser Wert), beim gefragten Video und mit einem Kapitel, das es kennt",
+    /if \(such\.get\("abschnitt"\) === "1" && \(!gefragt \|\| v\.id === gefragt \|\| ersetztDurch\)\) \{\s*const nr = kapitel\.findIndex\(\(k\) => k\.id === such\.get\("kapitel"\)\);\s*if \(nr >= 0\) abschnittAn\(nr, false\);/.test(abQ));
+  const vorhalt = Number((abQ.match(/const ABSCHNITT_VORHALT = ([0-9.]+)/) || [])[1]);
+  ok(`ABSCHNITT: der Halt liegt ${vorhalt} s vor dem nächsten Kapitel — mehr als die 0,7 s, die der Übergang zum nächsten Bild früher beginnt, und höchstens 1,5 s`, vorhalt >= 0.8 && vorhalt <= 1.5, String(vorhalt));
+  ok("ABSCHNITT: Titel von Kapitel und Video gehen über textContent in die Seite",
+    /abFilm\.textContent = k \? filmTitel : "";/.test(abQ) && /abWeiterTitel\.textContent = naechstes \? naechstes\.titel : "";/.test(abQ) && /\$\("ab-titel"\)\.textContent = k\.titel;/.test(abQ));
+  ok("ABSCHNITT: im Modus lädt der Browser vor dem Tipp nicht auf Vorrat (preload=metadata — nur mit abschnitt=1, vor der Quelle gesetzt)",
+    /if \(new URLSearchParams\(location\.search\)\.get\("abschnitt"\) === "1"\) vid\.preload = "metadata";\s*vid\.src = mit\(WEG, v\.id\);/.test(abQ) && (abQ.match(/vid\.preload = /g) || []).length === 1);
+  ok("ABSCHNITT: die Spalte der Seite ist im Modus so breit wie das Fenster, nie so breit wie ihre längste Zeile", /html\[data-abschnitt\] \.blatt \{[^}]*grid-template-columns: minmax\(0, 1fr\);/.test(stilAb));
+  ok("ABSCHNITT: ohne den Modus greift keine seiner Regeln — jede hängt an html[data-abschnitt] oder an einer eigenen Klasse (abschnitt-…)",
+    (stilAb.match(/^[^{}\n]*\{/gm) || []).filter((z) => /abschnitt/.test(z)).every((z) => z.split(",").every((t) => /html\[data-abschnitt\]|\.abschnitt-/.test(t))));
+}
+
+kopf("D4c · videos.json ist eine zugesagte Schnittstelle (Apps lesen sie von fremder Herkunft)");
+{
+  /* Was eine App aus der Liste lesen darf, ohne dass es sich still ändert (CLAUDE.md „Zugesagte Schnittstelle: videos.json“).
+     Das Ende eines Kapitels steht NICHT in der Liste: es ist der Beginn des nächsten, beim letzten die Länge des Videos. */
+  const K = werkzeug.KENNUNG, S = werkzeug.STUFE, hex = (x) => /^[0-9a-f]{64}$/.test(String(x));
+  const zahlOderNull = (x) => x === null || (typeof x === "number" && isFinite(x) && x > 0);
+  const zusageFehler = (d) => {
+    const aus = [];
+    if (!d || typeof d !== "object" || !Array.isArray(d.videos)) return ["videos ist keine Liste"];
+    if (d.umleitungen !== undefined && (!d.umleitungen || typeof d.umleitungen !== "object" || Array.isArray(d.umleitungen) ||
+      !Object.entries(d.umleitungen).every(([alt, neu]) => K.test(alt) && typeof neu === "string" && K.test(neu)))) aus.push("umleitungen");
+    for (const v of d.videos) {
+      const f = (was) => aus.push((v && v.id) + ": " + was);
+      if (!v || typeof v !== "object") { aus.push("ein Eintrag ist kein Objekt"); continue; }
+      if (!K.test(String(v.id))) f("id");
+      if (typeof v.titel !== "string" || !v.titel) f("titel");
+      if (typeof v.beschreibung !== "string") f("beschreibung");
+      if (typeof v.dateiname !== "string" || !/\.mp4$/i.test(v.dateiname)) f("dateiname");
+      if (!Number.isInteger(v.groesse) || v.groesse <= 0) f("groesse");
+      if (!hex(v.sha256)) f("sha256");
+      if (!zahlOderNull(v.dauer)) f("dauer");
+      if (!zahlOderNull(v.breite) || !zahlOderNull(v.hoehe)) f("breite/hoehe");
+      if (typeof v.aufgenommen !== "string" || isNaN(Date.parse(v.aufgenommen))) f("aufgenommen");
+      if (!Array.isArray(v.teile) || !v.teile.length || !v.teile.every((t) => t && Number.isInteger(t.groesse) && t.groesse > 0 && hex(t.sha256))) f("teile");
+      else if (v.teile.reduce((sum, t) => sum + t.groesse, 0) !== v.groesse) f("teile (die Summe ist nicht groesse)");
+      if (v.kapitel !== undefined) {
+        if (!Array.isArray(v.kapitel) || !v.kapitel.length || typeof v.dauer !== "number") f("kapitel");
+        else v.kapitel.forEach((k, i) => {
+          if (!k || Object.keys(k).sort().join(",") !== "id,t,titel") f("kapitel " + (i + 1) + ": die Felder heißen id, t, titel");
+          else if (!K.test(String(k.id)) || typeof k.t !== "number" || !(k.t >= 0) || typeof k.titel !== "string" || !k.titel) f("kapitel " + (i + 1) + ": Form");
+          else if ((i > 0 && !(k.t > v.kapitel[i - 1].t)) || !(k.t < v.dauer)) f("kapitel " + (i + 1) + ": t steigt nicht oder liegt hinter der Länge");
+        });
+      }
+      if (v.stufe !== undefined && !S.test(String(v.stufe))) f("stufe");
+      if (v.fassungVon !== undefined) { const h = d.videos.find((x) => x && x.id === v.fassungVon); if (!h || h.fassungVon !== undefined || v.stufe === undefined || h.stufe === undefined) f("fassungVon"); }
+    }
+    return aus;
+  };
+  /* Das Ende eines Kapitels, wie eine App es rechnet; die Datenmenge ist nur eine Schätzung: groesse × Anteil an der Länge. */
+  const abschnitte = (v) => v.kapitel.map((k, i) => { const bis = i + 1 < v.kapitel.length ? v.kapitel[i + 1].t : v.dauer; return { id: k.id, von: k.t, bis, bytes: Math.round(v.groesse * (bis - k.t) / v.dauer) }; });
+  const echt = zusageFehler(liste);
+  ok(`ZUSAGE: die echte Liste hält die zugesagte Form — ${liste.videos.length} Einträge (id, titel, beschreibung, dateiname, groesse, sha256, dauer, breite, hoehe, aufgenommen, teile; wenn da: kapitel, stufe, fassungVon) und umleitungen`,
+    echt.length === 0, echt.slice(0, 6).join(" · "));
+  const mitKap = liste.videos.filter((v) => Array.isArray(v.kapitel) && v.kapitel.length && typeof v.dauer === "number");
+  const luecken = mitKap.filter((v) => { const a = abschnitte(v); return !a.every((x, i) => x.bis > x.von && x.bytes > 0 && (i === 0 || x.von === a[i - 1].bis)) || a[a.length - 1].bis !== v.dauer; }).map((v) => v.id);
+  ok(`ZUSAGE: „Ende eines Kapitels = Beginn des nächsten, beim letzten die Länge (dauer)“ ergibt bei allen ${mitKap.length} Videos mit Kapiteln lückenlose Abschnitte mit einer Länge über null`,
+    mitKap.length > 0 && luecken.length === 0, luecken.join(", "));
+  /* Die andere Richtung: die Probe selbst erkennt, wenn ein zugesagtes Feld anders heißt oder eine andere Form hat. */
+  const klon = () => JSON.parse(JSON.stringify(liste)), mk = () => { const d = klon(); return [d, d.videos.find((v) => Array.isArray(v.kapitel) && v.kapitel.length)]; };
+  for (const [name, bau, muster] of [
+    ["der Beginn eines Kapitels heißt start statt t", () => { const [d, v] = mk(); v.kapitel[0].start = v.kapitel[0].t; delete v.kapitel[0].t; return d; }, /kapitel 1: die Felder heißen id, t, titel/],
+    ["ein Kapitel trägt ein viertes Feld (ende)", () => { const [d, v] = mk(); v.kapitel[0].ende = v.kapitel[1].t; return d; }, /kapitel 1: die Felder heißen id, t, titel/],
+    ["t steht als Text da", () => { const [d, v] = mk(); v.kapitel[1].t = String(v.kapitel[1].t); return d; }, /kapitel 2: Form/],
+    ["die Länge steht als Text da", () => { const [d, v] = mk(); v.dauer = String(v.dauer); return d; }, /: dauer/],
+    ["die Größe fehlt", () => { const d = klon(); delete d.videos[0].groesse; return d; }, /: groesse/],
+    ["die Teile ergeben nicht die Größe", () => { const d = klon(); d.videos[0].teile[0].groesse += 1; return d; }, /die Summe ist nicht groesse/],
+    ["eine Fassung nennt eine Hauptfassung, die es nicht gibt", () => { const d = klon(); const v = d.videos.find((x) => x.fassungVon !== undefined); if (v) v.fassungVon = "gibt-es-nicht"; return d; }, /: fassungVon/],
+    ["die Umleitungen sind eine Liste statt einer Zuordnung", () => { const d = klon(); d.umleitungen = [["alt", "neu"]]; return d; }, /^umleitungen$/]
+  ]) {
+    const f = zusageFehler(bau());
+    ok(`ZUSAGE: die Probe erkennt es, wenn ${name}`, f.length > 0 && f.some((t) => muster.test(t)), f.slice(0, 3).join(" · "));
+  }
+}
+
 kopf("D5 · Umleitung alter Video-Kennungen: eine Stelle, eine Regel");
 const umlLaden = seitenFunktion(ladenQuelle, "umleitungZiel"), umlAb = seitenFunktion(abQ, "umleitungZiel");
 ok("UMLEITUNG: Listenseite und Abspieler tragen dieselbe Funktion umleitungZiel — wortgleich", !!umlLaden && umlLaden === umlAb, (umlLaden || "").length + " ⟷ " + (umlAb || "").length);

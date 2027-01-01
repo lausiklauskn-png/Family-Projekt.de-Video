@@ -327,11 +327,21 @@
     if (k) { $("ab-titel").textContent = k.titel; document.title = k.titel + " · " + (filmTitel ? filmTitel + " · " : "") + "family-projekt.de"; }
     else if (filmTitel) { $("ab-titel").textContent = filmTitel; document.title = filmTitel + " · family-projekt.de"; }
   }
-  function adresseAbschnitt(an) {
+  /* Der Modus beginnt nur über die Adresse (dort steht abschnitt=1 schon); endet er, nennt die Adresse ihn nicht mehr. */
+  function adresseOhneAbschnitt() {
     if (!window.history || !history.replaceState) return;
     const u = new URL(location.href);
-    if (an) u.searchParams.set("abschnitt", "1"); else u.searchParams.delete("abschnitt");
-    try { history.replaceState(history.state, "", u); } catch (e) { /* die Adresse bleibt stehen, der Modus gilt trotzdem */ }
+    if (!u.searchParams.has("abschnitt")) return;
+    u.searchParams.delete("abschnitt");
+    try { history.replaceState(history.state, "", u); } catch (e) { /* die Adresse bleibt stehen, der Modus ist trotzdem aus */ }
+  }
+  /* Was vom Kapitel abhängt: gibt es ein nächstes (sonst fehlt „Weiter“), wie heißt es, Titel, Marken. */
+  function abschnittZeigen() {
+    const naechstes = kapitel[abschnitt + 1];
+    abWeiter.hidden = !naechstes;
+    if (abWeiterTitel) abWeiterTitel.textContent = naechstes ? naechstes.titel : "";
+    abschnittTitel();
+    markenSetzen();
   }
   /* Das Kapitel i als Abschnitt zeigen; los: gleich abspielen (nach einem Tipp), sonst steht es vorgewählt da. */
   function abschnittAn(i, los) {
@@ -343,16 +353,12 @@
     /* Im Abschnitt steht die Bedienung direkt unter dem Video; die Leiste aller Kapitel rückt darunter —
        in der Seite selbst, damit Tastatur und Auge dieselbe Reihenfolge haben. */
     if (kapRahmen && abLeiste.nextElementSibling !== kapRahmen) abLeiste.parentNode.insertBefore(kapRahmen, abLeiste.nextSibling);
-    abWeiter.hidden = !kapitel[i + 1];
-    if (abWeiterTitel) abWeiterTitel.textContent = kapitel[i + 1] ? kapitel[i + 1].titel : "";
-    abschnittTitel();
-    markenSetzen();
+    abschnittZeigen();
     vid.volume = 1;
     /* Kennt der Spieler die Länge noch nicht, wird der Beginn gemerkt (wie bei einem Tipp auf ein Kapitel). */
     const beginn = k.t;
     if (vid.readyState >= 1) { wunsch = -1; springe(beginn); } else wunsch = beginn;
     adresse(kapitel[i].id);
-    adresseAbschnitt(true);
     if (los) { if (meldung.dataset.art !== "fehler") melde("Kapitel „" + k.titel + "“."); spiele(); } else zeichne();
     if (!abBild && !vid.paused) abBild = requestAnimationFrame(abWache);
     return true;
@@ -368,15 +374,21 @@
     vid.volume = 1;
     abschnittTitel();
     markenSetzen();
-    adresseAbschnitt(false);
+    adresseOhneAbschnitt();
     zeichne();
   }
   /* Hält am Ende des Abschnitts. Die letzten Zehntelsekunden klingt der Ton aus, statt abzureißen. */
   function abHalt() {
-    if (abschnitt < 0 || vid.paused || vid.seeking || !kapitel[abschnitt + 1]) return;   /* letztes Kapitel: der Film endet von selbst */
-    const rest = abBis() - vid.currentTime;
+    if (abschnitt < 0 || vid.paused || vid.seeking || wunsch >= 0 || vid.readyState < 1) return;
+    const von = abVon(), bis = abBis(), t = vid.currentTime;
+    /* Hat etwas anderes als diese Seite die Stelle verschoben (Medientasten, ein fremdes Skript), bleibt sie im
+       Kapitel: vor seinem Beginn geht es an den Beginn, hinter seinem Ende an das Ende. */
+    if (t < von - 0.5) { springe(von); return; }
+    if (!kapitel[abschnitt + 1]) return;   /* letztes Kapitel: der Film endet von selbst */
+    const rest = bis - t;
     if (rest > 0) { vid.volume = rest < ABSCHNITT_AUSKLANG ? Math.max(0, rest / ABSCHNITT_AUSKLANG) : 1; return; }
     vid.pause();
+    if (rest < -0.5) vid.currentTime = bis;
     vid.volume = 1;
     zeigeWarte(false, true);
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});   /* die drei Knöpfe stehen unter dem Bild */
@@ -439,7 +451,7 @@
   }
   /* Steht das Video mitten in einem Kapitel, sagt die Meldung, wo: wer über eine Sprungadresse kommt, sieht es sofort. */
   function bereit() {
-    if (abAmEnde()) return "Ende des Kapitels „" + kapitel[abschnitt].titel + "“.";
+    if (abschnitt >= 0) return (abAmEnde() ? "Ende des Kapitels „" : "Bereit: Kapitel „") + kapitel[abschnitt].titel + "“.";
     const k = kapJetzt >= 0 ? kapitel[kapJetzt] : null;
     return k && vid.currentTime > 0.5 ? "Bereit bei „" + k.titel + "“ (" + mmss(vid.currentTime) + ")." : "Bereit.";
   }
@@ -534,14 +546,13 @@
     if (v.vorschau && /^[a-z0-9./_-]+$/i.test(v.vorschau)) vid.poster = QUELLE + v.vorschau;
     listenDauer = typeof v.dauer === "number" && isFinite(v.dauer) && v.dauer > 0 ? v.dauer : 0;
     if (v.titel) filmTitel = v.titel;
-    abschnittTitel();
+    abschnittTitel();   /* im Abschnitt steht das Kapitel groß da, dieser Titel klein darüber */
   }
   function fassungZeigen(v) {
     fasKnoepfe.forEach((b, i) => b.setAttribute("aria-pressed", familie[i] === v ? "true" : "false"));
     /* Die Wahl nennt die Auflösung — im Titel stünde sie doppelt. */
-    if (v.titel) { const kurz = titelOhneStufe(v.titel, v.stufe); $("ab-titel").textContent = kurz; document.title = kurz + " · family-projekt.de"; }
-    if (v.titel) filmTitel = titelOhneStufe(v.titel, v.stufe);
-    abschnittTitel();
+    if (v.titel) { const kurz = titelOhneStufe(v.titel, v.stufe); $("ab-titel").textContent = kurz; document.title = kurz + " · family-projekt.de"; filmTitel = kurz; }
+    abschnittTitel();   /* im Abschnitt steht das Kapitel groß da, dieser Titel klein darüber */
     laden.textContent = "⬇ Herunterladen: " + v.stufe + " · " + mb(v.groesse) + " (ganze Datei, geprüft)";
   }
   function fassungBauen(v) {
@@ -567,16 +578,19 @@
     /* Die Stelle: eine gemerkte, die noch aussteht, zählt vor der Uhr des Spielers. Am Ende angekommen heißt: von vorn. */
     const stelle = vid.ended ? 0 : stelleJetzt();
     const lief = !vid.paused && !vid.ended;
+    /* Im Abschnitt bleibt die Stelle im Kapitel; am Ende des Films heißt „von vorn“ dort: vom Anfang des Kapitels. */
+    const imKapitel = abschnitt >= 0 ? (vid.ended ? abVon() : Math.max(abVon(), Math.min(abBis(), stelle))) : -1;
     videoZeigen(x);
     /* Dieselben Kapitel (der Regelfall: derselbe Schnitt): die Leiste bleibt stehen, wie sie ist. */
     const abKennung = abschnitt >= 0 ? kapitel[abschnitt].id : "";
     if (JSON.stringify(kapitelAus(x)) !== JSON.stringify(kapitel)) { kapitelLeeren(); kapitelBauen(x); }
     /* Der Abschnitt bleibt am selben Kapitel; kennt die neue Fassung es nicht, ist der Modus aus. */
-    if (abKennung) { const i = kapitel.findIndex((k) => k.id === abKennung); if (i < 0) abschnittAus(); else abschnitt = i; }
+    if (abKennung) { const i = kapitel.findIndex((k) => k.id === abKennung); if (i < 0) abschnittAus(); else { abschnitt = i; abschnittZeigen(); } }
     fassungZeigen(x);
     videoKennung = x.id;
     wunsch = stelle > 0 ? stelle : -1;
     vid.src = mit(WEG, x.id);
+    if (imKapitel >= 0) wunsch = imKapitel;
     /* Die Adresse nennt die gewählte Fassung; kapitel und t bleiben stehen. */
     if (window.history && history.replaceState) {
       const u = new URL(location.href);
@@ -651,6 +665,9 @@
       const nr = kapitel.findIndex((k) => k.id === such.get("kapitel"));
       if (nr >= 0) abschnittAn(nr, false);
     }
+    /* Gilt der Modus nicht (unbekanntes Kapitel, anderes Video, eine ältere Seite ohne die drei Knöpfe), nennt die
+       Adresse ihn auch nicht mehr: ein späterer Tipp auf ein Kapitel schriebe sonst eine Abschnitt-Adresse mit. */
+    if (abschnitt < 0) adresseOhneAbschnitt();
     if (!meldung.dataset.art) melde("Bereit. Es lädt beim Abspielen, Teil für Teil, jeder mit Prüfsumme.");
     zeichne();
   }
