@@ -24,6 +24,7 @@
 
 <main class="blatt">
   <section class="einstieg">
+    <p class="abschnitt-film" id="ab-film" hidden></p>
     <h1 id="ab-titel">Werbevideo <span>ansehen</span></h1>
     <p class="einleitung" id="ab-beschreibung">Das Video lädt beim Abspielen. Reicht der Vorrat nicht, hält es kurz an und lädt vor.</p>
   </section>
@@ -56,6 +57,11 @@
       <button type="button" class="zweit" id="ab-ton">🔊 Ton an</button>
       <button type="button" class="zweit" id="ab-voll">⛶ Vollbild</button>
     </div>
+    <div class="abschnitt-leiste" id="ab-abschnitt" role="group" aria-label="Dieses Kapitel" hidden>
+      <button type="button" class="abschnitt-knopf" id="ab-nochmal">↺ Nochmal</button>
+      <button type="button" class="abschnitt-knopf" id="ab-weiter"><span>Weiter ▸</span><span class="abschnitt-naechstes" id="ab-weiter-titel"></span></button>
+      <button type="button" class="abschnitt-knopf" id="ab-ganz">Ganzes Video</button>
+    </div>
     <section class="fassungen" id="ab-fassungen" aria-labelledby="ab-fassungen-kopf" hidden>
       <h2 class="kapitel-kopf" id="ab-fassungen-kopf">Qualität</h2>
       <div class="fassung-wahl" id="ab-fassung-wahl" role="group" aria-labelledby="ab-fassungen-kopf"></div>
@@ -67,6 +73,7 @@
 
   <footer class="kleingedruckt">
     <p><b>So funktioniert es.</b> Das Video liegt in Teilen. Beim Abspielen holt die Seite nur den Teil, der gerade gebraucht wird, und den nächsten dazu. Jeder Teil wird vor dem Zeigen mit seiner SHA-256-Prüfsumme verglichen. Gespeichert wird dabei nichts.</p>
+    <p><b>Ein Kapitel für sich.</b> Manche Links zeigen nur ein Kapitel. Es hält an seinem Ende. Dann geht es mit „Nochmal“, „Weiter“ (das nächste Kapitel) oder „Ganzes Video“ weiter.</p>
     <p><b>Qualität.</b> Gibt es das Video in mehreren Stufen, steht über „Herunterladen“ die Wahl, mit der Dateigröße. Ein Wechsel bleibt an derselben Stelle. Die kleinere Stufe lädt schneller, die größere ist schärfer.</p>
     <p><b>Herunterladen.</b> Wer das Video behalten will, tippt auf „Herunterladen“. Dann setzt die Seite alle Teile zusammen und speichert eine Videodatei. Mit mehreren Stufen ist es die gewählte.</p>
   </footer>
