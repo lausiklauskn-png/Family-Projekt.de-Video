@@ -2,6 +2,326 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "private-akte-erklaervideo-entwurf-480p",
+      "titel": "Private Akte Pro · Erklärvideo (Entwurf 2027, 480p)",
+      "beschreibung": "Kleine Fassung für langsames Netz: die App im Stand 0.9.87, Schritt für Schritt mit dem Finger. Überblick in sieben Punkten, dann zehn Kapitel von Ablegen und Finden bis Postfach und Co-Pilot. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "private-akte-erklaervideo-entwurf-480p.mp4",
+      "groesse": 14032660,
+      "sha256": "35da2cea2fc4a2db91df208d222c7448a33abf74e66cc6066ea8a7117a44857a",
+      "vorschau": "videos/private-akte-erklaervideo-entwurf-480p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 854,
+      "hoehe": 480,
+      "dauer": 442.252,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 156688,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T18:07:22.138Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "fe038596c20b4fa5cc0bc940276d6b51bd99bde1e5c84a2ef6958b6903ac22ed"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "dddd0badf9ffed5db8bb5cb32245a87437196802a8a51c195324a5ef08ba0429"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "d57febf0072604ca58eb3a815aaa3b32635ed829fa65bba5e156e24f61cc8ed5"
+        },
+        {
+          "groesse": 32660,
+          "sha256": "ef3d0502137143890ba995c73417ad2eac3273b56cf196cba80ef22c80237fca"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 3.7,
+          "titel": "Überblick"
+        },
+        {
+          "id": "ein-ort",
+          "t": 34.6,
+          "titel": "Ein Ort"
+        },
+        {
+          "id": "ablegen",
+          "t": 61.4,
+          "titel": "Ablegen"
+        },
+        {
+          "id": "finden",
+          "t": 88.7,
+          "titel": "Finden"
+        },
+        {
+          "id": "akten",
+          "t": 151.9,
+          "titel": "Akten"
+        },
+        {
+          "id": "lesen",
+          "t": 178.6,
+          "titel": "Lesen"
+        },
+        {
+          "id": "portemonnaie",
+          "t": 225.3,
+          "titel": "Portemonnaie"
+        },
+        {
+          "id": "kalender",
+          "t": 266.3,
+          "titel": "Kalender"
+        },
+        {
+          "id": "postfach",
+          "t": 313.1,
+          "titel": "Postfach"
+        },
+        {
+          "id": "sicher",
+          "t": 371.7,
+          "titel": "Sicher"
+        },
+        {
+          "id": "co-pilot",
+          "t": 409.7,
+          "titel": "Co-Pilot"
+        },
+        {
+          "id": "schluss",
+          "t": 436.8,
+          "titel": "Schluss"
+        }
+      ],
+      "stufe": "480p",
+      "fassungVon": "private-akte-erklaervideo-entwurf"
+    },
+    {
+      "id": "private-akte-erklaervideo-entwurf-1080p",
+      "titel": "Private Akte Pro · Erklärvideo (Entwurf 2027, 1080p)",
+      "beschreibung": "Große Fassung: die App im Stand 0.9.87, Schritt für Schritt mit dem Finger. Überblick in sieben Punkten, dann zehn Kapitel von Ablegen und Finden bis Postfach und Co-Pilot. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "private-akte-erklaervideo-entwurf-1080p.mp4",
+      "groesse": 27712385,
+      "sha256": "9d1c99cd98663a969c16f19fc14064436644cb1208d19711f95288262bad4347",
+      "vorschau": "videos/private-akte-erklaervideo-entwurf-1080p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1920,
+      "hoehe": 1080,
+      "dauer": 442.252,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 379302,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T18:07:21.801Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "d828cf02f22cee32b8d301d8266e5a602a777ef44ce667b7a9206dd1eff8bc5b"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "c91a74520c44eef972456716a25b788091b71651b66497ef3cd74d82ba8bb4e0"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "269d0ea43c8e4eeeb11d692a65100056f90974b6fc2b4a7aa6c9f3d08cc962f3"
+        },
+        {
+          "groesse": 13712385,
+          "sha256": "b8293c603819925ddd0ea67aeef7f5a2f853c1124fdd1d903a85ff91b2eedb37"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 3.7,
+          "titel": "Überblick"
+        },
+        {
+          "id": "ein-ort",
+          "t": 34.6,
+          "titel": "Ein Ort"
+        },
+        {
+          "id": "ablegen",
+          "t": 61.4,
+          "titel": "Ablegen"
+        },
+        {
+          "id": "finden",
+          "t": 88.7,
+          "titel": "Finden"
+        },
+        {
+          "id": "akten",
+          "t": 151.9,
+          "titel": "Akten"
+        },
+        {
+          "id": "lesen",
+          "t": 178.6,
+          "titel": "Lesen"
+        },
+        {
+          "id": "portemonnaie",
+          "t": 225.3,
+          "titel": "Portemonnaie"
+        },
+        {
+          "id": "kalender",
+          "t": 266.3,
+          "titel": "Kalender"
+        },
+        {
+          "id": "postfach",
+          "t": 313.1,
+          "titel": "Postfach"
+        },
+        {
+          "id": "sicher",
+          "t": 371.7,
+          "titel": "Sicher"
+        },
+        {
+          "id": "co-pilot",
+          "t": 409.7,
+          "titel": "Co-Pilot"
+        },
+        {
+          "id": "schluss",
+          "t": 436.8,
+          "titel": "Schluss"
+        }
+      ],
+      "stufe": "1080p",
+      "fassungVon": "private-akte-erklaervideo-entwurf"
+    },
+    {
+      "id": "private-akte-erklaervideo-entwurf",
+      "titel": "Private Akte Pro · Erklärvideo (Entwurf 2027, 720p)",
+      "beschreibung": "Entwurf zum Ansehen: die App im Stand 0.9.87, Schritt für Schritt mit dem Finger. Überblick in sieben Punkten, dann zehn Kapitel von Ablegen und Finden bis Postfach und Co-Pilot. Nur erfundene Daten. Noch nicht freigegeben.",
+      "dateiname": "private-akte-erklaervideo-entwurf-720p.mp4",
+      "groesse": 22066180,
+      "sha256": "6f6bd484f0adac2bd7aad10add7e4251d44d4ef615ec0a55fb3a2ac5070804d4",
+      "vorschau": "videos/private-akte-erklaervideo-entwurf/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 1280,
+      "hoehe": 720,
+      "dauer": 442.252,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 293749,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T18:07:21.244Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "d6da91b9c609c7ad8360a3efaefd91dccdff900d7485d6846cbcffb27d8aba29"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "ddd00b308a4b0ed897b384ba089b7ed331a469be366620d50449f716d944528e"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "18b3cf4e6061554895b412af5ce53245c166a966bd10711476ddb74b17806aa7"
+        },
+        {
+          "groesse": 8066180,
+          "sha256": "d38d4b6e8d21c93ec38bcf1071d94bb3c7beba81b785bf28fed141e457b0db7b"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 3.7,
+          "titel": "Überblick"
+        },
+        {
+          "id": "ein-ort",
+          "t": 34.6,
+          "titel": "Ein Ort"
+        },
+        {
+          "id": "ablegen",
+          "t": 61.4,
+          "titel": "Ablegen"
+        },
+        {
+          "id": "finden",
+          "t": 88.7,
+          "titel": "Finden"
+        },
+        {
+          "id": "akten",
+          "t": 151.9,
+          "titel": "Akten"
+        },
+        {
+          "id": "lesen",
+          "t": 178.6,
+          "titel": "Lesen"
+        },
+        {
+          "id": "portemonnaie",
+          "t": 225.3,
+          "titel": "Portemonnaie"
+        },
+        {
+          "id": "kalender",
+          "t": 266.3,
+          "titel": "Kalender"
+        },
+        {
+          "id": "postfach",
+          "t": 313.1,
+          "titel": "Postfach"
+        },
+        {
+          "id": "sicher",
+          "t": 371.7,
+          "titel": "Sicher"
+        },
+        {
+          "id": "co-pilot",
+          "t": 409.7,
+          "titel": "Co-Pilot"
+        },
+        {
+          "id": "schluss",
+          "t": 436.8,
+          "titel": "Schluss"
+        }
+      ],
+      "stufe": "720p"
+    },
+    {
       "id": "notizblock-erklaervideo-entwurf-480p",
       "titel": "Notizblock · Erklärvideo (Entwurf 2027, 480p)",
       "beschreibung": "Kleine Fassung für langsames Netz. Die App im Stand 1.0.4, Schritt für Schritt mit dem Finger: Notizen, Kalender, Einkauf, das Mikrofon über anderen Apps (nur Android, Leiste und fremde Apps nachgestellt), Notizblatt, Portemonnaie, Rechner, Tresor. Nur erfundene Daten. Noch nicht freigegeben.",
@@ -1264,273 +1584,6 @@
         }
       ],
       "stufe": "1080p"
-    },
-    {
-      "id": "private-akte-erklaervideo-entwurf-1080p",
-      "titel": "Private Akte Pro · Erklärvideo (Entwurf 2027, 1080p)",
-      "beschreibung": "Große Fassung: die App im Stand 0.9.86, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
-      "dateiname": "private-akte-erklaervideo-entwurf-1080p.mp4",
-      "groesse": 21020936,
-      "sha256": "532de040abe43ca79cc30d959219deb1a609bf31460a83ecab32b4263ec014e8",
-      "vorschau": "videos/private-akte-erklaervideo-entwurf-1080p/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 1920,
-      "hoehe": 1080,
-      "dauer": 319.433,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 400353,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T13:40:10.460Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "233873fd5bcd87e6d7e45c94510bbc716dff1cd1519e4142983ea0d1d11b8555"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "ed68e16512e6a439282c34641a26969c2b2c14a55c0fc58309b6c424e7f13454"
-        },
-        {
-          "groesse": 8000000,
-          "sha256": "9839b44bdf7fb0ccaadc13e10baf124981d0a84b6e57faa5d17eaf7c0e8b690f"
-        },
-        {
-          "groesse": 7020936,
-          "sha256": "26c96bff051a091a89934f6441405b6b21b3e9daee8256cd183bbb3e6e31a3c0"
-        }
-      ],
-      "kapitel": [
-        {
-          "id": "titel",
-          "t": 0,
-          "titel": "Titel"
-        },
-        {
-          "id": "ueberblick",
-          "t": 4.5,
-          "titel": "Überblick"
-        },
-        {
-          "id": "ein-ort",
-          "t": 21,
-          "titel": "Ein Ort"
-        },
-        {
-          "id": "ablegen",
-          "t": 48.2,
-          "titel": "Ablegen"
-        },
-        {
-          "id": "akten",
-          "t": 91.9,
-          "titel": "Akten"
-        },
-        {
-          "id": "lesen",
-          "t": 119,
-          "titel": "Lesen"
-        },
-        {
-          "id": "portemonnaie",
-          "t": 165.9,
-          "titel": "Portemonnaie"
-        },
-        {
-          "id": "kalender",
-          "t": 207,
-          "titel": "Kalender"
-        },
-        {
-          "id": "sicher",
-          "t": 254.4,
-          "titel": "Sicher"
-        },
-        {
-          "id": "schluss",
-          "t": 314.6,
-          "titel": "Schluss"
-        }
-      ],
-      "stufe": "1080p",
-      "fassungVon": "private-akte-erklaervideo-entwurf"
-    },
-    {
-      "id": "private-akte-erklaervideo-entwurf-480p",
-      "titel": "Private Akte Pro · Erklärvideo (Entwurf 2027, 480p)",
-      "beschreibung": "Kleine Fassung für langsames Netz: die App im Stand 0.9.86, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
-      "dateiname": "private-akte-erklaervideo-entwurf-480p.mp4",
-      "groesse": 9269138,
-      "sha256": "1d187df5c433d12c91e7926536642502e18e848e196b48d8eb3c417ae2971618",
-      "vorschau": "videos/private-akte-erklaervideo-entwurf-480p/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 854,
-      "hoehe": 480,
-      "dauer": 319.433,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 143205,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T13:40:09.644Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "4cd8c72565cd82e4615b14afd3e21c58ddad33a04b9bc8b3697753576a654649"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "68b3e2cb530cc68d93a99420981475874a80da064827373065266b3ce6007cbd"
-        },
-        {
-          "groesse": 3269138,
-          "sha256": "f68946bffabd5e67023c8946dbe235969bfeb70903441ca2847bece088711916"
-        }
-      ],
-      "kapitel": [
-        {
-          "id": "titel",
-          "t": 0,
-          "titel": "Titel"
-        },
-        {
-          "id": "ueberblick",
-          "t": 4.5,
-          "titel": "Überblick"
-        },
-        {
-          "id": "ein-ort",
-          "t": 21,
-          "titel": "Ein Ort"
-        },
-        {
-          "id": "ablegen",
-          "t": 48.2,
-          "titel": "Ablegen"
-        },
-        {
-          "id": "akten",
-          "t": 91.9,
-          "titel": "Akten"
-        },
-        {
-          "id": "lesen",
-          "t": 119,
-          "titel": "Lesen"
-        },
-        {
-          "id": "portemonnaie",
-          "t": 165.9,
-          "titel": "Portemonnaie"
-        },
-        {
-          "id": "kalender",
-          "t": 207,
-          "titel": "Kalender"
-        },
-        {
-          "id": "sicher",
-          "t": 254.4,
-          "titel": "Sicher"
-        },
-        {
-          "id": "schluss",
-          "t": 314.6,
-          "titel": "Schluss"
-        }
-      ],
-      "stufe": "480p",
-      "fassungVon": "private-akte-erklaervideo-entwurf"
-    },
-    {
-      "id": "private-akte-erklaervideo-entwurf",
-      "titel": "Private Akte Pro · Erklärvideo (Entwurf 2027, 720p)",
-      "beschreibung": "Entwurf zum Ansehen: die App im Stand 0.9.86, Schritt für Schritt mit dem Finger, mit Überblick in sieben Punkten. Nur erfundene Daten. Noch nicht freigegeben.",
-      "dateiname": "private-akte-erklaervideo-entwurf-720p.mp4",
-      "groesse": 13939448,
-      "sha256": "b2de995c3a2fca8303079c6e06323b12fd28b67c2fa64a63a5ee4077707ad6f0",
-      "vorschau": "videos/private-akte-erklaervideo-entwurf/vorschau.jpg",
-      "vorschauFilm": null,
-      "breite": 1280,
-      "hoehe": 720,
-      "dauer": 319.433,
-      "fps": 30,
-      "video": "H.264",
-      "videoBitrate": 243197,
-      "ton": "AAC",
-      "tonHz": 48000,
-      "tonKanaele": 2,
-      "aufgenommen": "2027-01-01T13:39:47.892Z",
-      "teile": [
-        {
-          "groesse": 2000000,
-          "sha256": "276ac9b1ca6c839908e0d7abe67eaedeefd4a8f5e0e7782836f373995ae4800c"
-        },
-        {
-          "groesse": 4000000,
-          "sha256": "d86b352a110561840cb8ece253c9bd9f4d0d72530739747fee36bd6e12489cd1"
-        },
-        {
-          "groesse": 7939448,
-          "sha256": "301fc70d05412e2756cd03cab439e3045bb91f6ed644f8ece883a31f1c29a93a"
-        }
-      ],
-      "kapitel": [
-        {
-          "id": "titel",
-          "t": 0,
-          "titel": "Titel"
-        },
-        {
-          "id": "ueberblick",
-          "t": 4.5,
-          "titel": "Überblick"
-        },
-        {
-          "id": "ein-ort",
-          "t": 21,
-          "titel": "Ein Ort"
-        },
-        {
-          "id": "ablegen",
-          "t": 48.2,
-          "titel": "Ablegen"
-        },
-        {
-          "id": "akten",
-          "t": 91.9,
-          "titel": "Akten"
-        },
-        {
-          "id": "lesen",
-          "t": 119,
-          "titel": "Lesen"
-        },
-        {
-          "id": "portemonnaie",
-          "t": 165.9,
-          "titel": "Portemonnaie"
-        },
-        {
-          "id": "kalender",
-          "t": 207,
-          "titel": "Kalender"
-        },
-        {
-          "id": "sicher",
-          "t": 254.4,
-          "titel": "Sicher"
-        },
-        {
-          "id": "schluss",
-          "t": 314.6,
-          "titel": "Schluss"
-        }
-      ],
-      "stufe": "720p"
     },
     {
       "id": "private-brain-pro-handbuch-entwurf-1080p",
