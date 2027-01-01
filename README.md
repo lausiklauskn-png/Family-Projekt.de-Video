@@ -62,6 +62,7 @@ node tools/video-aufnehmen.mjs <datei.mp4> --id <kennung> --titel "<Titel>" \
      [--vorschau <bild.jpg> | --vorschau-bei <sekunden>] [--kapitel <kapitel.json>]
 node tools/video-aufnehmen.mjs <datei.mp4> --id <kennung> --titel "…" --ersetzen
 node tools/video-aufnehmen.mjs --kapitel-nachtragen <kennung> <kapitel.json>
+node tools/video-aufnehmen.mjs --texte <kennung> --titel "<Titel>" [--beschreibung "<Text>" | --ohne-beschreibung]
 node tools/video-aufnehmen.mjs --umleitung <alte-kennung> <neue-kennung>
 node tools/video-aufnehmen.mjs <datei-480p.mp4> --id <kennung>-480p --titel "…" --ohne-film --anlauf --fassung-von <kennung>
 node tools/video-aufnehmen.mjs --fassung-nachtragen <kennung>-480p <kennung>
@@ -73,6 +74,9 @@ node tools/video-aufnehmen.mjs --liste
 Eine Kapitelliste ist eine JSON-Datei: `[ { "id": "scannen", "t": 29.5, "titel": "Scannen" }, … ]` — `id` klein mit
 Bindestrich und je Video eindeutig, `t` in Sekunden und aufsteigend, der Titel höchstens 32 Zeichen, höchstens 40 Kapitel.
 Das Werkzeug prüft die Liste, bevor es etwas schreibt.
+
+Mit `--texte` ändert das Werkzeug nur Titel und Beschreibung eines vorhandenen Eintrags. Das Video wird dafür nicht neu
+aufgenommen: Teile, Prüfsummen, Kapitel und das Datum bleiben, das Depot wächst nicht. Jede Fassung trägt ihre eigenen Texte.
 
 Mit `--umleitung` führen alte Links zur neuen Fassung, sobald das alte Video von der Seite geht:
 `abspielen.html?id=<alt>` und `index.html?laden=<alt>#video-<alt>` zeigen dann das neue Video und sagen

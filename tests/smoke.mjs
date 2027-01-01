@@ -533,7 +533,7 @@ if (typeof titelOhneStufe === "function") {
   ok("TITEL: nur das erste Vorkommen fällt weg, und ohne Titel oder Stufe kommt zurück, was hineinging",
     titelOhneStufe("Film 720p 720p", "720p") === "Film 720p" && titelOhneStufe(undefined, "720p") === undefined && titelOhneStufe("Film 720p", undefined) === "Film 720p");
   /* die echte Liste: was die Seiten bei den Familien zeigen */
-  /* Ein Hinweis, keine Zusicherung: ein Titel ist Sache dessen, der das Video ablegt — er lässt sich nur mit --ersetzen ändern. */
+  /* Ein Hinweis, keine Zusicherung: ein Titel ist Sache dessen, der das Video ablegt — ändern lässt er sich mit --texte. */
   for (const f of werkzeug.familienVon(liste)) {
     const gezeigt = f.glieder.map((v) => titelOhneStufe(v.titel, v.stufe));
     const nennt = f.glieder.filter((v, i) => new RegExp("(^|[^0-9A-Za-z])" + v.stufe + "($|[^0-9A-Za-z])").test(gezeigt[i])).map((v) => v.id);
@@ -550,6 +550,34 @@ ok("FASSUNG: abspielen.html trägt die Wahl verborgen — als benannte Gruppe ü
   /<section class="fassungen" id="ab-fassungen" aria-labelledby="ab-fassungen-kopf" hidden>/.test(abHtml) && /id="ab-fassung-wahl" role="group" aria-labelledby="ab-fassungen-kopf"/.test(abHtml) &&
   abHtml.indexOf('id="ab-fassungen"') < abHtml.indexOf('id="ab-laden"'));
 ok("FASSUNG: Stufe und Größe gehen auf beiden Seiten über textContent auf den Knopf", /st\.textContent = x\.stufe;/.test(ladenQuelle) && /st\.textContent = x\.stufe;/.test(abQ) && /gr\.textContent = mb\(x\.groesse\);/.test(ladenQuelle) && /gr\.textContent = mb\(x\.groesse\);/.test(abQ));
+
+kopf("D7 · Texte eines Eintrags: die Regel des Werkzeugs (--texte)");
+{
+  const tp = werkzeug.textePruefen;
+  ok("TEXTE: das Werkzeug nennt seine Grenzen (Titel 120, Beschreibung 1000 Zeichen)", typeof tp === "function" && werkzeug.TITEL_MAX === 120 && werkzeug.BESCHREIBUNG_MAX === 1000);
+  if (typeof tp === "function") {
+    const gut = tp("  Ein Titel  ", "  Ein Satz.  ");
+    ok("TEXTE: die Regel lässt gute Texte durch und nimmt die Rand-Leerzeichen weg", gut.ok === true && gut.titel === "Ein Titel" && gut.beschreibung === "Ein Satz.", JSON.stringify(gut));
+    const nurT = tp("Titel", undefined), nurB = tp(undefined, "");
+    ok("TEXTE: ein Feld, das nicht genannt ist, fehlt im Ergebnis (es bleibt, wie es ist); eine leere Beschreibung ist erlaubt",
+      nurT.ok === true && !("beschreibung" in nurT) && nurB.ok === true && !("titel" in nurB) && nurB.beschreibung === "", JSON.stringify([nurT, nurB]));
+    ok("TEXTE: genau an der Grenze geht es durch (120 und 1000 Zeichen)", tp("t".repeat(120), "b".repeat(1000)).ok === true);
+    for (const [name, t, b, code, muster] of [
+      ["nichts genannt", undefined, undefined, 2, /fehlt --titel oder --beschreibung/],
+      ["der Titel ist leer", "   ", undefined, 1, /Titel ist leer/],
+      ["Zeilenumbruch im Titel", "Eins\nZwei", undefined, 1, /Titel hat einen Zeilenumbruch/],
+      ["Steuerzeichen im Titel", "Eins\u0007Zwei", undefined, 1, /Titel hat einen Zeilenumbruch oder ein Steuerzeichen/],
+      ["der Titel ist zu lang (121)", "t".repeat(121), undefined, 1, /121 Zeichen — höchstens 120/],
+      ["der Titel ist kein Text", 5, undefined, 2, /Titel ist kein Text/],
+      ["Zeilenumbruch in der Beschreibung", undefined, "Eins\nZwei", 1, /Beschreibung hat einen Zeilenumbruch/],
+      ["die Beschreibung ist zu lang (1001)", undefined, "b".repeat(1001), 1, /1001 Zeichen — höchstens 1000/],
+      ["die Beschreibung ist kein Text", undefined, ["x"], 2, /Beschreibung ist kein Text/]
+    ]) {
+      const r = tp(t, b);
+      ok(`TEXTE: die Regel lehnt ab (${name})`, !!r && r.ok === false && r.code === code && muster.test(String(r.grund)), JSON.stringify(r));
+    }
+  }
+}
 
 kopf("E · node --check");
 const jsDateien = ["assets/laden.js", "sw.js", ...readdirSync(join(WURZEL, "tools")).filter((n) => /\.m?js$/.test(n)).map((n) => "tools/" + n),
@@ -718,6 +746,59 @@ if (!hatFfmpeg) {
     ok("KAPITEL: --ersetzen mit --kapitel trägt die neue Liste ein", rk13.status === 0 && JSON.stringify(eintragK("probe-k").kapitel) === JSON.stringify(kSoll), rk13.status + " " + rk13.stderr);
     const rk14 = lauf(["--liste"]);
     ok("KAPITEL: --liste nennt, welches Video wie viele Kapitel trägt", rk14.status === 0 && /probe-k\s.*· 2 Kapitel/.test(rk14.stdout) && !/probe-e\s.*Kapitel/.test(rk14.stdout), rk14.stdout);
+    /* Texte eines vorhandenen Eintrags ändern (HS-VIDEO 2 2027-01-01): --texte. probe-k trägt hier zwei Kapitel. */
+    const vorT = listeSha(), vorTText = readFileSync(join(kopie, "videos.json"), "utf8"), vorTK = eintragK("probe-k"), vorOrdnerT = ordnerSha("probe-k");
+    const reiheVorT = listeK().videos.map((v) => v.id).join(","), andereVorT = JSON.stringify(listeK().videos.filter((v) => v.id !== "probe-k"));
+    const rt1 = lauf(["--texte", "probe-k", "--titel", "  Neuer Titel  ", "--beschreibung", "Neue Beschreibung."]);
+    const nachTK = eintragK("probe-k") || {};
+    ok("TEXTE: --texte ändert Titel und Beschreibung (ohne Rand-Leerzeichen) und nennt vorher und jetzt",
+      rt1.status === 0 && nachTK.titel === "Neuer Titel" && nachTK.beschreibung === "Neue Beschreibung." && /Titel vorher: „Neu“/.test(rt1.stdout) && /Titel jetzt: +„Neuer Titel“/.test(rt1.stdout) &&
+      /Beschreibung vorher: \(leer\)/.test(rt1.stdout) && /Beschreibung jetzt: +„Neue Beschreibung\.“/.test(rt1.stdout), rt1.status + " " + rt1.stdout + rt1.stderr);
+    ok("TEXTE: … alles andere am Eintrag bleibt stehen, Feld für Feld in derselben Reihenfolge (auch die zwei Kapitel)",
+      JSON.stringify({ ...nachTK, titel: vorTK.titel, beschreibung: vorTK.beschreibung }) === JSON.stringify(vorTK) && Array.isArray(nachTK.kapitel) && nachTK.kapitel.length === 2, JSON.stringify(nachTK).slice(0, 300));
+    ok("TEXTE: … „aufgenommen“ bleibt (es ist dasselbe Video), und damit der Platz in der Liste",
+      nachTK.aufgenommen === vorTK.aufgenommen && listeK().videos.map((v) => v.id).join(",") === reiheVorT, nachTK.aufgenommen + " statt " + vorTK.aufgenommen);
+    ok("TEXTE: … die Videodateien sind unberührt, die anderen Einträge auch", ordnerSha("probe-k") === vorOrdnerT && JSON.stringify(listeK().videos.filter((v) => v.id !== "probe-k")) === andereVorT);
+    ok("TEXTE: … und der Eintrag besteht weiter die Prüfung der Seite", typeof gueltig === "function" && gueltig(nachTK));
+    const rt2 = lauf(["--texte", "probe-k", "--titel", "Nur der Titel"]);
+    ok("TEXTE: nur --titel lässt die Beschreibung stehen", rt2.status === 0 && eintragK("probe-k").titel === "Nur der Titel" && eintragK("probe-k").beschreibung === "Neue Beschreibung." && !/Beschreibung/.test(rt2.stdout),
+      rt2.status + " " + JSON.stringify(eintragK("probe-k").beschreibung) + " " + rt2.stdout + rt2.stderr);
+    const rt3 = lauf(["--texte", "probe-k", "--beschreibung", "Nur die Beschreibung."]);
+    ok("TEXTE: nur --beschreibung lässt den Titel stehen", rt3.status === 0 && eintragK("probe-k").titel === "Nur der Titel" && eintragK("probe-k").beschreibung === "Nur die Beschreibung." && !/Titel/.test(rt3.stdout),
+      rt3.status + " " + JSON.stringify(eintragK("probe-k").titel) + " " + rt3.stdout + rt3.stderr);
+    const vorT2 = listeSha();
+    const rt4 = lauf(["--texte", "probe-k", "--titel", "Nur der Titel", "--beschreibung", "Nur die Beschreibung."]);
+    ok("TEXTE: dieselben Texte noch einmal: nichts geschrieben, und das Werkzeug sagt es", rt4.status === 0 && /stehen schon so da — nichts geschrieben/.test(rt4.stdout) && listeSha() === vorT2, rt4.status + " " + rt4.stdout + rt4.stderr);
+    for (const [name, args, code, muster] of [
+      ["unbekannte Kennung", ["--texte", "gibt-es-nicht", "--titel", "x"], 1, /kein Video/],
+      ["ungültige Kennung", ["--texte", "Probe K", "--titel", "x"], 2, /ungültige Kennung/],
+      ["weder Titel noch Beschreibung", ["--texte", "probe-k"], 2, /fehlt --titel oder --beschreibung/],
+      ["der Titel ist leer", ["--texte", "probe-k", "--titel", "   "], 1, /Titel ist leer/],
+      ["Zeilenumbruch im Titel", ["--texte", "probe-k", "--titel", "Eins\nZwei"], 1, /Titel hat einen Zeilenumbruch/],
+      ["der Titel ist zu lang", ["--texte", "probe-k", "--titel", "t".repeat(121)], 1, /höchstens 120/],
+      ["Zeilenumbruch in der Beschreibung", ["--texte", "probe-k", "--beschreibung", "Eins\nZwei"], 1, /Beschreibung hat einen Zeilenumbruch/],
+      ["die Beschreibung ist zu lang", ["--texte", "probe-k", "--beschreibung", "b".repeat(1001)], 1, /höchstens 1000/],
+      ["--beschreibung und --ohne-beschreibung zusammen", ["--texte", "probe-k", "--beschreibung", "x", "--ohne-beschreibung"], 2, /eins von beiden/],
+      ["eine Datei dabei", ["--texte", "probe-k", film, "--titel", "x"], 2, /gehört keine Datei/]
+    ]) {
+      const r = lauf(args);
+      ok(`TEXTE: --texte lehnt ab (${name}): Rückgabe ${code}, die Liste bleibt Byte für Byte`, r.status === code && muster.test(r.stderr) && listeSha() === vorT2, r.status + " " + r.stderr);
+    }
+    const rt5 = lauf(["--texte", "probe-k", "--ohne-beschreibung"]);
+    ok("TEXTE: --ohne-beschreibung leert die Beschreibung; das Feld bleibt an seinem Platz", rt5.status === 0 && eintragK("probe-k").beschreibung === "" && Object.keys(eintragK("probe-k")).join(",") === Object.keys(vorTK).join(",") &&
+      /Beschreibung jetzt: +\(leer\)/.test(rt5.stdout), rt5.status + " " + rt5.stdout + rt5.stderr);
+    const rt6 = lauf(["--texte", "probe-k", "--titel", vorTK.titel]);
+    ok("TEXTE: zurückgeändert steht die Liste wieder Byte für Byte da wie vorher", rt6.status === 0 && listeSha() === vorT, rt6.status + " " + rt6.stdout + rt6.stderr);
+    {
+      /* ein alter Eintrag ohne das Feld „beschreibung“: es kommt hinter den Titel, nicht ans Ende */
+      const dAlt = listeK(); delete dAlt.videos.find((v) => v.id === "probe-k").beschreibung;
+      writeFileSync(join(kopie, "videos.json"), JSON.stringify(dAlt, null, 2) + "\n");
+      const rt7 = lauf(["--texte", "probe-k", "--beschreibung", "Nachgetragen."]);
+      const felder = Object.keys(eintragK("probe-k"));
+      ok("TEXTE: fehlt einem alten Eintrag das Feld „beschreibung“, steht es danach hinter dem Titel",
+        rt7.status === 0 && eintragK("probe-k").beschreibung === "Nachgetragen." && felder[felder.indexOf("titel") + 1] === "beschreibung" && felder.join(",") === Object.keys(vorTK).join(","), rt7.status + " " + felder.join(",") + " " + rt7.stderr);
+      writeFileSync(join(kopie, "videos.json"), vorTText);
+    }
     /* Umleitung alter Kennungen (HS-VIDEO 2027-01-01) */
     const umlVon = () => listeK().umleitungen;
     const reiheVorU = listeK().videos.map((v) => v.id).join(",");
@@ -798,6 +879,13 @@ if (!hatFfmpeg) {
     }
     const rf5 = lauf(["--liste"]);
     ok("FASSUNG: --liste nennt die Hauptfassung mit ihrer Zahl und jede Fassung mit ihrer Stufe", /fas-haupt\s.*· Hauptfassung 240p \(3 Fassungen\)/.test(rf5.stdout) && /fas-klein\s.*· Fassung 144p von fas-haupt/.test(rf5.stdout) && /fas-mittel\s.*· Fassung 180p von fas-haupt/.test(rf5.stdout) && !/⚠ Fassungen/.test(rf5.stdout), rf5.stdout);
+    const rt8 = lauf(["--texte", "fas-mittel", "--titel", "Mittel, neu"]);
+    const nachMT = eintragK("fas-mittel") || {};
+    ok("TEXTE: an einer Fassung bleiben Stufe und fassungVon stehen (am Ende des Eintrags); das Werkzeug nennt die Fassungen, die ihre eigenen Texte behalten",
+      rt8.status === 0 && nachMT.titel === "Mittel, neu" && fas("fas-mittel") === "180p/fas-haupt" && Object.keys(nachMT).slice(-2).join(",") === "stufe,fassungVon" &&
+      /Unverändert: fas-haupt, fas-klein\./.test(rt8.stdout) && eintragK("fas-haupt").titel === "Haupt" && eintragK("fas-klein").titel === "Klein", rt8.status + " " + rt8.stdout + rt8.stderr);
+    const rt9 = lauf(["--texte", "fas-mittel", "--titel", "Mittel"]);
+    ok("TEXTE: … zurückgeändert steht die Liste wieder Byte für Byte da", rt9.status === 0 && listeSha() === vorN, rt9.status + " " + rt9.stdout + rt9.stderr);
     const rf6 = lauf(["--entfernen", "fas-haupt"]);
     ok("FASSUNG: eine Hauptfassung mit Fassungen lässt sich nicht entfernen — nichts entfernt", rf6.status === 1 && /ist die Hauptfassung von 2 weiteren Fassungen/.test(rf6.stderr) && existsSync(join(kopie, "videos/fas-haupt")) && listeSha() === vorN, rf6.status + " " + rf6.stderr);
     const rf7 = lauf([klein, "--id", "fas-klein", "--titel", "Klein neu", "--teil", "20000", "--ohne-film", "--ersetzen"]);

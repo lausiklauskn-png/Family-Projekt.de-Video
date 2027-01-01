@@ -655,7 +655,36 @@ const FAELLE = [
   { name: "VERSION2: abspielen.html holt stil.css?v=5, der Vorrat kennt ?v=6",
     datei: "abspielen.html",
     ersetze: [['href="assets/stil.css?v=6"', 'href="assets/stil.css?v=5"']],
-    proben: ["smoke"], erwartet: /abspielen\.html: jede \?v=-Adresse steht wortgleich im Vorrat/ }
+    proben: ["smoke"], erwartet: /abspielen\.html: jede \?v=-Adresse steht wortgleich im Vorrat/ },
+  /* ── Texte eines Eintrags ändern (HS-VIDEO 2 2027-01-01): --texte ── */
+  { name: "TEXTE: das Werkzeug stempelt beim Ändern der Texte ein neues „aufgenommen“",
+    datei: "tools/video-aufnehmen.mjs",
+    ersetze: [["  if (p.titel !== undefined) v.titel = p.titel;\n", "  if (p.titel !== undefined) v.titel = p.titel;\n  v.aufgenommen = new Date().toISOString();\n"]],
+    proben: ["smoke"], erwartet: /TEXTE: … „aufgenommen“ bleibt \(es ist dasselbe Video\), und damit der Platz in der Liste/ },
+  { name: "TEXTE: nur --titel leert die Beschreibung mit",
+    datei: "tools/video-aufnehmen.mjs",
+    ersetze: [["  if (p.beschreibung !== undefined) v.beschreibung = p.beschreibung;\n", "  v.beschreibung = p.beschreibung !== undefined ? p.beschreibung : \"\";\n"]],
+    proben: ["smoke"], erwartet: /TEXTE: nur --titel lässt die Beschreibung stehen/ },
+  { name: "TEXTE: das Werkzeug nimmt einen Zeilenumbruch im Titel an",
+    datei: "tools/video-aufnehmen.mjs",
+    ersetze: [["    if (/[\\u0000-\\u001f\\u007f]/.test(t)) return nein(\"der Titel hat einen Zeilenumbruch oder ein Steuerzeichen — er steht in einer Zeile\");\n", ""]],
+    proben: ["smoke"], erwartet: /TEXTE: die Regel lehnt ab \(Zeilenumbruch im Titel\)/ },
+  { name: "TEXTE: das Werkzeug kennt keine Obergrenze für den Titel",
+    datei: "tools/video-aufnehmen.mjs",
+    ersetze: [["    if (t.length > TITEL_MAX) return nein(`der Titel hat ${t.length} Zeichen — höchstens ${TITEL_MAX}`);\n", ""]],
+    proben: ["smoke"], erwartet: /TEXTE: die Regel lehnt ab \(der Titel ist zu lang \(121\)\)/ },
+  { name: "TEXTE: Rand-Leerzeichen bleiben am Titel (ein Titel aus Leerzeichen geht durch)",
+    datei: "tools/video-aufnehmen.mjs",
+    ersetze: [["    const t = titel.trim();\n", "    const t = titel;\n"]],
+    proben: ["smoke"], erwartet: /TEXTE: die Regel lässt gute Texte durch und nimmt die Rand-Leerzeichen weg/ },
+  { name: "TEXTE: mit einer Datei dabei ändert --texte trotzdem",
+    datei: "tools/video-aufnehmen.mjs",
+    ersetze: [["    if (a.frei.length) fehler(\"zu --texte gehört keine Datei", "    if (false) fehler(\"zu --texte gehört keine Datei"]],
+    proben: ["smoke"], erwartet: /TEXTE: --texte lehnt ab \(eine Datei dabei\)/ },
+  { name: "TEXTE: die nachgetragene Beschreibung eines alten Eintrags landet am Ende des Eintrags",
+    datei: "tools/video-aufnehmen.mjs",
+    ersetze: [["  if (!hatteBeschreibung && \"beschreibung\" in v && \"titel\" in v) {", "  if (false) {"]],
+    proben: ["smoke"], erwartet: /TEXTE: fehlt einem alten Eintrag das Feld „beschreibung“, steht es danach hinter dem Titel/ }
 ];
 
 function zaehle(text, anker) { let n = 0, i = 0; while ((i = text.indexOf(anker, i)) !== -1) { n++; i += anker.length; } return n; }
