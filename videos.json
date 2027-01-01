@@ -89,7 +89,9 @@
           "t": 314.6,
           "titel": "Schluss"
         }
-      ]
+      ],
+      "stufe": "1080p",
+      "fassungVon": "private-akte-erklaervideo-entwurf"
     },
     {
       "id": "private-akte-erklaervideo-entwurf-480p",
@@ -175,7 +177,9 @@
           "t": 314.6,
           "titel": "Schluss"
         }
-      ]
+      ],
+      "stufe": "480p",
+      "fassungVon": "private-akte-erklaervideo-entwurf"
     },
     {
       "id": "private-akte-erklaervideo-entwurf",
@@ -261,7 +265,8 @@
           "t": 314.6,
           "titel": "Schluss"
         }
-      ]
+      ],
+      "stufe": "720p"
     },
     {
       "id": "werbevideo-2027-fassung2-480p",
@@ -299,7 +304,9 @@
           "groesse": 811870,
           "sha256": "2293c5128ef5da4897dfee9fedfcb3bd61ad2e2cdf9de4c8240d7deb5c24499b"
         }
-      ]
+      ],
+      "stufe": "480p",
+      "fassungVon": "werbevideo-2027-fassung2"
     },
     {
       "id": "werbevideo-2027-fassung2-720p",
@@ -341,7 +348,9 @@
           "groesse": 13611368,
           "sha256": "2060f9d62681fb3be06782a4d3b803be5ebd9c41846f1a6c68182eed4b730c28"
         }
-      ]
+      ],
+      "stufe": "720p",
+      "fassungVon": "werbevideo-2027-fassung2"
     },
     {
       "id": "werbevideo-2027-fassung2",
@@ -399,7 +408,8 @@
           "groesse": 9391398,
           "sha256": "22284efb87eceb38d2ab9603ca7ed0a39fd4e2ec8a559cfdb2e79d3b964e19d0"
         }
-      ]
+      ],
+      "stufe": "1080p"
     },
     {
       "id": "private-brain-pro-handbuch-entwurf-1080p",
@@ -498,7 +508,9 @@
           "t": 239.7,
           "titel": "Schluss"
         }
-      ]
+      ],
+      "stufe": "1080p",
+      "fassungVon": "private-brain-pro-handbuch-entwurf"
     },
     {
       "id": "private-brain-pro-handbuch-entwurf-480p",
@@ -589,7 +601,9 @@
           "t": 239.7,
           "titel": "Schluss"
         }
-      ]
+      ],
+      "stufe": "480p",
+      "fassungVon": "private-brain-pro-handbuch-entwurf"
     },
     {
       "id": "private-brain-pro-handbuch-entwurf",
@@ -684,7 +698,8 @@
           "t": 239.7,
           "titel": "Schluss"
         }
-      ]
+      ],
+      "stufe": "720p"
     },
     {
       "id": "workflow-pdf-pro-kurz-entwurf-480p",
@@ -766,7 +781,9 @@
           "t": 81.8,
           "titel": "Schluss"
         }
-      ]
+      ],
+      "stufe": "480p",
+      "fassungVon": "workflow-pdf-pro-kurz-entwurf"
     },
     {
       "id": "workflow-pdf-pro-kurz-entwurf",
@@ -848,7 +865,8 @@
           "t": 81.8,
           "titel": "Schluss"
         }
-      ]
+      ],
+      "stufe": "720p"
     },
     {
       "id": "workflow-pdf-pro-erklaervideo-entwurf-1080p",
@@ -976,7 +994,9 @@
           "t": 535.1,
           "titel": "Schluss"
         }
-      ]
+      ],
+      "stufe": "1080p",
+      "fassungVon": "workflow-pdf-pro-erklaervideo-entwurf"
     },
     {
       "id": "workflow-pdf-pro-erklaervideo-entwurf-480p",
@@ -1096,7 +1116,9 @@
           "t": 535.1,
           "titel": "Schluss"
         }
-      ]
+      ],
+      "stufe": "480p",
+      "fassungVon": "workflow-pdf-pro-erklaervideo-entwurf"
     },
     {
       "id": "workflow-pdf-pro-erklaervideo-entwurf",
@@ -1220,7 +1242,8 @@
           "t": 535.1,
           "titel": "Schluss"
         }
-      ]
+      ],
+      "stufe": "720p"
     },
     {
       "id": "werbevideo-2027-entwurf",
@@ -1372,7 +1395,9 @@
           "groesse": 9861084,
           "sha256": "242aa452c3cbafffd65a5dc75298a75ead68966573c3086a8efbe79f68fdd2fd"
         }
-      ]
+      ],
+      "stufe": "480p",
+      "fassungVon": "werbevideo-67s"
     },
     {
       "id": "werbevideo-67s-720p",
@@ -1402,7 +1427,9 @@
           "groesse": 13300423,
           "sha256": "b18b73b5bafbac95d2ef55af43e3456d35ef3b0db21627420ff88b4f708eb09f"
         }
-      ]
+      ],
+      "stufe": "720p",
+      "fassungVon": "werbevideo-67s"
     },
     {
       "id": "werbevideo-67s",
@@ -1488,7 +1515,8 @@
         "pfad": "videos/werbevideo-67s/vorschau.mp4",
         "groesse": 11569698,
         "sha256": "9085cf5e6ba109687b96d66227adfea614f3d6ae06c1db5610988efc93e172a5"
-      }
+      },
+      "stufe": "1080p"
     }
   ],
   "umleitungen": {
