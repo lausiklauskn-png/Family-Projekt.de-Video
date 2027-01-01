@@ -2,6 +2,128 @@
   "fassung": 1,
   "videos": [
     {
+      "id": "workflow-pdf-pro-erklaervideo-480p",
+      "titel": "Workflow PDF Pro · Erklärvideo · 480p",
+      "beschreibung": "Workflow PDF Pro Schritt für Schritt: scannen, durchsuchen, bearbeiten, ausfüllen, übersetzen, prüfen, sichern. Mit Kapiteln zum Anspringen. Die App im Stand 1.0.42, nur erfundene Dokumente.",
+      "dateiname": "workflow-pdf-pro-erklaervideo-480p.mp4",
+      "groesse": 19040322,
+      "sha256": "b491d2324a421e3c7889e6498d7f52d1f691e1ca0f887b03d15df2b6a7926f99",
+      "vorschau": "videos/workflow-pdf-pro-erklaervideo-480p/vorschau.jpg",
+      "vorschauFilm": null,
+      "breite": 854,
+      "hoehe": 480,
+      "dauer": 555.235,
+      "fps": 30,
+      "video": "H.264",
+      "videoBitrate": 168671,
+      "ton": "AAC",
+      "tonHz": 48000,
+      "tonKanaele": 2,
+      "aufgenommen": "2027-01-01T16:40:12.620Z",
+      "teile": [
+        {
+          "groesse": 2000000,
+          "sha256": "409d6d6f503facfa552c8fced27342c51650a8b2683dc2ac35f27516aaea92e8"
+        },
+        {
+          "groesse": 4000000,
+          "sha256": "529a247603a5023952fe0cd17269e0f5b20d1eca738506f92954488bfb42e7f7"
+        },
+        {
+          "groesse": 8000000,
+          "sha256": "9c206d33b4e0e0ad155eb25512fa440d7c8664a43dad19b2bf3c3f5a159fb982"
+        },
+        {
+          "groesse": 5040322,
+          "sha256": "233583dcfe6745494cbe1aebbb10b9dc8b489b9fff9e21ced901c1448cdaa3ad"
+        }
+      ],
+      "kapitel": [
+        {
+          "id": "titel",
+          "t": 0,
+          "titel": "Titel"
+        },
+        {
+          "id": "ueberblick",
+          "t": 4.7,
+          "titel": "Überblick"
+        },
+        {
+          "id": "bibliothek",
+          "t": 34.7,
+          "titel": "Bibliothek"
+        },
+        {
+          "id": "scannen",
+          "t": 87.9,
+          "titel": "Scannen"
+        },
+        {
+          "id": "lesen",
+          "t": 142.9,
+          "titel": "Lesen"
+        },
+        {
+          "id": "pruefen",
+          "t": 185.1,
+          "titel": "Prüfen"
+        },
+        {
+          "id": "markieren",
+          "t": 212.2,
+          "titel": "Markieren"
+        },
+        {
+          "id": "text-aendern",
+          "t": 237.1,
+          "titel": "Text ändern"
+        },
+        {
+          "id": "ausfuellen",
+          "t": 258,
+          "titel": "Ausfüllen"
+        },
+        {
+          "id": "seiten",
+          "t": 339.8,
+          "titel": "Seiten"
+        },
+        {
+          "id": "stapel-pruefen",
+          "t": 371.1,
+          "titel": "Stapel prüfen"
+        },
+        {
+          "id": "uebersetzen",
+          "t": 403.1,
+          "titel": "Übersetzen"
+        },
+        {
+          "id": "copilot",
+          "t": 477.8,
+          "titel": "Copilot"
+        },
+        {
+          "id": "tresor",
+          "t": 509.3,
+          "titel": "Tresor"
+        },
+        {
+          "id": "noch-mehr",
+          "t": 533.4,
+          "titel": "Noch mehr"
+        },
+        {
+          "id": "schluss",
+          "t": 550.2,
+          "titel": "Schluss"
+        }
+      ],
+      "stufe": "480p",
+      "fassungVon": "workflow-pdf-pro-erklaervideo"
+    },
+    {
       "id": "workflow-pdf-pro-erklaervideo-1080p",
       "titel": "Workflow PDF Pro · Erklärvideo · 1080p",
       "beschreibung": "Workflow PDF Pro Schritt für Schritt: scannen, durchsuchen, bearbeiten, ausfüllen, übersetzen, prüfen, sichern. Mit Kapiteln zum Anspringen. Die App im Stand 1.0.42, nur erfundene Dokumente.",
