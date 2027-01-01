@@ -514,7 +514,7 @@ dl { margin: 0; }
 .abschnitt-leiste { display: flex; gap: 8px; min-width: 0; }
 .abschnitt-knopf {
   flex: 1 1 0; display: grid; align-content: center; justify-items: center; gap: 1px;
-  min-height: 40px; min-width: 0; padding: 4px 8px; text-align: center;
+  min-height: 44px; min-width: 0; padding: 4px 8px; text-align: center;
   border-radius: 10px; border: 1px solid var(--linie); background: var(--karte); color: var(--text);
   font: 600 14px/1.2 var(--f-text); cursor: pointer; transition: border-color .2s, background-color .2s;
 }
