@@ -1,0 +1,20 @@
+{
+ "hinweis": "Liste für die HTML-Datei „Alle Apps“: nur Namen und je ein Satz, nichts Persönliches.",
+ "apps": [
+  {"n": "Workflow PDF Pro", "r": "Workflow-PDF-Pro", "b": "Workflow-PDF", "z": "1.0.44", "v": "workflow-pdf-pro-erklaervideo", "t": "Namen in kleinen Tabellen für die KI besser verdeckt, Video-Hilfe in der App, Kästchen heißen richtig"},
+  {"n": "BookLedgerPro", "r": "BookLedgerPro", "b": "BookLedger-Basic", "z": "0.1.41", "t": "Gleicht mit dem Portemonnaie ab, fragt bei doppelten Zahlungen nach", "win": "https://family-projekt.de/updates/bookledgerpro/BookLedgerPro-Windows-{v}-x64-setup.exe", "winMB": 119},
+  {"n": "Familienakte", "r": "Meine-Familienakte", "b": "Meine-Familienakte", "z": "2.28.168", "v": "familienakte-erklaervideo", "t": "Familientermine wirklich zurücknehmen, doppelte Kalendertermine als Liste, kein doppeltes Buchen"},
+  {"n": "Privatakte", "r": "Private-Akte", "b": "Private-Akte", "z": "0.9.91", "v": "private-akte-erklaervideo", "t": "Jetzt mit Familienterminen, doppelte Kalendertermine als Liste, kein doppeltes Buchen"},
+  {"n": "Private Brain", "r": "Privat-Brain-Pro", "b": "Privat-Brain-Pro", "z": "1.0.89", "v": "private-brain-pro-erklaervideo", "t": "Kalender überschreibt keine fremden Termine, doppelte Termine als Liste"},
+  {"n": "Notizblock", "r": "Notizblock", "b": "Notizblock", "z": "1.0.7", "v": "notizblock-erklaervideo", "t": "Notizen, Kalender, Einkaufszettel und Portemonnaie in einer App"},
+  {"n": "Datei-Organizer", "r": "Datei-Organizer", "b": "Datei-Organizer", "z": "0.4.68", "t": "Darlehensverträge heißen nicht mehr Gehaltsabrechnung"},
+  {"n": "Familienbüro", "r": "Familienbuero-Pro", "b": "Familienbuero-Pro", "z": "0.1.21", "t": "Namen in Listen besser verdeckt"},
+  {"n": "PseudoDoc", "r": "PseudoDoc", "b": "PseudoDoc", "z": "0.2.3", "t": "Tabellen, Nummern und Diagnosen besser verdeckt"},
+  {"n": "Mein Rezeptbuch", "r": "Mein-Rezeptbuch", "b": "Mein-Rezeptbuch", "z": "0.62.0", "t": "Rezepte, Einkaufsliste und Prospekte, Geräte mit vier Ziffern verbinden"},
+  {"n": "Mein Mixarium", "r": "Mein-Mixarium", "b": "Mein-Mixarium", "z": "10.0.94", "t": "Getränke mixen, gemeinsame Bücher auf dem Server"}
+ ],
+ "web": [
+  {"n": "Workflow Calculate", "u": "https://lausiklauskn-png.github.io/Workflow-Calculate/", "t": "Feld „Diese Angaben auch verdecken“"},
+  {"n": "Workflow Needs", "u": "https://lausiklauskn-png.github.io/Workflow-Needs/", "t": "Bauauftrag für die KI ohne Namen"}
+ ]
+}

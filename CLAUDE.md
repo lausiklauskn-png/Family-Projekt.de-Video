@@ -37,6 +37,10 @@ node tools/video-aufnehmen.mjs --fassung-nachtragen <kennung>-480p <kennung>    
 Messwerte (Bild, Länge, fps, Ton) kommen aus `ffprobe`. Fehlt es, steht `null`
 da und die Seite sagt „nicht gemessen“ — nie eine geratene Zahl.
 
+## `apps.json`: Liste der Apps für die HTML-Datei „Alle Apps“ (Klaus 02.01.2027)
+
+Die Datei gibt Klaus selbst weiter; sie ist nicht für alle gedacht. Darum **keine Seite dazu und kein Link hierauf**. Sie liest beim Öffnen und bei „Aktualisieren“ diese Liste: je App `n` Name, `r` Repo (Versionen und Downloads fragt sie bei GitHub), `b` Browser-Fassung, `z` Mindestversion, `v` Video, `t` ein kurzer Satz. Nur Öffentliches, nichts Persönliches. Nach jeder Ausgabe einer App `z` und `t` nachziehen. Was nicht genau passt (andere Adressen, Sonderzeichen in `r`), überspringt die Datei.
+
 ## Was hier leicht kaputtgeht
 
 - **Cache-Bump:** wer eine Datei aus `SCHALE` in `sw.js` ändert, erhöht
