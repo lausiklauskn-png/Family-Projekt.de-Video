@@ -730,6 +730,7 @@ abspielen.html?id=<video-kennung>&kapitel=<kapitel-kennung>&abschnitt=1&rahmen=1
 | | |
 |---|---|
 | `rahmen=1` | genau dieser Wert. Kein Kopf, kein Titel, keine Beschreibung, kein Fußtext, kein „Herunterladen“. Das Video steht ganz oben und füllt die Breite; ist der Rahmen niedrig, wird das Bild kleiner, damit Regler und ▶ ohne Rollen sichtbar bleiben. Kapitel und Qualität stehen darunter. Hell und dunkel folgen dem Gerät |
+| Höhe (ab 02.01.2027, Baustein Fassung 3) | **Breite × 9/16 + 100 px**, ohne `abschnitt`: Bild, Zeile (40 px) und die Reihe aller Kapitel (60 px) ohne Rollen. Zugesagt für alle Apps, nicht ohne Absprache ändern |
 | `start=1` | gilt nur **zusammen mit `rahmen=1` und nur in einem Rahmen** (dort ist der Tipp auf das Vorschaubild der Gastseite schon geschehen). Verweigert der Browser den Selbststart, bleibt es **ohne Fehlermeldung** beim Knopf. Als eigene Seite geöffnet startet nichts von selbst |
 | Meldungen | steht die Seite in einem Rahmen (mit oder ohne `rahmen=1`), schickt sie der Gastseite `{ quelle: "fp-video", art: "bereit" | "fehler" | "ende", video: "<kennung>", kapitel: "<kapitel-kennung>" | null }` per `postMessage` (HS-VIDEO 2: nur diese drei Arten und die zwei Kennungen). `bereit`: die Länge ist da (einmal). `fehler`: die Seite kann nicht abspielen (einmal). `ende`: das Video oder das Kapitel ist am Ende (jedes Mal). Sonst geht nichts aus der Seite mit |
 
@@ -757,7 +758,7 @@ Höhe zu fett.“*
 - **±10 s und Stopp gibt es im Rahmen nicht mehr**; der Regler und die Pfeiltasten tun dasselbe. Die Meldung steht nur da, wenn es ein
   Fehler oder Hinweis ist (sonst nur für Vorleser).
 - ⚠ **Zugesagt (mit HS-WPP 2): die Zeile ist genau `2.5rem` hoch**, das Bild füllt den Rest. Der Baustein der Apps rechnet
-  Rahmenhöhe = Breite × 9/16 + 2.5rem. Ist der Rahmen so eng (`html[data-eng]`: weniger als 110 px mehr als das), stehen nur Bild und
+  Rahmenhöhe = Breite × 9/16 + 2.5rem. Ist der Rahmen so eng (`html[data-eng]`: weniger als 56 px mehr als das; bis 01.01.2027 waren es 110), stehen nur Bild und
   Zeile da, nichts rollt; die drei Knöpfe des Abschnitts (30 px) legen sich erst am Ende des Kapitels ins Bild, Fehler ebenso. Mit mehr
   Platz (Detailseiten der zwei Marktplätze) stehen Kapitel und Qualität darunter.
 - **Ohne `rahmen=1`:** die Bedienung unter dem Video ist ebenfalls flach und 38 px hoch statt 46. Die Glas-Knöpfe der Listenseite bleiben.

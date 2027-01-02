@@ -82,8 +82,9 @@
     zeile.append(spielen, uhr, balken, ton, voll);
     /* Mit HS-WPP 2 vereinbart (Baustein der Apps: Rahmenhöhe = Breite × 9/16 + 2.5rem): in einem engen Rahmen füllt das
        Bild alles bis auf die Zeile, nichts rollt. Ist darunter Platz für die Kapitel (die Detailseiten von
-       family-projekt.de und PWA Toolpoint, das große Fenster am Handy), stehen sie dort. */
-    const eng = () => document.documentElement.toggleAttribute("data-eng", innerHeight < innerWidth * 9 / 16 + zeile.offsetHeight + 110);
+       family-projekt.de und PWA Toolpoint, das Video-Handbuch der Apps ab Fassung 3: Breite × 9/16 + 100 px), stehen
+       sie dort. 56 px = die Reihe der Kapitel; die Qualität darunter darf abgeschnitten sein, die Seite rollt. */
+    const eng = () => document.documentElement.toggleAttribute("data-eng", innerHeight < innerWidth * 9 / 16 + zeile.offsetHeight + 56);
     window.addEventListener("resize", eng);
     eng();
   }
